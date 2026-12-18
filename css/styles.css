@@ -657,33 +657,39 @@ main,
   flex-shrink: 0;
 }
 
-.afk-mark {
-  width: 31px;
-  height: 31px;
-  flex-shrink: 0;
-  display: block;
-}
-
 .afk-wordmark {
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  font-size: 1.42rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1;
-  color: var(--ink-primary);
+  color: #000000;
   white-space: nowrap;
 }
 
-.afk-wordmark .afk-ai {
-  font-weight: 600;
-  color: #7C44F5;
+.afk-wordmark .afk-a {
+  color: #FF0000;
+  font-weight: 800;
+}
+
+.afk-wordmark .afk-i {
+  color: #0655CB;
+  font-weight: 800;
 }
 
 .afk-wordmark .afk-for {
   font-weight: 400;
-  font-size: 1.05rem;
-  color: var(--ink-muted);
-  margin: 0 3px;
+  font-size: 0.72em;
+  letter-spacing: -0.01em;
+  color: #000000;
+  margin: 0 5px;
+}
+
+.afk-wordmark .afk-kids {
+  color: #000000;
+  font-weight: 800;
 }
 
 .brand-divider {
