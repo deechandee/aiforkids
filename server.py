@@ -1,0 +1,1003 @@
+#!/usr/bin/env python3
+"""
+AI for Kids (aiforkids.lk) — Full-Stack Local Server & LMS Portal API
+Zero-dependency Python 3 + SQLite server serving:
+  - Static website (index.html, curriculum.html, portal.html, css/, js/, assets/)
+  - Real Auth (PBKDF2-HMAC-SHA256 + HttpOnly session cookies) for Admin & Students
+  - Student Registration & Class Assignment (Grade 6–7 / Grade 8–9 / Unassigned)
+  - Monthly Payment Tracking (Unpaid / Pending / Paid) with server-side video gating
+  - YouTube Class Recording Management & Embedded Playback
+"""
+
+import hashlib
+import hmac
+import http.cookies
+import json
+import mimetypes
+import os
+import re
+import secrets
+import sqlite3
+import sys
+from datetime import datetime, timedelta, timezone
+from http import HTTPStatus
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+DB_PATH = DATA_DIR / "portal.db"
+SESSION_COOKIE = "afk_session"
+SESSION_DAYS = 7
+DEFAULT_ADMIN_EMAIL = "aidteducation@gmail.com"
+DEFAULT_ADMIN_PASS = "Admin@2026"
+
+MONTH_SEEDS = [
+    ("month-01", "Month 01 · Prompt Pro", "මාසය 01 · Prompt Pro", 1),
+    ("month-02", "Month 02 · Content Creation", "මාසය 02 · Content Creation", 2),
+    ("month-03", "Month 03 · Games & Logic", "මාසය 03 · Games & Logic", 3),
+    ("month-04", "Month 04 · Websites with AI", "මාසය 04 · AI වෙබ් අඩවි", 4),
+    ("month-05", "Month 05 · Smart Automation", "මාසය 05 · Automation", 5),
+    ("month-06", "Month 06 · Prompt Engineering", "මාසය 06 · Prompt Engineering", 6),
+]
+
+VALID_GRADES = {"unassigned", "grade-6-7", "grade-8-9"}
+VALID_RECORDING_GRADES = {"grade-6-7", "grade-8-9", "all"}
+VALID_PAYMENT_STATUSES = {"unpaid", "pending", "paid"}
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def utc_after_days(days: int) -> str:
+    return (datetime.now(timezone.utc) + timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 200_000)
+    return f"pbkdf2_sha256$200000${salt}${dk.hex()}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        algo, iters_s, salt, hex_dk = stored.split("$", 3)
+        if algo != "pbkdf2_sha256":
+            return False
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), int(iters_s))
+        return hmac.compare_digest(dk.hex(), hex_dk)
+    except Exception:
+        return False
+
+
+def extract_youtube_id(raw: str) -> str:
+    """Extract an 11-character YouTube video ID from any standard YouTube URL or raw ID."""
+    text = (raw or "").strip()
+    if not text:
+        return ""
+    if re.fullmatch(r"[A-Za-z0-9_-]{11}", text):
+        return text
+
+    patterns = [
+        r"(?:youtube\.com/watch\?(?:[^#]*&)?v=)([A-Za-z0-9_-]{11})",
+        r"(?:youtu\.be/)([A-Za-z0-9_-]{11})",
+        r"(?:youtube\.com/embed/)([A-Za-z0-9_-]{11})",
+        r"(?:youtube-nocookie\.com/embed/)([A-Za-z0-9_-]{11})",
+        r"(?:youtube\.com/live/)([A-Za-z0-9_-]{11})",
+        r"(?:youtube\.com/shorts/)([A-Za-z0-9_-]{11})",
+    ]
+    for pat in patterns:
+        m = re.search(pat, text)
+        if m:
+            return m.group(1)
+    return ""
+
+
+def get_db() -> sqlite3.Connection:
+    conn = sqlite3.connect(str(DB_PATH), timeout=15)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
+
+
+def init_db() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    with get_db() as conn:
+        conn.execute("PRAGMA journal_mode = WAL;")
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_code TEXT UNIQUE NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('admin', 'student')),
+                full_name TEXT NOT NULL,
+                parent_name TEXT NOT NULL DEFAULT '',
+                email TEXT UNIQUE NOT NULL,
+                phone TEXT NOT NULL DEFAULT '',
+                grade_group TEXT NOT NULL DEFAULT 'unassigned'
+                    CHECK(grade_group IN ('unassigned', 'grade-6-7', 'grade-8-9')),
+                batch_label TEXT NOT NULL DEFAULT '2026 Batch 01',
+                password_hash TEXT NOT NULL,
+                is_active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS sessions (
+                token TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                expires_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS months (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                month_key TEXT UNIQUE NOT NULL,
+                label_en TEXT NOT NULL,
+                label_si TEXT NOT NULL,
+                sort_order INTEGER NOT NULL DEFAULT 1
+            );
+
+            CREATE TABLE IF NOT EXISTS payments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                month_key TEXT NOT NULL REFERENCES months(month_key) ON DELETE CASCADE,
+                status TEXT NOT NULL DEFAULT 'unpaid' CHECK(status IN ('unpaid', 'pending', 'paid')),
+                amount_note TEXT NOT NULL DEFAULT '',
+                paid_at TEXT NOT NULL DEFAULT '',
+                updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(student_id, month_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS recordings (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                youtube_url TEXT NOT NULL,
+                youtube_id TEXT NOT NULL,
+                grade_group TEXT NOT NULL CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'all')),
+                month_key TEXT NOT NULL REFERENCES months(month_key) ON DELETE RESTRICT,
+                week_label TEXT NOT NULL DEFAULT 'Week 01',
+                recorded_date TEXT NOT NULL DEFAULT '',
+                is_free INTEGER NOT NULL DEFAULT 0,
+                created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                created_at TEXT NOT NULL
+            );
+            """
+        )
+
+        for mk, en, si, order in MONTH_SEEDS:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO months (month_key, label_en, label_si, sort_order)
+                VALUES (?, ?, ?, ?)
+                """,
+                (mk, en, si, order),
+            )
+
+        admin_exists = conn.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1").fetchone()
+        if not admin_exists:
+            conn.execute(
+                """
+                INSERT INTO users (
+                    student_code, role, full_name, parent_name, email, phone,
+                    grade_group, batch_label, password_hash, is_active, created_at
+                ) VALUES (?, 'admin', ?, '', ?, '+94 76 141 6114', 'unassigned', 'Admin', ?, 1, ?)
+                """,
+                (
+                    "ADMIN-01",
+                    "Deshan & Theekshana",
+                    DEFAULT_ADMIN_EMAIL,
+                    hash_password(DEFAULT_ADMIN_PASS),
+                    utc_now(),
+                ),
+            )
+        conn.commit()
+
+
+def generate_student_code(conn: sqlite3.Connection) -> str:
+    year = datetime.now().year
+    row = conn.execute("SELECT COUNT(*) AS cnt FROM users WHERE role = 'student'").fetchone()
+    num = (row["cnt"] if row else 0) + 1
+    while True:
+        code = f"AFK-{year}-{num:03d}"
+        exists = conn.execute("SELECT 1 FROM users WHERE student_code = ?", (code,)).fetchone()
+        if not exists:
+            return code
+        num += 1
+
+
+def serialize_user(row: sqlite3.Row) -> dict:
+    return {
+        "id": row["id"],
+        "student_code": row["student_code"],
+        "role": row["role"],
+        "full_name": row["full_name"],
+        "parent_name": row["parent_name"],
+        "email": row["email"],
+        "phone": row["phone"],
+        "grade_group": row["grade_group"],
+        "batch_label": row["batch_label"],
+        "is_active": bool(row["is_active"]),
+        "created_at": row["created_at"],
+    }
+
+
+def get_months(conn: sqlite3.Connection) -> list:
+    rows = conn.execute("SELECT month_key, label_en, label_si, sort_order FROM months ORDER BY sort_order ASC").fetchall()
+    return [dict(r) for r in rows]
+
+
+class PortalHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(BASE_DIR), **kwargs)
+
+    # Silence verbose per-request noise except errors unless needed
+    def log_message(self, format, *args):
+        sys.stdout.write("%s - - [%s] %s\n" % (self.address_string(), self.log_date_time_string(), format % args))
+        sys.stdout.flush()
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        super().end_headers()
+
+    def _send_json(self, status: int, payload: dict, extra_headers: dict = None):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json(self) -> dict:
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        if length <= 0:
+            return {}
+        if length > 256 * 1024:
+            raise ValueError("Payload too large")
+        raw = self.rfile.read(length)
+        return json.loads(raw.decode("utf-8"))
+
+    def _get_session_token(self) -> str:
+        cookie_hdr = self.headers.get("Cookie", "")
+        if not cookie_hdr:
+            return ""
+        jar = http.cookies.SimpleCookie()
+        try:
+            jar.load(cookie_hdr)
+        except Exception:
+            return ""
+        morsel = jar.get(SESSION_COOKIE)
+        return morsel.value if morsel else ""
+
+    def _get_current_user(self, conn: sqlite3.Connection):
+        token = self._get_session_token()
+        if not token:
+            return None
+        row = conn.execute(
+            """
+            SELECT u.*, s.expires_at
+            FROM sessions s
+            JOIN users u ON u.id = s.user_id
+            WHERE s.token = ?
+            """,
+            (token,),
+        ).fetchone()
+        if not row:
+            return None
+        if row["expires_at"] < utc_now() or not row["is_active"]:
+            conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+            conn.commit()
+            return None
+        return row
+
+    def _create_session_header(self, conn: sqlite3.Connection, user_id: int) -> dict:
+        token = secrets.token_urlsafe(32)
+        conn.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)",
+            (token, user_id, utc_after_days(SESSION_DAYS)),
+        )
+        conn.commit()
+        max_age = SESSION_DAYS * 86400
+        return {
+            "Set-Cookie": f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}"
+        }
+
+    def _clear_session_header(self) -> dict:
+        return {
+            "Set-Cookie": f"{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
+        }
+
+    def _require_auth(self, conn: sqlite3.Connection, role: str = None):
+        user = self._get_current_user(conn)
+        if not user:
+            self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Please sign in first."})
+            return None
+        if role and user["role"] != role:
+            self._send_json(HTTPStatus.FORBIDDEN, {"error": "Admin access required."})
+            return None
+        return user
+
+    # Block direct HTTP access to server.py or data/ database files
+    def _is_blocked_static_path(self, path: str) -> bool:
+        clean = path.lstrip("/")
+        if clean.startswith("data/") or clean == "data" or clean == "server.py" or clean.endswith(".db") or clean.endswith(".db-wal") or clean.endswith(".db-shm"):
+            return True
+        return False
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
+
+        if path.startswith("/api/"):
+            self._handle_api_get(path, parse_qs(parsed.query))
+            return
+
+        if self._is_blocked_static_path(path):
+            self.send_error(HTTPStatus.FORBIDDEN, "Access denied")
+            return
+
+        super().do_GET()
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/"):
+            self._handle_api_post(parsed.path)
+            return
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+
+    def do_PUT(self):
+        parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/"):
+            self._handle_api_put(parsed.path)
+            return
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+
+    def do_DELETE(self):
+        parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/"):
+            self._handle_api_delete(parsed.path)
+            return
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+
+    # ------------------------- API GET -------------------------
+    def _handle_api_get(self, path: str, query: dict):
+        try:
+            with get_db() as conn:
+                if path == "/api/me":
+                    user = self._get_current_user(conn)
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "user": serialize_user(user) if user else None,
+                            "months": get_months(conn),
+                        },
+                    )
+                    return
+
+                if path == "/api/student/dashboard":
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    months = get_months(conn)
+                    pay_rows = conn.execute(
+                        "SELECT month_key, status, amount_note, paid_at, updated_at FROM payments WHERE student_id = ?",
+                        (user["id"],),
+                    ).fetchall()
+                    pay_map = {r["month_key"]: dict(r) for r in pay_rows}
+
+                    payments_list = []
+                    for m in months:
+                        mk = m["month_key"]
+                        p = pay_map.get(mk, {"month_key": mk, "status": "unpaid", "amount_note": "", "paid_at": "", "updated_at": ""})
+                        payments_list.append({**m, **p})
+
+                    grade = user["grade_group"]
+                    if grade in ("grade-6-7", "grade-8-9"):
+                        rec_rows = conn.execute(
+                            """
+                            SELECT r.*, m.label_en AS month_label_en, m.label_si AS month_label_si, m.sort_order
+                            FROM recordings r
+                            JOIN months m ON m.month_key = r.month_key
+                            WHERE r.grade_group IN (?, 'all')
+                            ORDER BY m.sort_order ASC, r.recorded_date DESC, r.id DESC
+                            """,
+                            (grade,),
+                        ).fetchall()
+                    else:
+                        # Unassigned students only see 'all' (e.g. Free 1-Hour Seminar)
+                        rec_rows = conn.execute(
+                            """
+                            SELECT r.*, m.label_en AS month_label_en, m.label_si AS month_label_si, m.sort_order
+                            FROM recordings r
+                            JOIN months m ON m.month_key = r.month_key
+                            WHERE r.grade_group = 'all'
+                            ORDER BY m.sort_order ASC, r.recorded_date DESC, r.id DESC
+                            """
+                        ).fetchall()
+
+                    recordings_out = []
+                    for r in rec_rows:
+                        p_status = pay_map.get(r["month_key"], {}).get("status", "unpaid")
+                        unlocked = bool(r["is_free"]) or (p_status == "paid") or (user["role"] == "admin")
+                        item = {
+                            "id": r["id"],
+                            "title": r["title"],
+                            "description": r["description"],
+                            "grade_group": r["grade_group"],
+                            "month_key": r["month_key"],
+                            "month_label_en": r["month_label_en"],
+                            "month_label_si": r["month_label_si"],
+                            "week_label": r["week_label"],
+                            "recorded_date": r["recorded_date"],
+                            "is_free": bool(r["is_free"]),
+                            "payment_status": p_status,
+                            "locked": not unlocked,
+                            # Server-side payment gating: never expose YouTube ID/URL when locked
+                            "youtube_id": r["youtube_id"] if unlocked else None,
+                            "youtube_url": r["youtube_url"] if unlocked else None,
+                        }
+                        recordings_out.append(item)
+
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "user": serialize_user(user),
+                            "payments": payments_list,
+                            "recordings": recordings_out,
+                        },
+                    )
+                    return
+
+                if path == "/api/admin/overview":
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    selected_month = (query.get("month") or ["month-01"])[0]
+                    months = get_months(conn)
+                    valid_mkeys = {m["month_key"] for m in months}
+                    if selected_month not in valid_mkeys:
+                        selected_month = "month-01"
+
+                    student_rows = conn.execute(
+                        "SELECT * FROM users WHERE role = 'student' ORDER BY created_at DESC, id DESC"
+                    ).fetchall()
+                    pay_rows = conn.execute("SELECT * FROM payments").fetchall()
+                    pay_by_student = {}
+                    for p in pay_rows:
+                        pay_by_student.setdefault(p["student_id"], {})[p["month_key"]] = {
+                            "status": p["status"],
+                            "amount_note": p["amount_note"],
+                            "paid_at": p["paid_at"],
+                            "updated_at": p["updated_at"],
+                        }
+
+                    students_out = []
+                    counts = {
+                        "total_students": len(student_rows),
+                        "grade_6_7": 0,
+                        "grade_8_9": 0,
+                        "unassigned": 0,
+                        "paid_month": 0,
+                        "pending_month": 0,
+                        "unpaid_month": 0,
+                    }
+
+                    for s in student_rows:
+                        sd = serialize_user(s)
+                        s_pays = pay_by_student.get(s["id"], {})
+                        sd["payments"] = s_pays
+                        students_out.append(sd)
+
+                        if s["grade_group"] == "grade-6-7":
+                            counts["grade_6_7"] += 1
+                        elif s["grade_group"] == "grade-8-9":
+                            counts["grade_8_9"] += 1
+                        else:
+                            counts["unassigned"] += 1
+
+                        st = s_pays.get(selected_month, {}).get("status", "unpaid")
+                        if st == "paid":
+                            counts["paid_month"] += 1
+                        elif st == "pending":
+                            counts["pending_month"] += 1
+                        else:
+                            counts["unpaid_month"] += 1
+
+                    rec_rows = conn.execute(
+                        """
+                        SELECT r.*, m.label_en AS month_label_en, m.label_si AS month_label_si
+                        FROM recordings r
+                        JOIN months m ON m.month_key = r.month_key
+                        ORDER BY m.sort_order ASC, r.recorded_date DESC, r.id DESC
+                        """
+                    ).fetchall()
+                    recordings_out = []
+                    for r in rec_rows:
+                        d = dict(r)
+                        d["is_free"] = bool(d["is_free"])
+                        recordings_out.append(d)
+
+                    counts["total_recordings"] = len(recordings_out)
+
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "admin": serialize_user(admin),
+                            "selected_month": selected_month,
+                            "counts": counts,
+                            "months": months,
+                            "students": students_out,
+                            "recordings": recordings_out,
+                        },
+                    )
+                    return
+
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "API route not found"})
+        except Exception as exc:
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+
+    # ------------------------- API POST -------------------------
+    def _handle_api_post(self, path: str):
+        try:
+            body = self._read_json()
+        except Exception:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body."})
+            return
+
+        try:
+            with get_db() as conn:
+                if path == "/api/auth/register":
+                    full_name = (body.get("full_name") or "").strip()
+                    parent_name = (body.get("parent_name") or "").strip()
+                    email = (body.get("email") or "").strip().lower()
+                    phone = (body.get("phone") or "").strip()
+                    grade_group = (body.get("grade_group") or "unassigned").strip()
+                    password = body.get("password") or ""
+
+                    if len(full_name) < 2:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter the student's full name."})
+                        return
+                    if not email or "@" not in email:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter a valid email address."})
+                        return
+                    if len(phone) < 7:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter a valid WhatsApp / phone number."})
+                        return
+                    if len(password) < 6:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Password must be at least 6 characters."})
+                        return
+                    if grade_group not in VALID_GRADES:
+                        grade_group = "unassigned"
+
+                    existing = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+                    if existing:
+                        self._send_json(HTTPStatus.CONFLICT, {"error": "An account with this email already exists. Please sign in."})
+                        return
+
+                    code = generate_student_code(conn)
+                    now = utc_now()
+                    cur = conn.execute(
+                        """
+                        INSERT INTO users (
+                            student_code, role, full_name, parent_name, email, phone,
+                            grade_group, batch_label, password_hash, is_active, created_at
+                        ) VALUES (?, 'student', ?, ?, ?, ?, ?, '2026 Batch 01', ?, 1, ?)
+                        """,
+                        (code, full_name, parent_name, email, phone, grade_group, hash_password(password), now),
+                    )
+                    user_id = cur.lastrowid
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO payments (student_id, month_key, status, amount_note, paid_at, updated_at)
+                        VALUES (?, 'month-01', 'unpaid', '', '', ?)
+                        """,
+                        (user_id, now),
+                    )
+                    conn.commit()
+                    user_row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+                    headers = self._create_session_header(conn, user_id)
+                    self._send_json(HTTPStatus.CREATED, {"user": serialize_user(user_row)}, headers)
+                    return
+
+                if path == "/api/auth/login":
+                    email = (body.get("email") or "").strip().lower()
+                    password = body.get("password") or ""
+                    if not email or not password:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Email and password are required."})
+                        return
+                    user_row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+                    if not user_row or not verify_password(password, user_row["password_hash"]):
+                        self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Invalid email or password."})
+                        return
+                    if not user_row["is_active"]:
+                        self._send_json(HTTPStatus.FORBIDDEN, {"error": "This account is currently paused. Please contact +94 76 141 6114."})
+                        return
+                    headers = self._create_session_header(conn, user_row["id"])
+                    self._send_json(HTTPStatus.OK, {"user": serialize_user(user_row)}, headers)
+                    return
+
+                if path == "/api/auth/logout":
+                    token = self._get_session_token()
+                    if token:
+                        conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+                        conn.commit()
+                    self._send_json(HTTPStatus.OK, {"ok": True}, self._clear_session_header())
+                    return
+
+                if path == "/api/auth/change-password":
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    current_pw = body.get("current_password") or ""
+                    new_pw = body.get("new_password") or ""
+                    if not verify_password(current_pw, user["password_hash"]):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Current password is incorrect."})
+                        return
+                    if len(new_pw) < 6:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "New password must be at least 6 characters."})
+                        return
+                    conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(new_pw), user["id"]))
+                    conn.commit()
+                    self._send_json(HTTPStatus.OK, {"ok": True})
+                    return
+
+                if path == "/api/student/payment-claim":
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    month_key = (body.get("month_key") or "").strip()
+                    note = (body.get("amount_note") or "").strip()[:120]
+                    exists_m = conn.execute("SELECT 1 FROM months WHERE month_key = ?", (month_key,)).fetchone()
+                    if not exists_m:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid month selected."})
+                        return
+                    existing_p = conn.execute(
+                        "SELECT status FROM payments WHERE student_id = ? AND month_key = ?",
+                        (user["id"], month_key),
+                    ).fetchone()
+                    if existing_p and existing_p["status"] == "paid":
+                        self._send_json(HTTPStatus.OK, {"status": "paid"})
+                        return
+                    now = utc_now()
+                    conn.execute(
+                        """
+                        INSERT INTO payments (student_id, month_key, status, amount_note, paid_at, updated_by, updated_at)
+                        VALUES (?, ?, 'pending', ?, '', ?, ?)
+                        ON CONFLICT(student_id, month_key) DO UPDATE SET
+                            status = 'pending',
+                            amount_note = excluded.amount_note,
+                            updated_by = excluded.updated_by,
+                            updated_at = excluded.updated_at
+                        """,
+                        (user["id"], month_key, note or "Payment slip sent via WhatsApp", user["id"], now),
+                    )
+                    conn.commit()
+                    self._send_json(HTTPStatus.OK, {"ok": True, "status": "pending"})
+                    return
+
+                if path == "/api/admin/students":
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    full_name = (body.get("full_name") or "").strip()
+                    parent_name = (body.get("parent_name") or "").strip()
+                    email = (body.get("email") or "").strip().lower()
+                    phone = (body.get("phone") or "").strip()
+                    grade_group = (body.get("grade_group") or "unassigned").strip()
+                    batch_label = (body.get("batch_label") or "2026 Batch 01").strip()[:60]
+                    password = body.get("password") or ""
+                    initial_month = (body.get("initial_month") or "month-01").strip()
+                    initial_payment = (body.get("initial_payment") or "unpaid").strip()
+
+                    if len(full_name) < 2:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Student name is required."})
+                        return
+                    if not email or "@" not in email:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Valid email is required."})
+                        return
+                    if len(password) < 6:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Password must be at least 6 characters."})
+                        return
+                    if grade_group not in VALID_GRADES:
+                        grade_group = "unassigned"
+                    if initial_payment not in VALID_PAYMENT_STATUSES:
+                        initial_payment = "unpaid"
+
+                    if conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+                        self._send_json(HTTPStatus.CONFLICT, {"error": "A user with this email already exists."})
+                        return
+
+                    code = generate_student_code(conn)
+                    now = utc_now()
+                    cur = conn.execute(
+                        """
+                        INSERT INTO users (
+                            student_code, role, full_name, parent_name, email, phone,
+                            grade_group, batch_label, password_hash, is_active, created_at
+                        ) VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                        """,
+                        (code, full_name, parent_name, email, phone, grade_group, batch_label or "2026 Batch 01", hash_password(password), now),
+                    )
+                    sid = cur.lastrowid
+                    paid_at = now if initial_payment == "paid" else ""
+                    if conn.execute("SELECT 1 FROM months WHERE month_key = ?", (initial_month,)).fetchone():
+                        conn.execute(
+                            """
+                            INSERT OR IGNORE INTO payments (student_id, month_key, status, amount_note, paid_at, updated_by, updated_at)
+                            VALUES (?, ?, ?, '', ?, ?, ?)
+                            """,
+                            (sid, initial_month, initial_payment, paid_at, admin["id"], now),
+                        )
+                    conn.commit()
+                    row = conn.execute("SELECT * FROM users WHERE id = ?", (sid,)).fetchone()
+                    self._send_json(HTTPStatus.CREATED, {"student": serialize_user(row)})
+                    return
+
+                if path == "/api/admin/payments":
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    student_id = int(body.get("student_id") or 0)
+                    month_key = (body.get("month_key") or "").strip()
+                    status = (body.get("status") or "").strip()
+                    amount_note = (body.get("amount_note") or "").strip()[:120]
+
+                    if status not in VALID_PAYMENT_STATUSES:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid payment status."})
+                        return
+                    if not conn.execute("SELECT 1 FROM users WHERE id = ? AND role = 'student'", (student_id,)).fetchone():
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Student not found."})
+                        return
+                    if not conn.execute("SELECT 1 FROM months WHERE month_key = ?", (month_key,)).fetchone():
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid month."})
+                        return
+
+                    now = utc_now()
+                    paid_at = now if status == "paid" else ""
+                    conn.execute(
+                        """
+                        INSERT INTO payments (student_id, month_key, status, amount_note, paid_at, updated_by, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(student_id, month_key) DO UPDATE SET
+                            status = excluded.status,
+                            amount_note = excluded.amount_note,
+                            paid_at = CASE WHEN excluded.status = 'paid' THEN excluded.paid_at ELSE '' END,
+                            updated_by = excluded.updated_by,
+                            updated_at = excluded.updated_at
+                        """,
+                        (student_id, month_key, status, amount_note, paid_at, admin["id"], now),
+                    )
+                    conn.commit()
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "ok": True,
+                            "student_id": student_id,
+                            "month_key": month_key,
+                            "status": status,
+                            "amount_note": amount_note,
+                            "paid_at": paid_at,
+                        },
+                    )
+                    return
+
+                if path == "/api/admin/recordings":
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    title = (body.get("title") or "").strip()
+                    description = (body.get("description") or "").strip()[:500]
+                    youtube_url = (body.get("youtube_url") or "").strip()
+                    grade_group = (body.get("grade_group") or "").strip()
+                    month_key = (body.get("month_key") or "month-01").strip()
+                    week_label = (body.get("week_label") or "Week 01").strip()[:40]
+                    recorded_date = (body.get("recorded_date") or "").strip()[:20]
+                    is_free = 1 if body.get("is_free") else 0
+
+                    yt_id = extract_youtube_id(youtube_url)
+                    if len(title) < 2:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Recording title is required."})
+                        return
+                    if not yt_id:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter a valid YouTube link or 11-character video ID."})
+                        return
+                    if grade_group not in VALID_RECORDING_GRADES:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Select Grade 6–7, Grade 8–9, or All Grades."})
+                        return
+                    if not conn.execute("SELECT 1 FROM months WHERE month_key = ?", (month_key,)).fetchone():
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid month selected."})
+                        return
+
+                    canonical_url = f"https://www.youtube.com/watch?v={yt_id}"
+                    cur = conn.execute(
+                        """
+                        INSERT INTO recordings (
+                            title, description, youtube_url, youtube_id, grade_group,
+                            month_key, week_label, recorded_date, is_free, created_by, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (title, description, canonical_url, yt_id, grade_group, month_key, week_label, recorded_date, is_free, admin["id"], utc_now()),
+                    )
+                    conn.commit()
+                    rec = conn.execute("SELECT * FROM recordings WHERE id = ?", (cur.lastrowid,)).fetchone()
+                    out = dict(rec)
+                    out["is_free"] = bool(out["is_free"])
+                    self._send_json(HTTPStatus.CREATED, {"recording": out})
+                    return
+
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "API route not found"})
+        except Exception as exc:
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+
+    # ------------------------- API PUT -------------------------
+    def _handle_api_put(self, path: str):
+        try:
+            body = self._read_json()
+        except Exception:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body."})
+            return
+
+        try:
+            with get_db() as conn:
+                m_student = re.fullmatch(r"/api/admin/students/(\d+)", path)
+                if m_student:
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    sid = int(m_student.group(1))
+                    row = conn.execute("SELECT * FROM users WHERE id = ? AND role = 'student'", (sid,)).fetchone()
+                    if not row:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Student not found."})
+                        return
+
+                    full_name = (body.get("full_name") if "full_name" in body else row["full_name"] or "").strip()
+                    parent_name = (body.get("parent_name") if "parent_name" in body else row["parent_name"] or "").strip()
+                    phone = (body.get("phone") if "phone" in body else row["phone"] or "").strip()
+                    grade_group = (body.get("grade_group") if "grade_group" in body else row["grade_group"]).strip()
+                    batch_label = (body.get("batch_label") if "batch_label" in body else row["batch_label"] or "").strip()[:60]
+                    is_active = int(bool(body["is_active"])) if "is_active" in body else row["is_active"]
+
+                    if grade_group not in VALID_GRADES:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid grade group."})
+                        return
+
+                    new_pw = body.get("new_password") or ""
+                    if new_pw:
+                        if len(new_pw) < 6:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "New password must be at least 6 characters."})
+                            return
+                        conn.execute(
+                            """
+                            UPDATE users
+                            SET full_name = ?, parent_name = ?, phone = ?, grade_group = ?, batch_label = ?, is_active = ?, password_hash = ?
+                            WHERE id = ?
+                            """,
+                            (full_name or row["full_name"], parent_name, phone, grade_group, batch_label or "2026 Batch 01", is_active, hash_password(new_pw), sid),
+                        )
+                    else:
+                        conn.execute(
+                            """
+                            UPDATE users
+                            SET full_name = ?, parent_name = ?, phone = ?, grade_group = ?, batch_label = ?, is_active = ?
+                            WHERE id = ?
+                            """,
+                            (full_name or row["full_name"], parent_name, phone, grade_group, batch_label or "2026 Batch 01", is_active, sid),
+                        )
+                    conn.commit()
+                    updated = conn.execute("SELECT * FROM users WHERE id = ?", (sid,)).fetchone()
+                    self._send_json(HTTPStatus.OK, {"student": serialize_user(updated)})
+                    return
+
+                m_rec = re.fullmatch(r"/api/admin/recordings/(\d+)", path)
+                if m_rec:
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    rid = int(m_rec.group(1))
+                    row = conn.execute("SELECT * FROM recordings WHERE id = ?", (rid,)).fetchone()
+                    if not row:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Recording not found."})
+                        return
+
+                    title = (body.get("title") if "title" in body else row["title"]).strip()
+                    description = (body.get("description") if "description" in body else row["description"]).strip()[:500]
+                    youtube_url = (body.get("youtube_url") if "youtube_url" in body else row["youtube_url"]).strip()
+                    grade_group = (body.get("grade_group") if "grade_group" in body else row["grade_group"]).strip()
+                    month_key = (body.get("month_key") if "month_key" in body else row["month_key"]).strip()
+                    week_label = (body.get("week_label") if "week_label" in body else row["week_label"]).strip()[:40]
+                    recorded_date = (body.get("recorded_date") if "recorded_date" in body else row["recorded_date"]).strip()[:20]
+                    is_free = int(bool(body["is_free"])) if "is_free" in body else row["is_free"]
+
+                    yt_id = extract_youtube_id(youtube_url)
+                    if not yt_id:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid YouTube link or video ID."})
+                        return
+                    if grade_group not in VALID_RECORDING_GRADES:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid grade group."})
+                        return
+                    if not conn.execute("SELECT 1 FROM months WHERE month_key = ?", (month_key,)).fetchone():
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid month."})
+                        return
+
+                    canonical_url = f"https://www.youtube.com/watch?v={yt_id}"
+                    conn.execute(
+                        """
+                        UPDATE recordings
+                        SET title = ?, description = ?, youtube_url = ?, youtube_id = ?, grade_group = ?,
+                            month_key = ?, week_label = ?, recorded_date = ?, is_free = ?
+                        WHERE id = ?
+                        """,
+                        (title, description, canonical_url, yt_id, grade_group, month_key, week_label, recorded_date, is_free, rid),
+                    )
+                    conn.commit()
+                    updated = conn.execute("SELECT * FROM recordings WHERE id = ?", (rid,)).fetchone()
+                    out = dict(updated)
+                    out["is_free"] = bool(out["is_free"])
+                    self._send_json(HTTPStatus.OK, {"recording": out})
+                    return
+
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "API route not found"})
+        except Exception as exc:
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+
+    # ------------------------- API DELETE -------------------------
+    def _handle_api_delete(self, path: str):
+        try:
+            with get_db() as conn:
+                m_student = re.fullmatch(r"/api/admin/students/(\d+)", path)
+                if m_student:
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    sid = int(m_student.group(1))
+                    cur = conn.execute("DELETE FROM users WHERE id = ? AND role = 'student'", (sid,))
+                    conn.commit()
+                    if cur.rowcount == 0:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Student not found."})
+                        return
+                    self._send_json(HTTPStatus.OK, {"ok": True})
+                    return
+
+                m_rec = re.fullmatch(r"/api/admin/recordings/(\d+)", path)
+                if m_rec:
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    rid = int(m_rec.group(1))
+                    cur = conn.execute("DELETE FROM recordings WHERE id = ?", (rid,))
+                    conn.commit()
+                    if cur.rowcount == 0:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Recording not found."})
+                        return
+                    self._send_json(HTTPStatus.OK, {"ok": True})
+                    return
+
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "API route not found"})
+        except Exception as exc:
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+
+
+def run(port: int = 8092):
+    init_db()
+    mimetypes.add_type("image/webp", ".webp")
+    server = ThreadingHTTPServer(("0.0.0.0", port), PortalHandler)
+    print(f"AI for Kids Full-Stack Portal running on http://localhost:{port}/")
+    print(f"SQLite Database: {DB_PATH}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    p = int(sys.argv[1]) if len(sys.argv) > 1 else 8092
+    run(p)

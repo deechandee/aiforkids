@@ -1,0 +1,1525 @@
+/**
+ * AI for Kids (aiforkids.lk) — Minimal Student & Admin LMS Portal Controller
+ * Communicates with /api/* (server.py + SQLite data/portal.db)
+ */
+(function () {
+  'use strict';
+
+  var WA_NUMBER = '94761416114';
+
+  var PORTAL_I18N = {
+    en: {
+      topbar: 'AI for Kids Class Portal · Grade 6–7 & 8–9 Recordings & Dashboard',
+      hotline: 'Hotline / WhatsApp:',
+      subBy: 'by',
+      navHome: 'Website Home',
+      navCurr: 'Curriculum',
+      navPortal: 'Class Portal',
+      logout: 'Sign Out',
+      backSite: '← Home',
+      authBadge: 'Student & Admin Portal',
+      authHeading: 'Your AI classes, recordings & payments in one place.',
+      authLead: 'Sign in as a student to watch your Grade 6–7 or Grade 8–9 YouTube class recordings and check monthly payment status — or register a new student account.',
+      perk1: 'Watch embedded class recordings anytime',
+      perk2: 'Automatic unlock once monthly payment is verified',
+      perk3: 'Dedicated Grade 6–7 & Grade 8–9 class spaces',
+      authTutorSub: 'AI with Deshan & Theekshana · aiforkids.lk',
+      tabLogin: 'Sign In',
+      tabRegister: 'Student Register',
+      lblEmail: 'Email Address',
+      lblPassword: 'Password',
+      btnSignIn: 'Sign In',
+      loginHint: 'Both <strong>Students</strong> and <strong>Admin</strong> sign in here. Need help? WhatsApp <strong>+94 76 141 6114</strong>.',
+      lblStudentName: 'Student Full Name',
+      lblParentName: 'Parent Name',
+      lblPhone: 'WhatsApp / Phone',
+      lblGrade: 'Class / Grade',
+      lblCreatePw: 'Create Password (min. 6 characters)',
+      btnRegister: 'Register Student Account',
+      changePw: 'Change Password',
+      waHelp: 'WhatsApp Teachers',
+      stuPayTitle: 'Monthly Class Payments',
+      stuPaySub: 'Once your payment for a month is marked Paid, all recordings for that month unlock automatically.',
+      stuRecTitle: 'Class Recordings',
+      stuRecSub: 'Watch your assigned class recordings directly inside the portal.',
+      adminKicker: 'Admin Panel',
+      activeMonthLbl: 'Active Month',
+      tabStudents: 'Students',
+      tabPayments: 'Payments',
+      tabRecordings: 'Recordings',
+      tabSecurity: 'Settings',
+      btnAddStudent: '+ Add Student',
+      btnAddVideo: '+ Add Recording',
+      kpiStudents: 'Total Students',
+      kpiPaid: 'Paid',
+      kpiUnpaid: 'Unpaid / Pending',
+      kpiRecs: 'Recordings',
+      kpiRecsSub: 'YouTube lessons',
+      stuMgmtTitle: 'Students & Class Assignment',
+      stuMgmtSub: 'Change a student\'s class or mark their active month Paid in one click.',
+      colStudent: 'Student',
+      colContact: 'Parent & WhatsApp',
+      colClass: 'Class',
+      colPayStatus: 'Active Month',
+      colActions: 'Actions',
+      noStudentsTitle: 'No students yet',
+      noStudentsSub: 'Click "+ Add Student" to register a student or let students register on portal.html.',
+      payMgmtSub: 'Tap Paid, Pending, or Unpaid to update status and control video access immediately.',
+      colStatus: 'Payment Status',
+      colReceipt: 'Receipt Note',
+      colNotify: 'Notify',
+      noPayRows: 'No matching students',
+      noPayRowsSub: 'Try switching the payment filter above.',
+      publishedRecsTitle: 'YouTube Class Recordings',
+      publishedRecsSub: 'Embed unlisted YouTube videos per grade & month. Paid students unlock automatically.',
+      secTitle: 'Admin Password & Security',
+      secSub: 'Change your admin login password anytime. Passwords are encrypted in SQLite.',
+      lblCurPw: 'Current Password',
+      lblNewPw: 'New Password (min. 6 characters)',
+      btnUpdatePw: 'Update Password',
+    },
+    si: {
+      topbar: 'AI for Kids පන්ති Portal එක · Grade 6–7 & 8–9 පටිගත කිරීම් සහ Dashboard',
+      hotline: 'විමසීම් / WhatsApp:',
+      subBy: 'මෙහෙයවීම',
+      navHome: 'මුල් පිටුව',
+      navCurr: 'විෂය මාලාව',
+      navPortal: 'Class Portal',
+      logout: 'ඉවත් වන්න',
+      backSite: '← මුල් පිටුව',
+      authBadge: 'ශිෂ්‍ය සහ Admin Portal',
+      authHeading: 'ඔබේ AI පන්ති පටිගත කිරීම් සහ ගෙවීම් එකම තැනකින්.',
+      authLead: 'Grade 6–7 හෝ Grade 8–9 YouTube පන්ති පටිගත කිරීම් නැරඹීමට සහ මාසික ගෙවීම් බැලීමට Sign In වන්න — නැතිනම් නව ගිණුමක් සාදන්න.',
+      perk1: 'පන්ති පටිගත කිරීම් ඕනෑම වේලාවක නරඹන්න',
+      perk2: 'මාසික ගෙවීම තහවුරු වූ සැණින් වීඩියෝ ස්වයංක්‍රීයව විවෘත වේ',
+      perk3: 'Grade 6–7 සහ Grade 8–9 සඳහා වෙන්වූ පන්ති අවකාශ',
+      authTutorSub: 'AI with Deshan & Theekshana · aiforkids.lk',
+      tabLogin: 'Sign In',
+      tabRegister: 'නව ලියාපදිංචිය',
+      lblEmail: 'Email ලිපිනය',
+      lblPassword: 'මුරපදය (Password)',
+      btnSignIn: 'පිවිසෙන්න',
+      loginHint: '<strong>සිසුන්</strong> සහ <strong>Admin</strong> දෙපාර්ශවයටම මෙතැනින් පිවිසිය හැක. උදව්: <strong>+94 76 141 6114</strong>.',
+      lblStudentName: 'සිසුවාගේ නම',
+      lblParentName: 'දෙමාපිය නම',
+      lblPhone: 'WhatsApp / දුරකථන',
+      lblGrade: 'ශ්‍රේණිය / පන්තිය',
+      lblCreatePw: 'මුරපදයක් සාදන්න (අකුරු 6+)',
+      btnRegister: 'ශිෂ්‍ය ගිණුම සාදන්න',
+      changePw: 'Password වෙනස් කරන්න',
+      waHelp: 'WhatsApp උදව්',
+      stuPayTitle: 'මාසික පන්ති ගෙවීම්',
+      stuPaySub: 'ඔබේ මාසික ගෙවීම Paid ලෙස තහවුරු වූ විගස එම මාසයේ recordings විවෘත වේ.',
+      stuRecTitle: 'පන්ති පටිගත කිරීම්',
+      stuRecSub: 'ඔබේ පන්තියේ YouTube පටිගත කිරීම් මෙතැනින් නරඹන්න.',
+      adminKicker: 'Admin පාලන පුවරුව',
+      activeMonthLbl: 'තෝරාගත් මාසය',
+      tabStudents: 'සිසුන්',
+      tabPayments: 'ගෙවීම්',
+      tabRecordings: 'Recordings',
+      tabSecurity: 'සැකසුම්',
+      btnAddStudent: '+ සිසුවෙකු එකතු කරන්න',
+      btnAddVideo: '+ Recording එකක්',
+      kpiStudents: 'මුළු සිසුන්',
+      kpiPaid: 'ගෙවා ඇත',
+      kpiUnpaid: 'ගෙවීමට ඇති',
+      kpiRecs: 'Recordings',
+      kpiRecsSub: 'YouTube පාඩම්',
+      stuMgmtTitle: 'සිසුන් සහ පන්ති වෙන්කිරීම',
+      stuMgmtSub: 'පන්තිය මාරු කරන්න හෝ එක් ක්ලික් එකකින් මාසයේ ගෙවීම Paid කරන්න.',
+      colStudent: 'සිසුවා',
+      colContact: 'දෙමාපිය / WhatsApp',
+      colClass: 'පන්තිය',
+      colPayStatus: 'මාසයේ ගෙවීම',
+      colActions: 'ක්‍රියා',
+      noStudentsTitle: 'තවම සිසුන් නැත',
+      noStudentsSub: 'නව සිසුවෙකු එකතු කිරීමට "+ සිසුවෙකු එකතු කරන්න" ක්ලික් කරන්න.',
+      payMgmtSub: 'Paid, Pending හෝ Unpaid ක්ලික් කර වීඩියෝ ප්‍රවේශය ක්ෂණිකව පාලනය කරන්න.',
+      colStatus: 'ගෙවීම් තත්ත්වය',
+      colReceipt: 'රිසිට් සටහන',
+      colNotify: 'දැනුම්දීම',
+      noPayRows: 'ගැළපෙන සිසුන් නැත',
+      noPayRowsSub: 'ඉහත පෙරහන වෙනස් කර බලන්න.',
+      publishedRecsTitle: 'YouTube පන්ති Recordings',
+      publishedRecsSub: 'Unlisted YouTube වීඩියෝ පන්ති අනුව එකතු කරන්න.',
+      secTitle: 'Admin මුරපදය සහ ආරක්ෂාව',
+      secSub: 'ඕනෑම වේලාවක Admin මුරපදය වෙනස් කරන්න.',
+      lblCurPw: 'වත්මන් මුරපදය',
+      lblNewPw: 'නව මුරපදය (අකුරු 6+)',
+      btnUpdatePw: 'මුරපදය යාවත්කාලීන කරන්න',
+    },
+  };
+
+  var state = {
+    lang: document.documentElement.lang === 'si' ? 'si' : 'en',
+    user: null,
+    months: [],
+    studentData: null,
+    studentMonthFilter: 'all',
+    adminData: null,
+    adminMonth: 'month-01',
+    adminTab: 'students',
+  };
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function initials(name) {
+    var parts = String(name || 'S').trim().split(/\s+/);
+    return ((parts[0] ? parts[0][0] : '') + (parts[1] ? parts[1][0] : '')).toUpperCase() || 'S';
+  }
+
+  function formatWaPhone(phone) {
+    var digits = String(phone || '').replace(/[^\d]/g, '');
+    if (digits.startsWith('0')) digits = '94' + digits.slice(1);
+    return digits;
+  }
+
+  function gradeLabel(g) {
+    if (g === 'grade-6-7') return 'Grade 6–7';
+    if (g === 'grade-8-9') return 'Grade 8–9';
+    if (g === 'all') return state.lang === 'si' ? 'සියලු ශ්‍රේණි (6–9)' : 'All Grades (6–9)';
+    return state.lang === 'si' ? 'වෙන් කර නැත' : 'Unassigned';
+  }
+
+  function gradeTone(g) {
+    if (g === 'grade-6-7') return 'teal';
+    if (g === 'grade-8-9' || g === 'all') return 'purple';
+    return 'amber';
+  }
+
+  function statusLabel(st) {
+    if (st === 'paid') return state.lang === 'si' ? 'Paid' : 'Paid';
+    if (st === 'pending') return state.lang === 'si' ? 'Pending' : 'Pending';
+    return state.lang === 'si' ? 'Unpaid' : 'Unpaid';
+  }
+
+  function monthLabel(m) {
+    if (!m) return '';
+    return state.lang === 'si' ? (m.label_si || m.label_en) : m.label_en;
+  }
+
+  function extractYouTubeId(raw) {
+    var s = (raw || '').trim();
+    if (!s) return '';
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    var pats = [
+      /(?:youtube\.com\/watch\?(?:[^#]*&)?v=)([A-Za-z0-9_-]{11})/,
+      /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/,
+      /(?:youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/,
+      /(?:youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/,
+      /(?:youtube\.com\/live\/)([A-Za-z0-9_-]{11})/,
+      /(?:youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,
+    ];
+    for (var i = 0; i < pats.length; i++) {
+      var m = s.match(pats[i]);
+      if (m) return m[1];
+    }
+    return '';
+  }
+
+  var toastTimer = null;
+  function showToast(msg, isErr) {
+    var el = $('portal-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'portal-toast show' + (isErr ? ' error' : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 3000);
+  }
+
+  function showAuthAlert(msg, isSuccess) {
+    var box = $('auth-alert');
+    if (!box) return;
+    if (!msg) {
+      box.classList.add('hidden');
+      box.textContent = '';
+      return;
+    }
+    box.className = 'form-alert ' + (isSuccess ? 'success' : 'error');
+    box.textContent = msg;
+  }
+
+  var useStaticMode = false;
+  var STATIC_STORE_KEY = 'afk_static_portal_v1';
+
+  function getStaticSeed() {
+    var now = new Date().toISOString().slice(0, 19) + 'Z';
+    return {
+      nextUserId: 5,
+      nextRecId: 4,
+      sessionUserId: null,
+      months: [
+        { month_key: 'month-01', label_en: 'Month 01 · Prompt Pro', label_si: 'මාසය 01 · Prompt Pro', sort_order: 1 },
+        { month_key: 'month-02', label_en: 'Month 02 · Content Creation', label_si: 'මාසය 02 · Content Creation', sort_order: 2 },
+        { month_key: 'month-03', label_en: 'Month 03 · Games & Logic', label_si: 'මාසය 03 · Games & Logic', sort_order: 3 },
+        { month_key: 'month-04', label_en: 'Month 04 · Websites with AI', label_si: 'මාසය 04 · AI වෙබ් අඩවි', sort_order: 4 },
+        { month_key: 'month-05', label_en: 'Month 05 · Smart Automation', label_si: 'මාසය 05 · Automation', sort_order: 5 },
+        { month_key: 'month-06', label_en: 'Month 06 · Prompt Engineering', label_si: 'මාසය 06 · Prompt Engineering', sort_order: 6 },
+      ],
+      users: [
+        { id: 1, student_code: 'ADMIN-01', role: 'admin', full_name: 'Deshan & Theekshana', parent_name: '', email: 'aidteducation@gmail.com', phone: '+94 76 141 6114', grade_group: 'unassigned', batch_label: 'Admin', password: 'Admin@2026', is_active: true, created_at: now },
+        { id: 2, student_code: 'AFK-2026-001', role: 'student', full_name: 'Kavindu Perera (Test)', parent_name: 'Nimal Perera', email: 'student67@aiforkids.lk', phone: '0771112233', grade_group: 'grade-6-7', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, created_at: now },
+        { id: 3, student_code: 'AFK-2026-002', role: 'student', full_name: 'Senuli Fernando (Test)', parent_name: 'Ruwan Fernando', email: 'student89@aiforkids.lk', phone: '0774445566', grade_group: 'grade-8-9', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, created_at: now },
+        { id: 4, student_code: 'AFK-2026-003', role: 'student', full_name: 'Dineth Silva (Test)', parent_name: 'Chaminda Silva', email: 'pending@aiforkids.lk', phone: '0717778899', grade_group: 'grade-6-7', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, created_at: now },
+      ],
+      payments: {
+        '2:month-01': { status: 'paid', amount_note: 'Verified test receipt', paid_at: now, updated_at: now },
+        '3:month-01': { status: 'unpaid', amount_note: '', paid_at: '', updated_at: now },
+        '4:month-01': { status: 'pending', amount_note: 'Slip sent via WhatsApp', paid_at: '', updated_at: now },
+      },
+      recordings: [
+        { id: 1, title: 'Month 01 · Week 01 — What is AI? (Grade 6–7)', description: 'Sample class recording: Data -> Learn -> Answer, recognizing vs generative AI, and the 3 Golden Safety Rules.', youtube_url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE', youtube_id: 'M7lc1UVf-VE', grade_group: 'grade-6-7', month_key: 'month-01', week_label: 'Week 01', recorded_date: '2026-05-03', is_free: false, created_at: now },
+        { id: 2, title: 'Month 01 · Week 01 — What is AI? (Grade 8–9)', description: 'Sample class recording for Grade 8–9 students (unpaid students see this locked until marked Paid).', youtube_url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE', youtube_id: 'M7lc1UVf-VE', grade_group: 'grade-8-9', month_key: 'month-01', week_label: 'Week 01', recorded_date: '2026-05-03', is_free: false, created_at: now },
+        { id: 3, title: 'Free 1-Hour Intro Seminar — AI with Deshan & Theekshana', description: 'Sample free preview video unlocked for all students regardless of payment status.', youtube_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', youtube_id: 'aqz-KE-bpKQ', grade_group: 'all', month_key: 'month-01', week_label: 'Free Seminar', recorded_date: '2026-04-26', is_free: true, created_at: now },
+      ],
+    };
+  }
+
+  function loadStaticDB() {
+    try {
+      var raw = localStorage.getItem(STATIC_STORE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    var seed = getStaticSeed();
+    saveStaticDB(seed);
+    return seed;
+  }
+
+  function saveStaticDB(db) {
+    try { localStorage.setItem(STATIC_STORE_KEY, JSON.stringify(db)); } catch (e) {}
+  }
+
+  function safeUser(u) {
+    if (!u) return null;
+    return { id: u.id, student_code: u.student_code, role: u.role, full_name: u.full_name, parent_name: u.parent_name, email: u.email, phone: u.phone, grade_group: u.grade_group, batch_label: u.batch_label, is_active: u.is_active, created_at: u.created_at };
+  }
+
+  function staticApi(url, opts) {
+    var db = loadStaticDB();
+    var method = ((opts && opts.method) || 'GET').toUpperCase();
+    var body = opts && opts.body ? JSON.parse(opts.body) : {};
+    var parts = url.split('?');
+    var path = parts[0];
+    var qs = new URLSearchParams(parts[1] || '');
+    var now = new Date().toISOString().slice(0, 19) + 'Z';
+    var curUser = db.users.find(function (u) { return u.id === db.sessionUserId; }) || null;
+    var monthMap = {};
+    db.months.forEach(function (m) { monthMap[m.month_key] = m; });
+
+    if (path === '/api/me' && method === 'GET') {
+      return { user: safeUser(curUser), months: db.months };
+    }
+    if (path === '/api/auth/login' && method === 'POST') {
+      var em = (body.email || '').trim().toLowerCase();
+      var u = db.users.find(function (x) { return x.email.toLowerCase() === em && x.password === (body.password || ''); });
+      if (!u) throw new Error('Invalid email or password.');
+      db.sessionUserId = u.id;
+      saveStaticDB(db);
+      return { user: safeUser(u) };
+    }
+    if (path === '/api/auth/logout' && method === 'POST') {
+      db.sessionUserId = null;
+      saveStaticDB(db);
+      return { ok: true };
+    }
+    if (path === '/api/auth/register' && method === 'POST') {
+      var rem = (body.email || '').trim().toLowerCase();
+      if (!body.full_name || body.full_name.trim().length < 2) throw new Error('Please enter the student name.');
+      if (!rem || rem.indexOf('@') === -1) throw new Error('Please enter a valid email address.');
+      if ((body.password || '').length < 6) throw new Error('Password must be at least 6 characters.');
+      if (db.users.some(function (x) { return x.email.toLowerCase() === rem; })) throw new Error('An account with this email already exists.');
+      var count = db.users.filter(function (x) { return x.role === 'student'; }).length + 1;
+      var code = 'AFK-' + new Date().getFullYear() + '-' + String(count).padStart(3, '0');
+      var nu = { id: db.nextUserId++, student_code: code, role: 'student', full_name: body.full_name.trim(), parent_name: (body.parent_name || '').trim(), email: rem, phone: (body.phone || '').trim(), grade_group: body.grade_group || 'unassigned', batch_label: '2026 Batch 01', password: body.password, is_active: true, created_at: now };
+      db.users.push(nu);
+      db.payments[nu.id + ':month-01'] = { status: 'unpaid', amount_note: '', paid_at: '', updated_at: now };
+      db.sessionUserId = nu.id;
+      saveStaticDB(db);
+      return { user: safeUser(nu) };
+    }
+    if (path === '/api/auth/change-password' && method === 'POST') {
+      if (!curUser) throw new Error('Please sign in first.');
+      if (curUser.password !== body.current_password) throw new Error('Current password is incorrect.');
+      if ((body.new_password || '').length < 6) throw new Error('New password must be at least 6 characters.');
+      curUser.password = body.new_password;
+      saveStaticDB(db);
+      return { ok: true };
+    }
+    if (path === '/api/student/dashboard' && method === 'GET') {
+      if (!curUser) throw new Error('Please sign in first.');
+      var pays = db.months.map(function (m) {
+        var p = db.payments[curUser.id + ':' + m.month_key] || { status: 'unpaid', amount_note: '', paid_at: '', updated_at: '' };
+        return Object.assign({}, m, p);
+      });
+      var recs = db.recordings.filter(function (r) {
+        return r.grade_group === 'all' || (curUser.grade_group !== 'unassigned' && r.grade_group === curUser.grade_group);
+      }).map(function (r) {
+        var ps = (db.payments[curUser.id + ':' + r.month_key] || {}).status || 'unpaid';
+        var unlocked = !!r.is_free || ps === 'paid' || curUser.role === 'admin';
+        var mo = monthMap[r.month_key] || {};
+        return Object.assign({}, r, {
+          month_label_en: mo.label_en || r.month_key,
+          month_label_si: mo.label_si || r.month_key,
+          payment_status: ps,
+          locked: !unlocked,
+          youtube_id: unlocked ? r.youtube_id : null,
+          youtube_url: unlocked ? r.youtube_url : null,
+        });
+      });
+      return { user: safeUser(curUser), payments: pays, recordings: recs };
+    }
+    if (path === '/api/student/payment-claim' && method === 'POST') {
+      if (!curUser) throw new Error('Please sign in first.');
+      var k = curUser.id + ':' + body.month_key;
+      db.payments[k] = { status: 'pending', amount_note: (body.amount_note || '').trim() || 'Slip sent via WhatsApp', paid_at: '', updated_at: now };
+      saveStaticDB(db);
+      return { ok: true, status: 'pending' };
+    }
+    if (!curUser || curUser.role !== 'admin') throw new Error('Admin access required.');
+
+    if (path === '/api/admin/overview' && method === 'GET') {
+      var selM = qs.get('month') || 'month-01';
+      var stus = db.users.filter(function (x) { return x.role === 'student'; });
+      var counts = { total_students: stus.length, grade_6_7: 0, grade_8_9: 0, unassigned: 0, paid_month: 0, pending_month: 0, unpaid_month: 0, total_recordings: db.recordings.length };
+      var stuOut = stus.map(function (s) {
+        var sp = {};
+        db.months.forEach(function (m) {
+          var v = db.payments[s.id + ':' + m.month_key];
+          if (v) sp[m.month_key] = v;
+        });
+        if (s.grade_group === 'grade-6-7') counts.grade_6_7++;
+        else if (s.grade_group === 'grade-8-9') counts.grade_8_9++;
+        else counts.unassigned++;
+        var mst = (sp[selM] && sp[selM].status) || 'unpaid';
+        if (mst === 'paid') counts.paid_month++;
+        else if (mst === 'pending') counts.pending_month++;
+        else counts.unpaid_month++;
+        return Object.assign(safeUser(s), { payments: sp });
+      });
+      var recsOut = db.recordings.map(function (r) {
+        var mo = monthMap[r.month_key] || {};
+        return Object.assign({}, r, { month_label_en: mo.label_en || r.month_key, month_label_si: mo.label_si || r.month_key });
+      });
+      return { admin: safeUser(curUser), selected_month: selM, counts: counts, months: db.months, students: stuOut, recordings: recsOut };
+    }
+    if (path === '/api/admin/students' && method === 'POST') {
+      var sem = (body.email || '').trim().toLowerCase();
+      if (!body.full_name || !sem || (body.password || '').length < 6) throw new Error('Name, email, and 6+ char password are required.');
+      if (db.users.some(function (x) { return x.email.toLowerCase() === sem; })) throw new Error('Email already exists.');
+      var sc = db.users.filter(function (x) { return x.role === 'student'; }).length + 1;
+      var ns = { id: db.nextUserId++, student_code: 'AFK-' + new Date().getFullYear() + '-' + String(sc).padStart(3, '0'), role: 'student', full_name: body.full_name.trim(), parent_name: (body.parent_name || '').trim(), email: sem, phone: (body.phone || '').trim(), grade_group: body.grade_group || 'unassigned', batch_label: body.batch_label || '2026 Batch 01', password: body.password, is_active: true, created_at: now };
+      db.users.push(ns);
+      var im = body.initial_month || 'month-01';
+      var ip = body.initial_payment || 'unpaid';
+      db.payments[ns.id + ':' + im] = { status: ip, amount_note: '', paid_at: ip === 'paid' ? now : '', updated_at: now };
+      saveStaticDB(db);
+      return { student: safeUser(ns) };
+    }
+    var sm = path.match(/^\/api\/admin\/students\/(\d+)$/);
+    if (sm) {
+      var sid = Number(sm[1]);
+      var idx = db.users.findIndex(function (x) { return x.id === sid && x.role === 'student'; });
+      if (idx === -1) throw new Error('Student not found.');
+      if (method === 'PUT') {
+        var t = db.users[idx];
+        if (body.full_name != null) t.full_name = body.full_name.trim() || t.full_name;
+        if (body.parent_name != null) t.parent_name = body.parent_name.trim();
+        if (body.phone != null) t.phone = body.phone.trim();
+        if (body.grade_group != null) t.grade_group = body.grade_group;
+        if (body.batch_label != null) t.batch_label = body.batch_label.trim();
+        if (body.new_password) t.password = body.new_password;
+        saveStaticDB(db);
+        return { student: safeUser(t) };
+      }
+      if (method === 'DELETE') {
+        db.users.splice(idx, 1);
+        saveStaticDB(db);
+        return { ok: true };
+      }
+    }
+    if (path === '/api/admin/payments' && method === 'POST') {
+      var pk = body.student_id + ':' + body.month_key;
+      db.payments[pk] = { status: body.status, amount_note: (body.amount_note || '').trim(), paid_at: body.status === 'paid' ? now : '', updated_at: now };
+      saveStaticDB(db);
+      return { ok: true };
+    }
+    if (path === '/api/admin/recordings' && method === 'POST') {
+      var yid = extractYouTubeId(body.youtube_url);
+      if (!body.title || !yid) throw new Error('Title and a valid YouTube link are required.');
+      var nr = { id: db.nextRecId++, title: body.title.trim(), description: (body.description || '').trim(), youtube_url: 'https://www.youtube.com/watch?v=' + yid, youtube_id: yid, grade_group: body.grade_group || 'grade-6-7', month_key: body.month_key || 'month-01', week_label: body.week_label || 'Week 01', recorded_date: body.recorded_date || '', is_free: !!body.is_free, created_at: now };
+      db.recordings.unshift(nr);
+      saveStaticDB(db);
+      return { recording: nr };
+    }
+    var rm = path.match(/^\/api\/admin\/recordings\/(\d+)$/);
+    if (rm) {
+      var rid = Number(rm[1]);
+      var ridx = db.recordings.findIndex(function (x) { return x.id === rid; });
+      if (ridx === -1) throw new Error('Recording not found.');
+      if (method === 'PUT') {
+        var r = db.recordings[ridx];
+        var yid2 = extractYouTubeId(body.youtube_url || r.youtube_url);
+        if (!yid2) throw new Error('Invalid YouTube link.');
+        Object.assign(r, { title: (body.title || r.title).trim(), description: (body.description || '').trim(), youtube_url: 'https://www.youtube.com/watch?v=' + yid2, youtube_id: yid2, grade_group: body.grade_group || r.grade_group, month_key: body.month_key || r.month_key, week_label: body.week_label || r.week_label, recorded_date: body.recorded_date || '', is_free: !!body.is_free });
+        saveStaticDB(db);
+        return { recording: r };
+      }
+      if (method === 'DELETE') {
+        db.recordings.splice(ridx, 1);
+        saveStaticDB(db);
+        return { ok: true };
+      }
+    }
+    throw new Error('Route not found.');
+  }
+
+  async function api(url, opts) {
+    if (useStaticMode) {
+      return staticApi(url, opts);
+    }
+    var res = await fetch(url, Object.assign({
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+    }, opts || {}));
+    var ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      throw new Error('NON_JSON_BACKEND');
+    }
+    var data = {};
+    try {
+      data = await res.json();
+    } catch (e) {
+      data = {};
+    }
+    if (!res.ok) {
+      throw new Error(data.error || ('Request failed (' + res.status + ')'));
+    }
+    return data;
+  }
+
+  function applyPortalLanguage(lang) {
+    state.lang = lang === 'si' ? 'si' : 'en';
+    var dict = PORTAL_I18N[state.lang] || PORTAL_I18N.en;
+    document.querySelectorAll('[data-p-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-p-i18n');
+      if (dict[key] == null) return;
+      if (key === 'loginHint') {
+        el.innerHTML = dict[key];
+      } else {
+        el.textContent = dict[key];
+      }
+    });
+
+    if (state.studentData) renderStudentDashboard();
+    if (state.adminData) renderAdminDashboard();
+  }
+
+  function switchView(viewName) {
+    $('auth-view').classList.toggle('hidden', viewName !== 'auth');
+    $('student-view').classList.toggle('hidden', viewName !== 'student');
+    $('admin-view').classList.toggle('hidden', viewName !== 'admin');
+
+    var loggedIn = viewName === 'student' || viewName === 'admin';
+    $('hdr-user-box').classList.toggle('hidden', !loggedIn);
+    $('hdr-back-btn').classList.toggle('hidden', loggedIn);
+    if (loggedIn && state.user) {
+      $('hdr-user-name').textContent = state.user.full_name;
+    }
+  }
+
+  /* ==================== MODALS ==================== */
+  function openVideoModal(rec) {
+    if (!rec || !rec.youtube_id) return;
+    $('video-modal-title').textContent = rec.title;
+    var mLabel = state.lang === 'si' ? (rec.month_label_si || rec.month_label_en) : rec.month_label_en;
+    $('video-modal-tags').innerHTML =
+      '<span class="meta-pill ' + gradeTone(rec.grade_group) + '">' + esc(gradeLabel(rec.grade_group)) + '</span>' +
+      '<span class="meta-pill">' + esc(mLabel) + '</span>' +
+      '<span class="meta-pill">' + esc(rec.week_label) + '</span>' +
+      (rec.is_free ? '<span class="meta-pill paid">Free</span>' : '');
+    $('video-modal-desc').textContent = rec.description || '';
+    $('video-embed-container').innerHTML =
+      '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(rec.youtube_id) + '?rel=0&modestbranding=1" ' +
+      'title="' + esc(rec.title) + '" ' +
+      'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+      'allowfullscreen></iframe>';
+    $('video-modal').classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    var modal = $(id);
+    if (!modal) return;
+    modal.classList.add('hidden');
+    if (id === 'video-modal') {
+      $('video-embed-container').innerHTML = '';
+    }
+  }
+
+  function updateYtLivePreview() {
+    var box = $('yt-live-preview');
+    var id = extractYouTubeId($('rec-url').value);
+    if (!id) {
+      box.innerHTML = '<span>Paste YouTube link</span>';
+      return;
+    }
+    box.innerHTML = '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg" alt="YouTube preview" />';
+  }
+
+  function openRecordingModal(rec) {
+    if (rec) {
+      $('rec-edit-id').value = String(rec.id);
+      $('rec-form-heading').textContent = 'Edit Class Recording';
+      $('rec-title').value = rec.title;
+      $('rec-url').value = rec.youtube_url;
+      $('rec-grade').value = rec.grade_group;
+      $('rec-month').value = rec.month_key;
+      $('rec-week').value = rec.week_label;
+      $('rec-date').value = rec.recorded_date || '';
+      $('rec-desc').value = rec.description || '';
+      $('rec-is-free').checked = !!rec.is_free;
+      $('btn-save-rec').textContent = 'Save Changes';
+    } else {
+      $('rec-edit-id').value = '';
+      $('recording-form').reset();
+      $('rec-form-heading').textContent = 'Add YouTube Class Recording';
+      $('rec-month').value = state.adminMonth;
+      $('btn-save-rec').textContent = 'Publish Recording';
+    }
+    updateYtLivePreview();
+    $('recording-modal').classList.remove('hidden');
+    $('rec-title').focus();
+  }
+
+  function openStudentModal(student) {
+    if (student) {
+      $('student-modal-title').textContent = 'Edit Student — ' + student.student_code;
+      $('ms-id').value = String(student.id);
+      $('ms-name').value = student.full_name;
+      $('ms-parent').value = student.parent_name || '';
+      $('ms-email').value = student.email;
+      $('ms-email').disabled = true;
+      $('ms-phone').value = student.phone || '';
+      $('ms-grade').value = student.grade_group;
+      $('ms-batch').value = student.batch_label || '2026 Batch 01';
+      $('ms-pay-wrap').classList.add('hidden');
+      $('ms-pw-label').textContent = 'Reset Password (optional)';
+      $('ms-password').value = '';
+      $('ms-password').required = false;
+      $('ms-submit-btn').textContent = 'Save Changes';
+    } else {
+      $('student-modal-title').textContent = 'Register New Student';
+      $('ms-id').value = '';
+      $('admin-student-form').reset();
+      $('ms-email').disabled = false;
+      $('ms-batch').value = '2026 Batch 01';
+      $('ms-pay-wrap').classList.remove('hidden');
+      $('ms-pw-label').textContent = 'Login Password (min. 6 chars)';
+      $('ms-password').required = true;
+      $('ms-submit-btn').textContent = 'Register Student';
+    }
+    $('student-modal').classList.remove('hidden');
+    $('ms-name').focus();
+  }
+
+  /* ==================== STUDENT DASHBOARD ==================== */
+  async function loadStudentDashboard() {
+    var data = await api('/api/student/dashboard');
+    state.studentData = data;
+    state.user = data.user;
+    switchView('student');
+    renderStudentDashboard();
+  }
+
+  function renderStudentDashboard() {
+    var d = state.studentData;
+    if (!d) return;
+    var u = d.user;
+
+    $('stu-welcome').textContent = (state.lang === 'si' ? 'ආයුබෝවන්, ' : 'Welcome, ') + u.full_name;
+    $('stu-code-pill').textContent = u.student_code;
+
+    var gPill = $('stu-grade-pill');
+    gPill.textContent = gradeLabel(u.grade_group);
+    gPill.className = 'meta-pill ' + gradeTone(u.grade_group);
+
+    $('stu-batch-pill').textContent = u.batch_label || '2026 Batch 01';
+
+    var waHelpText = 'Hi! I am ' + u.full_name + ' (' + u.student_code + ', ' + gradeLabel(u.grade_group) + '). I need help with the AI for Kids portal.';
+    $('stu-wa-support').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(waHelpText);
+
+    $('stu-payments-grid').innerHTML = d.payments.map(function (p) {
+      var st = p.status || 'unpaid';
+      var actionBtn = '';
+      if (st === 'unpaid') {
+        actionBtn = '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="' + esc(p.month_key) + '">' +
+          (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න' : 'Confirm Payment') + '</button>';
+      } else if (st === 'pending') {
+        actionBtn = '<button type="button" class="btn-mini wa-btn" data-open-pay-claim="' + esc(p.month_key) + '">' +
+          (state.lang === 'si' ? 'WhatsApp Slip යවන්න' : 'Send Slip') + '</button>';
+      }
+
+      var noteHtml = '';
+      if (st === 'paid' && p.paid_at) {
+        noteHtml = '<div class="pay-month-note">' + (state.lang === 'si' ? 'තහවුරු කළා: ' : 'Paid: ') + esc(p.paid_at.slice(0, 10)) + '</div>';
+      } else if (p.amount_note) {
+        noteHtml = '<div class="pay-month-note">' + esc(p.amount_note) + '</div>';
+      }
+
+      return (
+        '<div class="pay-month-card status-' + esc(st) + '">' +
+          '<div>' +
+            '<div class="pay-month-title">' + esc(monthLabel(p)) + '</div>' +
+            '<div style="margin-top:6px;"><span class="meta-pill ' + esc(st) + '">' + esc(statusLabel(st)) + '</span></div>' +
+            noteHtml +
+          '</div>' +
+          (actionBtn ? '<div>' + actionBtn + '</div>' : '') +
+        '</div>'
+      );
+    }).join('');
+
+    var fBar = $('stu-month-filters');
+    var filtersHtml = '<button type="button" class="filter-pill' + (state.studentMonthFilter === 'all' ? ' active' : '') + '" data-stu-month="all">' +
+      (state.lang === 'si' ? 'සියලු මාස' : 'All Months') + '</button>';
+    d.payments.forEach(function (m) {
+      filtersHtml += '<button type="button" class="filter-pill' + (state.studentMonthFilter === m.month_key ? ' active' : '') + '" data-stu-month="' + esc(m.month_key) + '">' +
+        esc(monthLabel(m)) + '</button>';
+    });
+    fBar.innerHTML = filtersHtml;
+
+    var recs = d.recordings.filter(function (r) {
+      return state.studentMonthFilter === 'all' || r.month_key === state.studentMonthFilter;
+    });
+
+    var rGrid = $('stu-recordings-grid');
+    if (recs.length === 0) {
+      rGrid.innerHTML =
+        '<div class="empty-box" style="grid-column:1/-1;">' +
+          '<strong>' + (state.lang === 'si' ? 'තවම recordings නැත' : 'No recordings yet') + '</strong>' +
+          '<p>' + (state.lang === 'si' ? 'පන්ති පැවැත්වූ පසු ඔබේ YouTube recordings මෙහි දිස්වේ.' : 'Class recordings for ' + esc(gradeLabel(u.grade_group)) + ' will appear here after each live session.') + '</p>' +
+        '</div>';
+      return;
+    }
+
+    rGrid.innerHTML = recs.map(function (r) {
+      var mLabel = state.lang === 'si' ? (r.month_label_si || r.month_label_en) : r.month_label_en;
+      if (r.locked) {
+        var lockMsg = r.payment_status === 'pending'
+          ? (state.lang === 'si' ? 'ගෙවීම පරීක්ෂා වෙමින් පවතී' : 'Payment pending verification')
+          : (state.lang === 'si' ? 'මෙම මාසය Paid වූ පසු විවෘත වේ' : 'Unlocks once ' + mLabel + ' is Paid');
+        return (
+          '<article class="rec-card">' +
+            '<div class="rec-thumb">' +
+              '<span class="rec-thumb-badge">' + esc(r.week_label) + '</span>' +
+              '<span class="rec-thumb-access locked">' + (state.lang === 'si' ? 'අගුළු දමා ඇත' : 'Locked') + '</span>' +
+              '<div class="rec-locked-overlay">' +
+                '<div class="rec-lock-ico">' +
+                  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+                '</div>' +
+                '<span>' + esc(lockMsg) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="rec-body">' +
+              '<div class="rec-tags">' +
+                '<span class="meta-pill ' + gradeTone(r.grade_group) + '">' + esc(gradeLabel(r.grade_group)) + '</span>' +
+                '<span class="meta-pill">' + esc(mLabel) + '</span>' +
+              '</div>' +
+              '<h3 class="rec-title">' + esc(r.title) + '</h3>' +
+              '<p class="rec-desc">' + esc(r.description || '') + '</p>' +
+              '<div class="rec-foot">' +
+                '<span class="rec-date">' + esc(r.recorded_date || '') + '</span>' +
+                '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="' + esc(r.month_key) + '">' +
+                  (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න' : 'Unlock via Payment') +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      var thumbUrl = 'https://i.ytimg.com/vi/' + encodeURIComponent(r.youtube_id) + '/hqdefault.jpg';
+      return (
+        '<article class="rec-card">' +
+          '<div class="rec-thumb">' +
+            '<img src="' + thumbUrl + '" alt="' + esc(r.title) + '" loading="lazy" />' +
+            '<span class="rec-thumb-badge">' + esc(r.week_label) + '</span>' +
+            '<span class="rec-thumb-access ' + (r.is_free ? 'free' : 'paid') + '">' +
+              (r.is_free ? (state.lang === 'si' ? 'නොමිලේ' : 'Free') : (state.lang === 'si' ? 'විවෘතයි' : 'Unlocked')) +
+            '</span>' +
+            '<button type="button" class="rec-play-btn" data-watch-rec="' + r.id + '" aria-label="Watch ' + esc(r.title) + '">' +
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="rec-body">' +
+            '<div class="rec-tags">' +
+              '<span class="meta-pill ' + gradeTone(r.grade_group) + '">' + esc(gradeLabel(r.grade_group)) + '</span>' +
+              '<span class="meta-pill">' + esc(mLabel) + '</span>' +
+            '</div>' +
+            '<h3 class="rec-title">' + esc(r.title) + '</h3>' +
+            '<p class="rec-desc">' + esc(r.description || '') + '</p>' +
+            '<div class="rec-foot">' +
+              '<span class="rec-date">' + esc(r.recorded_date || '') + '</span>' +
+              '<button type="button" class="btn-mini" data-watch-rec="' + r.id + '">' +
+                (state.lang === 'si' ? 'නරඹන්න ▶' : 'Watch ▶') +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  function openPayClaimModal(monthKey) {
+    if (!state.studentData) return;
+    var u = state.studentData.user;
+    var m = state.studentData.payments.find(function (x) { return x.month_key === monthKey; });
+    var mName = m ? monthLabel(m) : monthKey;
+    $('pc-month-key').value = monthKey;
+    $('pc-note').value = (m && m.amount_note) || '';
+    $('pay-claim-title').textContent = (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න — ' : 'Confirm Payment — ') + mName;
+
+    var waMsg = 'Hi! Payment slip for AI for Kids:\n' +
+      'Student: ' + u.full_name + ' (' + u.student_code + ')\n' +
+      'Class: ' + gradeLabel(u.grade_group) + '\n' +
+      'Month: ' + mName;
+    $('pc-wa-link').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(waMsg);
+    $('pay-claim-modal').classList.remove('hidden');
+  }
+
+  /* ==================== ADMIN DASHBOARD ==================== */
+  async function loadAdminDashboard() {
+    var data = await api('/api/admin/overview?month=' + encodeURIComponent(state.adminMonth));
+    state.adminData = data;
+    state.months = data.months || [];
+    state.adminMonth = data.selected_month;
+    state.user = data.admin;
+    switchView('admin');
+    populateMonthSelects();
+    renderAdminDashboard();
+  }
+
+  function populateMonthSelects() {
+    var months = state.months;
+    $('admin-month-select').innerHTML = months.map(function (m) {
+      return '<option value="' + esc(m.month_key) + '"' + (m.month_key === state.adminMonth ? ' selected' : '') + '>' +
+        esc(monthLabel(m)) + '</option>';
+    }).join('');
+
+    var recMonth = $('rec-month');
+    var curRecMonth = recMonth.value || state.adminMonth;
+    recMonth.innerHTML = months.map(function (m) {
+      return '<option value="' + esc(m.month_key) + '"' + (m.month_key === curRecMonth ? ' selected' : '') + '>' +
+        esc(monthLabel(m)) + '</option>';
+    }).join('');
+
+    var filterMonth = $('admin-rec-month-filter');
+    var curF = filterMonth.value || 'all';
+    filterMonth.innerHTML = '<option value="all">All Months</option>' + months.map(function (m) {
+      return '<option value="' + esc(m.month_key) + '"' + (m.month_key === curF ? ' selected' : '') + '>' +
+        esc(monthLabel(m)) + '</option>';
+    }).join('');
+  }
+
+  function switchAdminTab(tab) {
+    state.adminTab = tab;
+    document.querySelectorAll('[data-admin-tab]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-admin-tab') === tab);
+    });
+    ['students', 'payments', 'recordings', 'settings'].forEach(function (t) {
+      var panel = $('admin-tab-' + t);
+      if (panel) panel.classList.toggle('hidden', t !== tab);
+    });
+  }
+
+  function renderAdminDashboard() {
+    var d = state.adminData;
+    if (!d) return;
+    var c = d.counts;
+    var activeMonthObj = d.months.find(function (m) { return m.month_key === state.adminMonth; }) || d.months[0];
+    var mLabel = monthLabel(activeMonthObj);
+
+    $('admin-email-pill').textContent = d.admin.email;
+    $('nav-count-students').textContent = c.total_students;
+    $('nav-count-recs').textContent = c.total_recordings;
+
+    var pendBadge = $('nav-count-pending');
+    if (c.pending_month > 0) {
+      pendBadge.textContent = c.pending_month;
+      pendBadge.className = 'nav-count warn';
+      $('pending-banner').classList.remove('hidden');
+      $('pending-banner-text').innerHTML =
+        '<strong>' + c.pending_month + '</strong> ' +
+        (state.lang === 'si' ? 'දෙනෙකුගේ ගෙවීම් පරීක්ෂා කිරීමට ඇත (' + esc(mLabel) + ').' : (c.pending_month === 1 ? 'student is' : 'students are') + ' waiting for payment verification (' + esc(mLabel) + ').');
+    } else {
+      pendBadge.classList.add('hidden');
+      $('pending-banner').classList.add('hidden');
+    }
+
+    $('kpi-total-students').textContent = c.total_students;
+    $('kpi-grade-split').textContent = 'G6–7: ' + c.grade_6_7 + ' · G8–9: ' + c.grade_8_9;
+    $('kpi-paid-count').textContent = c.paid_month;
+    $('kpi-paid-month-label').textContent = mLabel;
+    $('kpi-unpaid-count').textContent = c.pending_month + c.unpaid_month;
+    $('kpi-pending-sub').textContent = (state.lang === 'si' ? 'Pending: ' : 'Pending: ') + c.pending_month;
+    $('kpi-recs-count').textContent = c.total_recordings;
+    $('pay-tab-heading').textContent = (state.lang === 'si' ? 'ගෙවීම් — ' : 'Payments — ') + mLabel;
+
+    renderAdminStudentsTable();
+    renderAdminPaymentsTable();
+    renderAdminRecordingsGrid();
+  }
+
+  function renderAdminStudentsTable() {
+    var d = state.adminData;
+    if (!d) return;
+    var q = ($('stu-search').value || '').trim().toLowerCase();
+    var gf = $('stu-grade-filter').value || 'all';
+
+    var list = d.students.filter(function (s) {
+      if (gf !== 'all' && s.grade_group !== gf) return false;
+      if (!q) return true;
+      var hay = (s.full_name + ' ' + s.parent_name + ' ' + s.student_code + ' ' + s.email + ' ' + s.phone).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    var tbody = $('admin-students-tbody');
+    var empty = $('admin-students-empty');
+    if (list.length === 0) {
+      tbody.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+
+    tbody.innerHTML = list.map(function (s) {
+      var pObj = (s.payments && s.payments[state.adminMonth]) || { status: 'unpaid', amount_note: '' };
+      var pStatus = pObj.status || 'unpaid';
+      var waNum = formatWaPhone(s.phone);
+      var nextStatus = pStatus === 'paid' ? 'unpaid' : 'paid';
+
+      return (
+        '<tr>' +
+          '<td>' +
+            '<div class="student-cell">' +
+              '<span class="stu-avatar ' + gradeTone(s.grade_group) + '">' + esc(initials(s.full_name)) + '</span>' +
+              '<div>' +
+                '<div class="cell-primary">' + esc(s.full_name) + '</div>' +
+                '<div class="cell-sub">' + esc(s.student_code) + ' · ' + esc(s.email) + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="cell-primary">' + esc(s.parent_name || '—') + '</div>' +
+            '<div class="cell-sub">' +
+              (waNum
+                ? '<a class="phone-link" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener noreferrer">' + esc(s.phone) + '</a>'
+                : esc(s.phone || '—')) +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<select class="select-inline ' + esc(s.grade_group) + '" data-assign-grade="' + s.id + '" aria-label="Assign class for ' + esc(s.full_name) + '">' +
+              '<option value="grade-6-7"' + (s.grade_group === 'grade-6-7' ? ' selected' : '') + '>Grade 6–7</option>' +
+              '<option value="grade-8-9"' + (s.grade_group === 'grade-8-9' ? ' selected' : '') + '>Grade 8–9</option>' +
+              '<option value="unassigned"' + (s.grade_group === 'unassigned' ? ' selected' : '') + '>Unassigned</option>' +
+            '</select>' +
+          '</td>' +
+          '<td>' +
+            '<button type="button" class="btn-mini ' + (pStatus === 'paid' ? 'paid-btn' : 'unpaid-btn') + '" ' +
+              'data-quick-pay="' + s.id + '" data-next-status="' + nextStatus + '" title="Click to toggle Paid / Unpaid">' +
+              (pStatus === 'paid' ? '✓ Paid' : pStatus === 'pending' ? '⏳ Pending · Approve' : 'Unpaid · Mark Paid') +
+            '</button>' +
+          '</td>' +
+          '<td>' +
+            '<div class="row-actions">' +
+              '<button type="button" class="btn-mini" data-edit-student="' + s.id + '">Edit</button>' +
+              '<button type="button" class="btn-mini danger-btn" data-delete-student="' + s.id + '">Delete</button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+
+  function renderAdminPaymentsTable() {
+    var d = state.adminData;
+    if (!d) return;
+    var q = ($('pay-search').value || '').trim().toLowerCase();
+    var sf = $('pay-status-filter').value || 'all';
+    var activeMonthObj = d.months.find(function (m) { return m.month_key === state.adminMonth; }) || d.months[0];
+    var mLabel = monthLabel(activeMonthObj);
+
+    var list = d.students.filter(function (s) {
+      var pObj = (s.payments && s.payments[state.adminMonth]) || { status: 'unpaid' };
+      var st = pObj.status || 'unpaid';
+      if (sf !== 'all' && st !== sf) return false;
+      if (!q) return true;
+      var hay = (s.full_name + ' ' + s.parent_name + ' ' + s.student_code + ' ' + s.phone).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    var tbody = $('admin-payments-tbody');
+    var empty = $('admin-payments-empty');
+    if (list.length === 0) {
+      tbody.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+
+    tbody.innerHTML = list.map(function (s) {
+      var pObj = (s.payments && s.payments[state.adminMonth]) || { status: 'unpaid', amount_note: '', paid_at: '' };
+      var st = pObj.status || 'unpaid';
+      var cleanPhone = formatWaPhone(s.phone);
+      var waMsg = st === 'paid'
+        ? 'Hi! Payment for ' + s.full_name + ' (' + mLabel + ') is verified. Class recordings are now unlocked on aiforkids.lk!'
+        : 'Hi! Friendly reminder from AI with Deshan & Theekshana: ' + mLabel + ' payment for ' + s.full_name + ' (' + s.student_code + ') is pending. Please share your slip here once paid.';
+
+      return (
+        '<tr>' +
+          '<td>' +
+            '<div class="cell-primary">' + esc(s.full_name) + '</div>' +
+            '<div class="cell-sub">' + esc(s.student_code) + (pObj.paid_at ? ' · Paid ' + esc(pObj.paid_at.slice(0, 10)) : '') + '</div>' +
+          '</td>' +
+          '<td><span class="meta-pill ' + gradeTone(s.grade_group) + '">' + esc(gradeLabel(s.grade_group)) + '</span></td>' +
+          '<td>' +
+            '<div class="pay-seg" role="group" aria-label="Payment status for ' + esc(s.full_name) + '">' +
+              '<button type="button" class="pay-seg-btn paid' + (st === 'paid' ? ' active' : '') + '" data-set-pay="' + s.id + '" data-pay-status="paid">Paid</button>' +
+              '<button type="button" class="pay-seg-btn pending' + (st === 'pending' ? ' active' : '') + '" data-set-pay="' + s.id + '" data-pay-status="pending">Pending</button>' +
+              '<button type="button" class="pay-seg-btn unpaid' + (st === 'unpaid' ? ' active' : '') + '" data-set-pay="' + s.id + '" data-pay-status="unpaid">Unpaid</button>' +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<input type="text" class="note-input" id="pay-note-' + s.id + '" data-note-student="' + s.id + '" data-note-status="' + esc(st) + '" value="' + esc(pObj.amount_note || '') + '" placeholder="Slip / bank ref" />' +
+          '</td>' +
+          '<td>' +
+            (cleanPhone
+              ? '<a class="btn-mini wa-btn" href="https://wa.me/' + esc(cleanPhone) + '?text=' + encodeURIComponent(waMsg) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>'
+              : '—') +
+          '</td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+
+  function renderAdminRecordingsGrid() {
+    var d = state.adminData;
+    if (!d) return;
+    var gf = $('admin-rec-grade-filter').value || 'all-filter';
+    var mf = $('admin-rec-month-filter').value || 'all';
+
+    var list = d.recordings.filter(function (r) {
+      if (gf !== 'all-filter' && r.grade_group !== gf) return false;
+      if (mf !== 'all' && r.month_key !== mf) return false;
+      return true;
+    });
+
+    var grid = $('admin-recordings-grid');
+    if (list.length === 0) {
+      grid.innerHTML =
+        '<div class="empty-box" style="grid-column:1/-1;">' +
+          '<strong>' + (state.lang === 'si' ? 'තවම recordings එකතු කර නැත' : 'No recordings yet') + '</strong>' +
+          '<p>' + (state.lang === 'si' ? '"+ Recording එකක්" ක්ලික් කර YouTube වීඩියෝවක් embed කරන්න.' : 'Click "+ Add Recording" above to embed your first YouTube class video.') + '</p>' +
+        '</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function (r) {
+      var mLabel = state.lang === 'si' ? (r.month_label_si || r.month_label_en) : r.month_label_en;
+      var thumbUrl = 'https://i.ytimg.com/vi/' + encodeURIComponent(r.youtube_id) + '/hqdefault.jpg';
+      return (
+        '<article class="rec-card">' +
+          '<div class="rec-thumb">' +
+            '<img src="' + thumbUrl + '" alt="' + esc(r.title) + '" loading="lazy" />' +
+            '<span class="rec-thumb-badge">' + esc(r.week_label) + '</span>' +
+            '<span class="rec-thumb-access ' + (r.is_free ? 'free' : 'paid') + '">' +
+              (r.is_free ? 'Free' : 'Paid Month') +
+            '</span>' +
+            '<button type="button" class="rec-play-btn" data-admin-watch="' + r.id + '" aria-label="Preview ' + esc(r.title) + '">' +
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="rec-body">' +
+            '<div class="rec-tags">' +
+              '<span class="meta-pill ' + gradeTone(r.grade_group) + '">' + esc(gradeLabel(r.grade_group)) + '</span>' +
+              '<span class="meta-pill">' + esc(mLabel) + '</span>' +
+            '</div>' +
+            '<h3 class="rec-title">' + esc(r.title) + '</h3>' +
+            '<p class="rec-desc">' + esc(r.description || '') + '</p>' +
+            '<div class="rec-foot">' +
+              '<span class="rec-date">' + esc(r.recorded_date || '') + '</span>' +
+              '<div class="row-actions">' +
+                '<button type="button" class="btn-mini" data-edit-rec="' + r.id + '">Edit</button>' +
+                '<button type="button" class="btn-mini danger-btn" data-delete-rec="' + r.id + '">Delete</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  /* ==================== EVENTS ==================== */
+  function bindEvents() {
+    new MutationObserver(function () {
+      applyPortalLanguage(document.documentElement.lang);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+    document.querySelectorAll('[data-auth-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-auth-tab');
+        document.querySelectorAll('[data-auth-tab]').forEach(function (b) {
+          var act = b.getAttribute('data-auth-tab') === target;
+          b.classList.toggle('active', act);
+          b.setAttribute('aria-selected', String(act));
+        });
+        $('login-form').classList.toggle('hidden', target !== 'login');
+        $('register-form').classList.toggle('hidden', target !== 'register');
+        showAuthAlert('');
+      });
+    });
+
+    document.querySelectorAll('[data-toggle-pw]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var inp = $(btn.getAttribute('data-toggle-pw'));
+        if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+    });
+
+    $('login-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      showAuthAlert('');
+      try {
+        var res = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: $('login-email').value.trim(),
+            password: $('login-password').value,
+          }),
+        });
+        state.user = res.user;
+        if (res.user.role === 'admin') {
+          await loadAdminDashboard();
+        } else {
+          await loadStudentDashboard();
+        }
+        showToast('Signed in as ' + res.user.full_name);
+      } catch (err) {
+        showAuthAlert(err.message);
+      }
+    });
+
+    $('register-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      showAuthAlert('');
+      try {
+        var res = await api('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            full_name: $('reg-name').value.trim(),
+            parent_name: $('reg-parent').value.trim(),
+            phone: $('reg-phone').value.trim(),
+            grade_group: $('reg-grade').value,
+            email: $('reg-email').value.trim(),
+            password: $('reg-password').value,
+          }),
+        });
+        state.user = res.user;
+        $('register-form').reset();
+        await loadStudentDashboard();
+        showToast('Account created! ID: ' + res.user.student_code);
+      } catch (err) {
+        showAuthAlert(err.message);
+      }
+    });
+
+    $('btn-logout').addEventListener('click', async function () {
+      await api('/api/auth/logout', { method: 'POST' });
+      state.user = null;
+      state.studentData = null;
+      state.adminData = null;
+      $('login-form').reset();
+      switchView('auth');
+      showToast('Signed out');
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        closeModal(btn.getAttribute('data-close-modal'));
+      });
+    });
+    document.querySelectorAll('.portal-modal-backdrop').forEach(function (bg) {
+      bg.addEventListener('click', function (e) {
+        if (e.target === bg) closeModal(bg.id);
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        ['video-modal', 'recording-modal', 'student-modal', 'pay-claim-modal', 'pw-modal'].forEach(closeModal);
+      }
+    });
+
+    // Student dashboard
+    $('student-view').addEventListener('click', function (e) {
+      var filterBtn = e.target.closest('[data-stu-month]');
+      if (filterBtn) {
+        state.studentMonthFilter = filterBtn.getAttribute('data-stu-month');
+        renderStudentDashboard();
+        return;
+      }
+      var watchBtn = e.target.closest('[data-watch-rec]');
+      if (watchBtn && state.studentData) {
+        var rid = Number(watchBtn.getAttribute('data-watch-rec'));
+        var rec = state.studentData.recordings.find(function (x) { return x.id === rid; });
+        if (rec && !rec.locked) openVideoModal(rec);
+        return;
+      }
+      var claimBtn = e.target.closest('[data-open-pay-claim]');
+      if (claimBtn) openPayClaimModal(claimBtn.getAttribute('data-open-pay-claim'));
+    });
+
+    $('btn-stu-pw').addEventListener('click', function () {
+      $('stu-pw-form').reset();
+      $('pw-modal').classList.remove('hidden');
+    });
+
+    $('stu-pw-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try {
+        await api('/api/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({
+            current_password: $('spw-cur').value,
+            new_password: $('spw-new').value,
+          }),
+        });
+        closeModal('pw-modal');
+        showToast('Password updated');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    $('pay-claim-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try {
+        await api('/api/student/payment-claim', {
+          method: 'POST',
+          body: JSON.stringify({
+            month_key: $('pc-month-key').value,
+            amount_note: $('pc-note').value.trim(),
+          }),
+        });
+        closeModal('pay-claim-modal');
+        await loadStudentDashboard();
+        showToast('Marked Pending — send your slip on WhatsApp');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // Admin sidebar & navigation
+    $('admin-month-select').addEventListener('change', function () {
+      state.adminMonth = this.value;
+      loadAdminDashboard();
+    });
+
+    document.querySelectorAll('[data-admin-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchAdminTab(btn.getAttribute('data-admin-tab'));
+      });
+    });
+
+    $('btn-review-pending').addEventListener('click', function () {
+      $('pay-status-filter').value = 'pending';
+      switchAdminTab('payments');
+      renderAdminPaymentsTable();
+    });
+
+    $('btn-open-add-student').addEventListener('click', function () { openStudentModal(null); });
+    $('btn-add-student-inline').addEventListener('click', function () { openStudentModal(null); });
+    $('btn-open-add-video').addEventListener('click', function () { openRecordingModal(null); });
+    $('btn-add-video-inline').addEventListener('click', function () { openRecordingModal(null); });
+
+    $('stu-search').addEventListener('input', renderAdminStudentsTable);
+    $('stu-grade-filter').addEventListener('change', renderAdminStudentsTable);
+    $('pay-search').addEventListener('input', renderAdminPaymentsTable);
+    $('pay-status-filter').addEventListener('change', renderAdminPaymentsTable);
+    $('admin-rec-grade-filter').addEventListener('change', renderAdminRecordingsGrid);
+    $('admin-rec-month-filter').addEventListener('change', renderAdminRecordingsGrid);
+    $('rec-url').addEventListener('input', updateYtLivePreview);
+
+    // Admin Students table: inline class assign + quick 1-click Paid toggle + edit/delete
+    $('admin-students-tbody').addEventListener('change', async function (e) {
+      var sel = e.target.closest('[data-assign-grade]');
+      if (!sel) return;
+      var sid = Number(sel.getAttribute('data-assign-grade'));
+      var nextGrade = sel.value;
+      try {
+        await api('/api/admin/students/' + sid, {
+          method: 'PUT',
+          body: JSON.stringify({ grade_group: nextGrade }),
+        });
+        await loadAdminDashboard();
+        showToast('Class updated to ' + gradeLabel(nextGrade));
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    $('admin-students-tbody').addEventListener('click', async function (e) {
+      var quickPay = e.target.closest('[data-quick-pay]');
+      if (quickPay && state.adminData) {
+        var qsid = Number(quickPay.getAttribute('data-quick-pay'));
+        var nextSt = quickPay.getAttribute('data-next-status');
+        var stuObj = state.adminData.students.find(function (x) { return x.id === qsid; });
+        var curNote = (stuObj && stuObj.payments && stuObj.payments[state.adminMonth] && stuObj.payments[state.adminMonth].amount_note) || '';
+        try {
+          await api('/api/admin/payments', {
+            method: 'POST',
+            body: JSON.stringify({
+              student_id: qsid,
+              month_key: state.adminMonth,
+              status: nextSt,
+              amount_note: curNote,
+            }),
+          });
+          await loadAdminDashboard();
+          showToast(nextSt === 'paid' ? 'Marked Paid — recordings unlocked' : 'Marked Unpaid — recordings locked');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+        return;
+      }
+
+      var editBtn = e.target.closest('[data-edit-student]');
+      if (editBtn && state.adminData) {
+        var sid = Number(editBtn.getAttribute('data-edit-student'));
+        var stu = state.adminData.students.find(function (x) { return x.id === sid; });
+        if (stu) openStudentModal(stu);
+        return;
+      }
+
+      var delBtn = e.target.closest('[data-delete-student]');
+      if (delBtn && state.adminData) {
+        var did = Number(delBtn.getAttribute('data-delete-student'));
+        var s = state.adminData.students.find(function (x) { return x.id === did; });
+        if (!confirm('Delete student ' + (s ? s.full_name : '') + '?')) return;
+        try {
+          await api('/api/admin/students/' + did, { method: 'DELETE' });
+          await loadAdminDashboard();
+          showToast('Student removed');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    });
+
+    // Admin Student modal submit
+    $('admin-student-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var editId = $('ms-id').value;
+      try {
+        if (editId) {
+          var payload = {
+            full_name: $('ms-name').value.trim(),
+            parent_name: $('ms-parent').value.trim(),
+            phone: $('ms-phone').value.trim(),
+            grade_group: $('ms-grade').value,
+            batch_label: $('ms-batch').value.trim(),
+          };
+          if ($('ms-password').value) payload.new_password = $('ms-password').value;
+          await api('/api/admin/students/' + editId, { method: 'PUT', body: JSON.stringify(payload) });
+          showToast('Student updated');
+        } else {
+          await api('/api/admin/students', {
+            method: 'POST',
+            body: JSON.stringify({
+              full_name: $('ms-name').value.trim(),
+              parent_name: $('ms-parent').value.trim(),
+              email: $('ms-email').value.trim(),
+              phone: $('ms-phone').value.trim(),
+              grade_group: $('ms-grade').value,
+              batch_label: $('ms-batch').value.trim(),
+              password: $('ms-password').value,
+              initial_month: state.adminMonth,
+              initial_payment: $('ms-init-pay').value,
+            }),
+          });
+          showToast('Student registered');
+        }
+        closeModal('student-modal');
+        await loadAdminDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // Admin Payments: 3-way segmented status toggle + note save on blur
+    $('admin-payments-tbody').addEventListener('click', async function (e) {
+      var btn = e.target.closest('[data-set-pay]');
+      if (!btn) return;
+      var sid = Number(btn.getAttribute('data-set-pay'));
+      var status = btn.getAttribute('data-pay-status');
+      var noteInput = $('pay-note-' + sid);
+      try {
+        await api('/api/admin/payments', {
+          method: 'POST',
+          body: JSON.stringify({
+            student_id: sid,
+            month_key: state.adminMonth,
+            status: status,
+            amount_note: noteInput ? noteInput.value.trim() : '',
+          }),
+        });
+        await loadAdminDashboard();
+        showToast(status === 'paid' ? 'Marked Paid — recordings unlocked' : 'Status set to ' + status);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    $('admin-payments-tbody').addEventListener('change', async function (e) {
+      var inp = e.target.closest('[data-note-student]');
+      if (!inp) return;
+      var sid = Number(inp.getAttribute('data-note-student'));
+      var st = inp.getAttribute('data-note-status') || 'unpaid';
+      try {
+        await api('/api/admin/payments', {
+          method: 'POST',
+          body: JSON.stringify({
+            student_id: sid,
+            month_key: state.adminMonth,
+            status: st,
+            amount_note: inp.value.trim(),
+          }),
+        });
+        showToast('Receipt note saved');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // Admin Recording modal submit
+    $('recording-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var editId = $('rec-edit-id').value;
+      var payload = {
+        title: $('rec-title').value.trim(),
+        youtube_url: $('rec-url').value.trim(),
+        grade_group: $('rec-grade').value,
+        month_key: $('rec-month').value,
+        week_label: $('rec-week').value,
+        recorded_date: $('rec-date').value,
+        description: $('rec-desc').value.trim(),
+        is_free: $('rec-is-free').checked,
+      };
+      try {
+        if (editId) {
+          await api('/api/admin/recordings/' + editId, { method: 'PUT', body: JSON.stringify(payload) });
+          showToast('Recording updated');
+        } else {
+          await api('/api/admin/recordings', { method: 'POST', body: JSON.stringify(payload) });
+          showToast('Recording published');
+        }
+        closeModal('recording-modal');
+        await loadAdminDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // Admin Recordings grid
+    $('admin-recordings-grid').addEventListener('click', async function (e) {
+      var watchBtn = e.target.closest('[data-admin-watch]');
+      if (watchBtn && state.adminData) {
+        var rid = Number(watchBtn.getAttribute('data-admin-watch'));
+        var rec = state.adminData.recordings.find(function (x) { return x.id === rid; });
+        if (rec) openVideoModal(rec);
+        return;
+      }
+      var editBtn = e.target.closest('[data-edit-rec]');
+      if (editBtn && state.adminData) {
+        var eid = Number(editBtn.getAttribute('data-edit-rec'));
+        var r = state.adminData.recordings.find(function (x) { return x.id === eid; });
+        if (r) openRecordingModal(r);
+        return;
+      }
+      var delBtn = e.target.closest('[data-delete-rec]');
+      if (delBtn) {
+        var did = Number(delBtn.getAttribute('data-delete-rec'));
+        if (!confirm('Delete this class recording?')) return;
+        try {
+          await api('/api/admin/recordings/' + did, { method: 'DELETE' });
+          await loadAdminDashboard();
+          showToast('Recording deleted');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    });
+
+    // Admin Password
+    $('admin-pw-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try {
+        await api('/api/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({
+            current_password: $('adm-cur-pw').value,
+            new_password: $('adm-new-pw').value,
+          }),
+        });
+        $('admin-pw-form').reset();
+        showToast('Admin password updated');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+  }
+
+  async function boot() {
+    bindEvents();
+    applyPortalLanguage(document.documentElement.lang);
+    try {
+      var me = await api('/api/me');
+      state.months = me.months || [];
+      if (me.user && me.user.role === 'admin') {
+        await loadAdminDashboard();
+      } else if (me.user && me.user.role === 'student') {
+        await loadStudentDashboard();
+      } else {
+        switchView('auth');
+      }
+    } catch (err) {
+      // Automatically fall back to browser-persisted demo mode on static hosts (e.g., GitHub Pages)
+      useStaticMode = true;
+      var localMe = staticApi('/api/me', { method: 'GET' });
+      state.months = localMe.months || [];
+      if (localMe.user && localMe.user.role === 'admin') {
+        await loadAdminDashboard();
+      } else if (localMe.user && localMe.user.role === 'student') {
+        await loadStudentDashboard();
+      } else {
+        switchView('auth');
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

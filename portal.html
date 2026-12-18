@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Portal — AI for Kids | AI with Deshan &amp; Theekshana</title>
+  <meta
+    name="description"
+    content="Minimal Student & Admin Class Portal for AI for Kids (aiforkids.lk) — watch Grade 6–7 & 8–9 YouTube class recordings, track monthly payments, and manage classes."
+  />
+  <meta name="theme-color" content="#FFFFFF" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/portal.css" />
+</head>
+<body data-page="portal">
+  <!-- Subtle Ambient Background -->
+  <canvas id="ambient-bg-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- ===================== MINIMAL TOP UTILITY BAR ===================== -->
+  <div class="tuition-topbar">
+    <div class="tuition-topbar-inner">
+      <div class="tuition-topbar-left">
+        <span class="topbar-pulse" aria-hidden="true"></span>
+        <span data-p-i18n="topbar">AI for Kids Class Portal · Grade 6–7 &amp; 8–9 Recordings &amp; Dashboard</span>
+      </div>
+      <div class="tuition-topbar-right">
+        <span data-p-i18n="hotline">Hotline / WhatsApp:</span>
+        <a href="https://wa.me/94761416114" target="_blank" rel="noopener noreferrer">+94 76 141 6114</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MINIMAL FLOATING PILL HEADER ===================== -->
+  <header class="site-header">
+    <div class="header-pill">
+      <div class="brand-logo-group">
+        <a href="index.html" class="brand-logo-link" aria-label="AI for Kids — Home">
+          <svg class="afk-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="pAfkG" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7C44F5"/>
+                <stop offset="100%" stop-color="#38B4B2"/>
+              </linearGradient>
+            </defs>
+            <rect x="3" y="3" width="34" height="34" rx="11" fill="#F5F1FF" stroke="rgba(124,68,245,0.22)" stroke-width="1.4"/>
+            <path d="M20 11.5c.55 5.3 1.7 6.45 7 7-5.3.55-6.45 1.7-7 7-.55-5.3-1.7-6.45-7-7 5.3-.55 6.45-1.7 7-7Z" fill="url(#pAfkG)"/>
+          </svg>
+          <span class="afk-wordmark"><span class="afk-ai">AI</span><span class="afk-for">for</span>Kids</span>
+        </a>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="header-sublogo" aria-label="By AI with Deshan and Theekshana">
+          <span data-p-i18n="subBy">by</span>
+          <img src="assets/optimized/logo-dark.png" alt="AI with Deshan and Theekshana" width="84" height="26" />
+        </span>
+      </div>
+
+      <nav aria-label="Portal Navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" data-p-i18n="navHome">Website Home</a></li>
+          <li><a href="curriculum.html" data-p-i18n="navCurr">Curriculum</a></li>
+          <li><a href="portal.html" aria-current="page" style="color: var(--deep-purple); font-weight: 600;" data-p-i18n="navPortal">Class Portal</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="si" aria-pressed="false">සිං</button>
+        </div>
+
+        <div id="hdr-user-box" class="hidden" style="display:flex;align-items:center;gap:8px;">
+          <div class="portal-user-chip">
+            <span id="hdr-user-name">User</span>
+          </div>
+          <button type="button" class="btn-ghost-sm" id="btn-logout" data-p-i18n="logout">Sign Out</button>
+        </div>
+
+        <a href="index.html" id="hdr-back-btn" class="btn-ghost-sm" data-p-i18n="backSite">← Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <div class="portal-shell">
+      <!-- ===================== 1. AUTH VIEW (LOGIN / REGISTER) ===================== -->
+      <section id="auth-view" class="auth-wrap">
+        <div class="auth-aside">
+          <div>
+            <span class="auth-badge" data-p-i18n="authBadge">Student &amp; Admin Portal</span>
+            <h1 data-p-i18n="authHeading">Your AI classes, recordings &amp; payments in one place.</h1>
+            <p data-p-i18n="authLead">
+              Sign in as a student to watch your Grade 6–7 or Grade 8–9 YouTube class recordings and check monthly payment status — or register a new student account.
+            </p>
+
+            <ul class="auth-perks">
+              <li>
+                <span class="auth-perk-ico lav">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </span>
+                <span data-p-i18n="perk1">Watch embedded class recordings anytime</span>
+              </li>
+              <li>
+                <span class="auth-perk-ico mint">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+                <span data-p-i18n="perk2">Automatic unlock once monthly payment is verified</span>
+              </li>
+              <li>
+                <span class="auth-perk-ico peach">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/></svg>
+                </span>
+                <span data-p-i18n="perk3">Dedicated Grade 6–7 &amp; Grade 8–9 class spaces</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="auth-tutors-foot">
+            <div class="auth-tutor-avatars">
+              <img src="assets/optimized/tutor-deshan.webp" alt="Deshan Wijayasundara" width="36" height="36" />
+              <img src="assets/optimized/tutor-theekshana.webp" alt="Theekshana Dunukara" width="36" height="36" />
+            </div>
+            <div>
+              <strong>Deshan Wijayasundara &amp; Theekshana Dunukara</strong>
+              <span data-p-i18n="authTutorSub">AI with Deshan &amp; Theekshana · aiforkids.lk</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-panel">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true" data-p-i18n="tabLogin">Sign In</button>
+            <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false" data-p-i18n="tabRegister">Student Register</button>
+          </div>
+
+          <div id="auth-alert" class="form-alert hidden"></div>
+
+          <!-- Sign In Form -->
+          <form id="login-form" novalidate>
+            <div class="form-field">
+              <label for="login-email" data-p-i18n="lblEmail">Email Address</label>
+              <input id="login-email" name="email" type="email" required autocomplete="email" placeholder="student@example.com" />
+            </div>
+
+            <div class="form-field">
+              <label for="login-password" data-p-i18n="lblPassword">Password</label>
+              <div class="pw-wrap">
+                <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+                <button type="button" class="pw-toggle" data-toggle-pw="login-password" aria-label="Show password">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;margin-top:6px;" data-p-i18n="btnSignIn">
+              Sign In
+            </button>
+
+            <div class="auth-hint" data-p-i18n="loginHint">
+              Both <strong>Students</strong> and <strong>Admin</strong> sign in here. Need help? WhatsApp <strong>+94 76 141 6114</strong>.
+            </div>
+          </form>
+
+          <!-- Student Register Form -->
+          <form id="register-form" class="hidden" novalidate>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="reg-name" data-p-i18n="lblStudentName">Student Full Name</label>
+                <input id="reg-name" name="full_name" type="text" required placeholder="e.g. Kavindu Perera" />
+              </div>
+
+              <div class="form-field">
+                <label for="reg-parent" data-p-i18n="lblParentName">Parent Name</label>
+                <input id="reg-parent" name="parent_name" type="text" required placeholder="e.g. Nimal Perera" />
+              </div>
+
+              <div class="form-field">
+                <label for="reg-phone" data-p-i18n="lblPhone">WhatsApp / Phone</label>
+                <input id="reg-phone" name="phone" type="tel" required placeholder="077 123 4567" />
+              </div>
+
+              <div class="form-field">
+                <label for="reg-grade" data-p-i18n="lblGrade">Class / Grade</label>
+                <select id="reg-grade" name="grade_group" required>
+                  <option value="grade-6-7">Grade 6–7</option>
+                  <option value="grade-8-9">Grade 8–9</option>
+                </select>
+              </div>
+
+              <div class="form-field full">
+                <label for="reg-email" data-p-i18n="lblEmail">Email Address</label>
+                <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="name@gmail.com" />
+              </div>
+
+              <div class="form-field full">
+                <label for="reg-password" data-p-i18n="lblCreatePw">Create Password (min. 6 characters)</label>
+                <div class="pw-wrap">
+                  <input id="reg-password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Choose a password" />
+                  <button type="button" class="pw-toggle" data-toggle-pw="reg-password" aria-label="Show password">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;margin-top:14px;" data-p-i18n="btnRegister">
+              Register Student Account
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===================== 2. STUDENT DASHBOARD VIEW ===================== -->
+      <section id="student-view" class="hidden">
+        <div class="dash-hero">
+          <div>
+            <h1 id="stu-welcome">Welcome back</h1>
+            <div class="dash-meta-pills">
+              <span class="meta-pill" id="stu-code-pill">AFK-2026-001</span>
+              <span class="meta-pill" id="stu-grade-pill">Grade 6–7</span>
+              <span class="meta-pill" id="stu-batch-pill">2026 Batch 01</span>
+            </div>
+          </div>
+          <div class="dash-actions">
+            <button type="button" class="btn-ghost-sm" id="btn-stu-pw" data-p-i18n="changePw">Change Password</button>
+            <a
+              href="https://wa.me/94761416114"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-navy btn-sm"
+              id="stu-wa-support"
+              data-p-i18n="waHelp"
+            >
+              WhatsApp Teachers
+            </a>
+          </div>
+        </div>
+
+        <div class="portal-card" style="margin-bottom:18px;">
+          <div class="portal-card-head">
+            <div>
+              <h2 data-p-i18n="stuPayTitle">Monthly Class Payments</h2>
+              <p data-p-i18n="stuPaySub">Once your payment for a month is marked Paid, all recordings for that month unlock automatically.</p>
+            </div>
+          </div>
+          <div id="stu-payments-grid" class="pay-months-grid"></div>
+        </div>
+
+        <div class="portal-card">
+          <div class="portal-card-head">
+            <div>
+              <h2 data-p-i18n="stuRecTitle">Class Recordings</h2>
+              <p data-p-i18n="stuRecSub">Watch your assigned class recordings directly inside the portal.</p>
+            </div>
+          </div>
+          <div id="stu-month-filters" class="filter-bar"></div>
+          <div id="stu-recordings-grid" class="recordings-grid"></div>
+        </div>
+      </section>
+
+      <!-- ===================== 3. ADMIN CLEAN SIDEBAR WORKSPACE ===================== -->
+      <section id="admin-view" class="hidden">
+        <div class="admin-workspace">
+          <!-- Left Clean Sidebar -->
+          <aside class="admin-sidebar" aria-label="Admin Navigation">
+            <div class="sidebar-brand">
+              <div class="sidebar-kicker" data-p-i18n="adminKicker">Admin Panel</div>
+              <strong>Deshan &amp; Theekshana</strong>
+              <span id="admin-email-pill">aidteducation@gmail.com</span>
+            </div>
+
+            <div class="sidebar-month-box">
+              <label for="admin-month-select" data-p-i18n="activeMonthLbl">Active Month</label>
+              <select id="admin-month-select" aria-label="Select active month"></select>
+            </div>
+
+            <nav class="sidebar-nav" role="tablist">
+              <button type="button" class="sidebar-link active" data-admin-tab="students">
+                <span class="sidebar-link-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span data-p-i18n="tabStudents">Students</span>
+                </span>
+                <span class="nav-count" id="nav-count-students">0</span>
+              </button>
+
+              <button type="button" class="sidebar-link" data-admin-tab="payments">
+                <span class="sidebar-link-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+                  <span data-p-i18n="tabPayments">Payments</span>
+                </span>
+                <span class="nav-count hidden" id="nav-count-pending">0</span>
+              </button>
+
+              <button type="button" class="sidebar-link" data-admin-tab="recordings">
+                <span class="sidebar-link-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <span data-p-i18n="tabRecordings">Recordings</span>
+                </span>
+                <span class="nav-count" id="nav-count-recs">0</span>
+              </button>
+
+              <button type="button" class="sidebar-link" data-admin-tab="settings">
+                <span class="sidebar-link-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                  <span data-p-i18n="tabSecurity">Settings</span>
+                </span>
+              </button>
+            </nav>
+
+            <div class="sidebar-quick">
+              <button type="button" class="btn btn-navy btn-sm" id="btn-open-add-student" data-p-i18n="btnAddStudent">+ Add Student</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-open-add-video" data-p-i18n="btnAddVideo">+ Add Recording</button>
+            </div>
+          </aside>
+
+          <!-- Right Main Content Area -->
+          <div class="admin-content">
+            <!-- Auto Pending Verification Alert -->
+            <div id="pending-banner" class="pending-banner hidden">
+              <span id="pending-banner-text">1 student is waiting for payment verification.</span>
+              <button type="button" class="btn-mini paid-btn" id="btn-review-pending">Review Pending →</button>
+            </div>
+
+            <!-- Compact Live KPI Strip -->
+            <div class="kpi-grid">
+              <div class="kpi-card lav">
+                <div class="kpi-label" data-p-i18n="kpiStudents">Total Students</div>
+                <div class="kpi-num" id="kpi-total-students">0</div>
+                <div class="kpi-sub" id="kpi-grade-split">G6–7: 0 · G8–9: 0</div>
+              </div>
+              <div class="kpi-card mint">
+                <div class="kpi-label" data-p-i18n="kpiPaid">Paid</div>
+                <div class="kpi-num" id="kpi-paid-count">0</div>
+                <div class="kpi-sub" id="kpi-paid-month-label">Month 01</div>
+              </div>
+              <div class="kpi-card amber">
+                <div class="kpi-label" data-p-i18n="kpiUnpaid">Unpaid / Pending</div>
+                <div class="kpi-num" id="kpi-unpaid-count">0</div>
+                <div class="kpi-sub" id="kpi-pending-sub">Pending: 0</div>
+              </div>
+              <div class="kpi-card sky">
+                <div class="kpi-label" data-p-i18n="kpiRecs">Recordings</div>
+                <div class="kpi-num" id="kpi-recs-count">0</div>
+                <div class="kpi-sub" data-p-i18n="kpiRecsSub">YouTube lessons</div>
+              </div>
+            </div>
+
+            <!-- TAB 1: Students & Classes -->
+            <div id="admin-tab-students" class="portal-card">
+              <div class="portal-card-head">
+                <div>
+                  <h2 data-p-i18n="stuMgmtTitle">Students &amp; Class Assignment</h2>
+                  <p data-p-i18n="stuMgmtSub">Change a student's class or mark their active month Paid in one click.</p>
+                </div>
+                <button type="button" class="btn btn-navy btn-sm" id="btn-add-student-inline" data-p-i18n="btnAddStudent">+ Add Student</button>
+              </div>
+
+              <div class="toolbar">
+                <div class="toolbar-left">
+                  <input type="search" id="stu-search" class="search-input" placeholder="Search name, ID, email or phone..." />
+                  <select id="stu-grade-filter" class="select-inline" aria-label="Filter by class">
+                    <option value="all">All Classes</option>
+                    <option value="grade-6-7">Grade 6–7</option>
+                    <option value="grade-8-9">Grade 8–9</option>
+                    <option value="unassigned">Unassigned</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="portal-table">
+                  <thead>
+                    <tr>
+                      <th data-p-i18n="colStudent">Student</th>
+                      <th data-p-i18n="colContact">Parent &amp; WhatsApp</th>
+                      <th data-p-i18n="colClass">Class</th>
+                      <th data-p-i18n="colPayStatus">Active Month</th>
+                      <th data-p-i18n="colActions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-students-tbody"></tbody>
+                </table>
+              </div>
+              <div id="admin-students-empty" class="empty-box hidden" style="margin-top:12px;">
+                <strong data-p-i18n="noStudentsTitle">No students yet</strong>
+                <p data-p-i18n="noStudentsSub">Click "+ Add Student" to register a student or let students register on portal.html.</p>
+              </div>
+            </div>
+
+            <!-- TAB 2: Payments Tracker -->
+            <div id="admin-tab-payments" class="portal-card hidden">
+              <div class="portal-card-head">
+                <div>
+                  <h2 id="pay-tab-heading">Payments — Month 01 · Prompt Pro</h2>
+                  <p data-p-i18n="payMgmtSub">Tap Paid, Pending, or Unpaid to update status and control video access immediately.</p>
+                </div>
+              </div>
+
+              <div class="toolbar">
+                <div class="toolbar-left">
+                  <input type="search" id="pay-search" class="search-input" placeholder="Search student name, ID or phone..." />
+                  <select id="pay-status-filter" class="select-inline" aria-label="Filter by status">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending Verification</option>
+                    <option value="unpaid">Unpaid Only</option>
+                    <option value="paid">Paid Only</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="portal-table">
+                  <thead>
+                    <tr>
+                      <th data-p-i18n="colStudent">Student</th>
+                      <th data-p-i18n="colClass">Class</th>
+                      <th data-p-i18n="colStatus">Payment Status</th>
+                      <th data-p-i18n="colReceipt">Receipt Note</th>
+                      <th data-p-i18n="colNotify">Notify</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-payments-tbody"></tbody>
+                </table>
+              </div>
+              <div id="admin-payments-empty" class="empty-box hidden" style="margin-top:12px;">
+                <strong data-p-i18n="noPayRows">No matching students</strong>
+                <p data-p-i18n="noPayRowsSub">Try switching the payment filter above.</p>
+              </div>
+            </div>
+
+            <!-- TAB 3: Class Recordings Library -->
+            <div id="admin-tab-recordings" class="portal-card hidden">
+              <div class="portal-card-head">
+                <div>
+                  <h2 data-p-i18n="publishedRecsTitle">YouTube Class Recordings</h2>
+                  <p data-p-i18n="publishedRecsSub">Embed unlisted YouTube videos per grade &amp; month. Paid students unlock automatically.</p>
+                </div>
+                <button type="button" class="btn btn-navy btn-sm" id="btn-add-video-inline" data-p-i18n="btnAddVideo">+ Add Recording</button>
+              </div>
+
+              <div class="toolbar">
+                <div class="toolbar-left">
+                  <select id="admin-rec-grade-filter" class="select-inline" aria-label="Filter recordings by class">
+                    <option value="all-filter">All Classes</option>
+                    <option value="grade-6-7">Grade 6–7</option>
+                    <option value="grade-8-9">Grade 8–9</option>
+                    <option value="all">All Grades (Shared)</option>
+                  </select>
+                  <select id="admin-rec-month-filter" class="select-inline" aria-label="Filter recordings by month"></select>
+                </div>
+              </div>
+
+              <div id="admin-recordings-grid" class="recordings-grid"></div>
+            </div>
+
+            <!-- TAB 4: Account & Security -->
+            <div id="admin-tab-settings" class="portal-card hidden">
+              <div class="portal-card-head">
+                <div>
+                  <h2 data-p-i18n="secTitle">Admin Password &amp; Security</h2>
+                  <p data-p-i18n="secSub">Change your admin login password anytime. Passwords are encrypted in SQLite.</p>
+                </div>
+              </div>
+
+              <form id="admin-pw-form" style="max-width:400px;" novalidate>
+                <div class="form-field">
+                  <label for="adm-cur-pw" data-p-i18n="lblCurPw">Current Password</label>
+                  <input id="adm-cur-pw" type="password" required autocomplete="current-password" />
+                </div>
+                <div class="form-field">
+                  <label for="adm-new-pw" data-p-i18n="lblNewPw">New Password (min. 6 characters)</label>
+                  <input id="adm-new-pw" type="password" required minlength="6" autocomplete="new-password" />
+                </div>
+                <button type="submit" class="btn btn-navy btn-sm" data-p-i18n="btnUpdatePw">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================== VIDEO PLAYER MODAL ===================== -->
+  <div id="video-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
+    <div class="portal-modal video-modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="video-modal-title">Class Recording</h3>
+          <div id="video-modal-tags" class="rec-tags" style="margin-top:6px;"></div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="video-modal" aria-label="Close video player">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="video-embed-wrap" id="video-embed-container"></div>
+      <p id="video-modal-desc" style="margin:0;font-size:0.85rem;line-height:1.55;color:var(--ink-soft);"></p>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN ADD / EDIT RECORDING MODAL ===================== -->
+  <div id="recording-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rec-form-heading">
+    <div class="portal-modal">
+      <div class="modal-head">
+        <h3 id="rec-form-heading">Add YouTube Class Recording</h3>
+        <button type="button" class="modal-close" data-close-modal="recording-modal" aria-label="Close recording modal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="yt-preview-box">
+        <div class="yt-preview-frame" id="yt-live-preview">
+          <span>Paste YouTube link</span>
+        </div>
+        <div class="yt-tip">
+          Upload your class video to YouTube as <strong>Unlisted</strong>, then paste the URL below. Only <strong>Paid</strong> students for that month can view it (unless marked Free).
+        </div>
+      </div>
+
+      <form id="recording-form" novalidate>
+        <input type="hidden" id="rec-edit-id" value="" />
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="rec-title">Recording Title</label>
+            <input id="rec-title" type="text" required placeholder="e.g. Month 01 · Week 01 — What is AI?" />
+          </div>
+          <div class="form-field full">
+            <label for="rec-url">YouTube Link or Video ID</label>
+            <input id="rec-url" type="url" required placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=..." />
+          </div>
+          <div class="form-field">
+            <label for="rec-grade">Target Class</label>
+            <select id="rec-grade" required>
+              <option value="grade-6-7">Grade 6–7</option>
+              <option value="grade-8-9">Grade 8–9</option>
+              <option value="all">All Grades (6–9)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rec-month">Month</label>
+            <select id="rec-month" required></select>
+          </div>
+          <div class="form-field">
+            <label for="rec-week">Week / Session</label>
+            <select id="rec-week">
+              <option value="Week 01">Week 01</option>
+              <option value="Week 02">Week 02</option>
+              <option value="Week 03">Week 03</option>
+              <option value="Week 04">Week 04</option>
+              <option value="Free Seminar">Free Seminar</option>
+              <option value="Revision">Revision</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rec-date">Class Date</label>
+            <input id="rec-date" type="date" />
+          </div>
+          <div class="form-field full">
+            <label for="rec-desc">Short Lesson Note (Optional)</label>
+            <textarea id="rec-desc" placeholder="Topics covered or homework reminder..."></textarea>
+          </div>
+          <div class="form-field full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="rec-is-free" />
+              <span>Free / Preview — visible to all students in the selected class even if unpaid</span>
+            </label>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn-ghost-sm" data-close-modal="recording-modal">Cancel</button>
+          <button type="submit" class="btn btn-navy btn-sm" id="btn-save-rec">Publish Recording</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN ADD / EDIT STUDENT MODAL ===================== -->
+  <div id="student-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+    <div class="portal-modal">
+      <div class="modal-head">
+        <h3 id="student-modal-title">Register New Student</h3>
+        <button type="button" class="modal-close" data-close-modal="student-modal" aria-label="Close modal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="admin-student-form" novalidate>
+        <input type="hidden" id="ms-id" value="" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="ms-name">Student Full Name</label>
+            <input id="ms-name" type="text" required placeholder="e.g. Senuli Fernando" />
+          </div>
+          <div class="form-field">
+            <label for="ms-parent">Parent Name</label>
+            <input id="ms-parent" type="text" placeholder="e.g. Ruwan Fernando" />
+          </div>
+          <div class="form-field">
+            <label for="ms-email">Email Address</label>
+            <input id="ms-email" type="email" required placeholder="student@gmail.com" />
+          </div>
+          <div class="form-field">
+            <label for="ms-phone">WhatsApp / Phone</label>
+            <input id="ms-phone" type="tel" required placeholder="077 123 4567" />
+          </div>
+          <div class="form-field">
+            <label for="ms-grade">Assigned Class</label>
+            <select id="ms-grade">
+              <option value="grade-6-7">Grade 6–7</option>
+              <option value="grade-8-9">Grade 8–9</option>
+              <option value="unassigned">Unassigned</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="ms-batch">Batch Label</label>
+            <input id="ms-batch" type="text" value="2026 Batch 01" placeholder="2026 Batch 01" />
+          </div>
+          <div class="form-field" id="ms-pay-wrap">
+            <label for="ms-init-pay">Active Month Payment</label>
+            <select id="ms-init-pay">
+              <option value="unpaid">Unpaid</option>
+              <option value="paid">Paid</option>
+              <option value="pending">Pending</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="ms-password" id="ms-pw-label">Login Password (min. 6 chars)</label>
+            <input id="ms-password" type="password" placeholder="Set student password" />
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn-ghost-sm" data-close-modal="student-modal">Cancel</button>
+          <button type="submit" class="btn btn-navy btn-sm" id="ms-submit-btn">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== STUDENT PAYMENT CLAIM MODAL ===================== -->
+  <div id="pay-claim-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pay-claim-title">
+    <div class="portal-modal">
+      <div class="modal-head">
+        <h3 id="pay-claim-title">Confirm Monthly Payment</h3>
+        <button type="button" class="modal-close" data-close-modal="pay-claim-modal" aria-label="Close modal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="pay-claim-form" novalidate>
+        <input type="hidden" id="pc-month-key" value="" />
+        <p style="margin:0 0 14px;font-size:0.85rem;color:var(--ink-soft);line-height:1.55;">
+          Enter your bank transfer reference (optional) to notify the teachers, then share your slip on WhatsApp so your recordings unlock.
+        </p>
+        <div class="form-field">
+          <label for="pc-note">Bank Slip / Transfer Reference (Optional)</label>
+          <input id="pc-note" type="text" placeholder="e.g. Commercial Bank ref #48219" />
+        </div>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;">
+          <button type="submit" class="btn btn-navy btn-sm">Mark Pending &amp; Notify</button>
+          <a id="pc-wa-link" href="https://wa.me/94761416114" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">
+            Send Slip on WhatsApp
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== STUDENT CHANGE PASSWORD MODAL ===================== -->
+  <div id="pw-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pw-modal-title">
+    <div class="portal-modal">
+      <div class="modal-head">
+        <h3 id="pw-modal-title">Change Password</h3>
+        <button type="button" class="modal-close" data-close-modal="pw-modal" aria-label="Close modal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="stu-pw-form" novalidate>
+        <div class="form-field">
+          <label for="spw-cur">Current Password</label>
+          <input id="spw-cur" type="password" required autocomplete="current-password" />
+        </div>
+        <div class="form-field">
+          <label for="spw-new">New Password (min. 6 characters)</label>
+          <input id="spw-new" type="password" required minlength="6" autocomplete="new-password" />
+        </div>
+        <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn-ghost-sm" data-close-modal="pw-modal">Cancel</button>
+          <button type="submit" class="btn btn-navy btn-sm">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="portal-toast" class="portal-toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/portal.js" defer></script>
+</body>
+</html>
