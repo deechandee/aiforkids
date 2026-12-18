@@ -305,9 +305,9 @@ window.AIFORKIDS_I18N = {
     },
 
     games: {
-      eyebrow: 'Public AI Playground · Free to Play',
-      title: 'Play 3 fun mini-games right here — no login needed',
-      subtitle: 'No boring quizzes! Tap any arcade game below to play instantly on your phone or laptop and experience real AI skills in action.',
+      eyebrow: 'Public AI Arcade · Free to Play',
+      title: 'Play 5 fun arcade games right here — no login needed',
+      subtitle: 'Car racing, superhero flying, laser shields & live prompt art! Tap any game below to play instantly on your phone or laptop.',
       playBtn: 'Play Now ▶',
       ready: 'Ready to play',
       g1Tag: 'Reflex Arcade',
@@ -319,6 +319,12 @@ window.AIFORKIDS_I18N = {
       g4Tag: 'Fast Catcher',
       g4Title: 'Prompt Catcher Arcade',
       g4Desc: 'Slide your Prompt Tray to catch TASK, CONTEXT & FORMAT chips while dodging vague trap bombs!',
+      gCarTag: 'Car Racing',
+      gCarTitle: 'AI Turbo Racer',
+      gCarDesc: 'Weave through a 3-lane neon highway & grab 3 AI Turbo Chips to activate Auto-Pilot Nitro boost!',
+      gHeroTag: 'Superhero Action',
+      gHeroTitle: 'Cyber Hero: Sky Dash',
+      gHeroDesc: 'Jet-fly over a neon skyline, dodge rogue drones & charge 3 Power Orbs for Mega Laser Blast!',
     },
 
     seminar: {
@@ -743,8 +749,8 @@ window.AIFORKIDS_I18N = {
 
     games: {
       eyebrow: 'Public AI ක්‍රීඩාගාරය · ඕනෑම කෙනෙකුට නොමිලේ',
-      title: 'Mini-Games 3ක් දැන්ම සෙල්ලම් කරලා AI අත්විඳින්න',
-      subtitle: 'Login වෙන්න ඕන නැහැ! Phone එකෙන් හෝ Laptop එකෙන් ඕනෑම arcade game එකක් ක්ලික් කරලා ක්ෂණිකව සෙල්ලම් කරන්න.',
+      title: 'විනෝදජනක AI Arcade Games 5ක් දැන්ම සෙල්ලම් කරන්න',
+      subtitle: 'Car racing, Superhero flying, Laser shield සහ Prompt art! Login නැතුවම phone එකෙන් හෝ laptop එකෙන් ක්ෂණිකව play කරන්න.',
       playBtn: 'සෙල්ලම් කරන්න ▶',
       ready: 'සූදානම්',
       g1Tag: 'Reflex Arcade',
@@ -756,6 +762,12 @@ window.AIFORKIDS_I18N = {
       g4Tag: 'Fast Catcher',
       g4Title: 'Prompt Catcher Arcade',
       g4Desc: 'Prompt Tray එක එහා මෙහා කරලා TASK, CONTEXT, FORMAT chips අල්ලගන්න — Vague Trap බෝම්බ මගහරින්න!',
+      gCarTag: 'Car Racing',
+      gCarTitle: 'AI Turbo Racer',
+      gCarDesc: '3-lane neon highway එකේ වාහන මගහරිමින් ගිහින් AI Turbo Chips 3ක් අරන් Auto-Pilot Nitro boost එක ගන්න!',
+      gHeroTag: 'Superhero Action',
+      gHeroTitle: 'Cyber Hero: Sky Dash',
+      gHeroDesc: 'අහසේ පියාඹලා drones මගහරිමින් Power Orbs 3ක් අරන් Mega Laser Blast එකෙන් drones කුඩු කරන්න!',
     },
 
     seminar: {

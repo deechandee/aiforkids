@@ -74,6 +74,8 @@
     { id: 'safety-shield', en: '1. Safety Shield', si: '1. Safety Shield' },
     { id: 'prompt-lab', en: '2. Prompt Lab', si: '2. Prompt Lab' },
     { id: 'prompt-catcher', en: '3. Prompt Catcher', si: '3. Prompt Catcher' },
+    { id: 'turbo-racer', en: '4. AI Turbo Racer', si: '4. AI Turbo Racer' },
+    { id: 'cyber-hero', en: '5. Cyber Hero', si: '5. Cyber Hero' },
   ];
 
   function cleanupActive() {
@@ -101,7 +103,7 @@
     currentGameId = gameId || 'safety-shield';
     const meta = GAME_META.find((g) => g.id === currentGameId) || GAME_META[0];
 
-    const isPortraitArcade = currentGameId === 'safety-shield' || currentGameId === 'prompt-catcher';
+    const isPortraitArcade = currentGameId === 'safety-shield' || currentGameId === 'prompt-catcher' || currentGameId === 'turbo-racer' || currentGameId === 'cyber-hero';
     modal.innerHTML = `
       <div class="afk-game-shell${isPortraitArcade ? ' is-portrait-arcade' : ''}">
         <div class="afk-game-header">
@@ -132,11 +134,17 @@
     modal.querySelectorAll('[data-switch-game]').forEach((btn) => {
       btn.addEventListener('click', () => openGame(btn.getAttribute('data-switch-game')));
     });
+    const activeTab = modal.querySelector('.afk-game-tab.active');
+    if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+      try { activeTab.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (_) {}
+    }
 
     const stage = document.getElementById('afk-game-stage');
     if (currentGameId === 'safety-shield') mountSafetyShield(stage);
     else if (currentGameId === 'prompt-lab') mountPromptLab(stage);
     else if (currentGameId === 'prompt-catcher') mountPromptCatcher(stage);
+    else if (currentGameId === 'turbo-racer') mountTurboRacer(stage);
+    else if (currentGameId === 'cyber-hero') mountCyberHero(stage);
     else mountSafetyShield(stage);
   }
 
@@ -983,6 +991,795 @@
       if (rafId) cancelAnimationFrame(rafId);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerdown', onPointerMove);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }
+
+  /* ========================================================================
+     GAME 4: AI TURBO RACER (3-Lane Neon Car Highway + Auto-Pilot Nitro!)
+     ======================================================================== */
+  function mountTurboRacer(stage) {
+    const si = isSi();
+    const mobile = window.innerWidth <= 820 || window.innerHeight > window.innerWidth;
+    const cw = mobile ? 400 : 800;
+    const ch = mobile ? 660 : 440;
+
+    stage.innerHTML = `
+      <div class="afk-hud">
+        <div class="afk-hud-group">
+          <span class="afk-stat-pill purple">${si ? 'ලකුණු' : 'Score'}: <strong id="tr-score">0</strong></span>
+          <span class="afk-stat-pill teal" id="tr-nitro">⚡ 0/3</span>
+          <span class="afk-stat-pill danger">${si ? 'වේගය' : 'Speed'}: <strong id="tr-spd">90 km/h</strong></span>
+        </div>
+        <span class="afk-stat-pill">${si ? 'ඉහළම' : 'Best'}: <strong id="tr-best">${getBestMap()['turbo-racer'] || 0}</strong></span>
+      </div>
+      <p class="afk-rule-tip">
+        ${si
+          ? '🚗 වමට / දකුණට Tap, Swipe (හෝ ← → keys) කරලා traffic මගහරින්න! ⚡ AI Turbo Chips 3ක් අල්ලලා <strong>AUTO-PILOT NITRO</strong> ගන්න!'
+          : '🚗 Tap Left/Right, Swipe, or use ← → keys to weave through traffic! Collect 3 ⚡ AI Chips for <strong>AUTO-PILOT NITRO</strong>!'}
+      </p>
+      <div class="afk-canvas-wrap">
+        <canvas id="tr-canvas" width="${cw}" height="${ch}"></canvas>
+        <div class="afk-canvas-overlay" id="tr-overlay">
+          <span class="afk-overlay-badge">🚗 3-LANE AI HIGHWAY</span>
+          <h4 id="tr-ov-title">${si ? 'AI Turbo Racer!' : 'AI Turbo Racer!'}</h4>
+          <p id="tr-ov-desc">${si ? 'වම/දකුණ Tap හෝ Swipe කරලා වාහන මගහරින්න. ⚡ AI Chips 3ක් අරන් AUTO-PILOT NITRO boost එක ගන්න!' : 'Tap Left/Right or Swipe to switch lanes and dodge traffic. Grab 3 ⚡ AI Chips to activate Auto-Pilot Nitro!'}</p>
+          <button type="button" class="afk-play-cta" id="tr-start">${si ? 'ධාවනය අරඹන්න ▶' : 'Start Race ▶'}</button>
+        </div>
+      </div>
+    `;
+
+    const canvas = document.getElementById('tr-canvas');
+    function syncCanvasSize() {
+      if (!mobile || !canvas.parentElement) return;
+      const r = canvas.parentElement.getBoundingClientRect();
+      if (r.width > 100 && r.height > 200) {
+        canvas.width = 400;
+        canvas.height = Math.max(580, Math.round((400 * r.height) / r.width));
+      }
+    }
+    syncCanvasSize();
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width;
+    let H = canvas.height;
+
+    function roadMetrics() {
+      const roadW = mobile ? W * 0.86 : 420;
+      const roadX = (W - roadW) / 2;
+      const laneW = roadW / 3;
+      const laneX = [roadX + laneW * 0.5, roadX + laneW * 1.5, roadX + laneW * 2.5];
+      return { roadW, roadX, laneW, laneX };
+    }
+
+    let running = false, rafId = null, lastTime = 0;
+    let score = 0, dist = 0, nitroChips = 0, nitroTime = 0, speed = 260;
+    let lane = 1, carX = 0, roadScroll = 0, spawnTimer = 0;
+    let obstacles = [], chips = [], sparks = [], floatTxt = [];
+    let touchStartX = null;
+
+    function updateHud() {
+      const sc = document.getElementById('tr-score');
+      const ni = document.getElementById('tr-nitro');
+      const sp = document.getElementById('tr-spd');
+      const bs = document.getElementById('tr-best');
+      if (sc) sc.textContent = Math.floor(score);
+      if (ni) ni.textContent = nitroTime > 0 ? '🔥 AUTO-PILOT!' : `⚡ ${nitroChips}/3`;
+      if (sp) sp.textContent = Math.round((speed * (nitroTime > 0 ? 1.8 : 1)) / 2.6) + ' km/h';
+      if (bs) bs.textContent = saveBest('turbo-racer', Math.floor(score));
+    }
+
+    function burst(x, y, col) {
+      for (let i = 0; i < 14; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = 2 + Math.random() * 4.5;
+        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: col, life: 1 });
+      }
+    }
+
+    function drawCar(x, y, w, h, bodyColor, isPlayer, isNitro) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Glow under player car
+      if (isPlayer) {
+        ctx.fillStyle = isNitro ? 'rgba(245, 158, 11, 0.35)' : 'rgba(56, 180, 178, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, w * 0.72, h * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // AI LiDAR sensor cone during Auto-Pilot
+        if (isNitro) {
+          const lg = ctx.createLinearGradient(0, -h / 2, 0, -h / 2 - 140);
+          lg.addColorStop(0, 'rgba(56, 180, 178, 0.45)');
+          lg.addColorStop(1, 'rgba(56, 180, 178, 0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.3, -h / 2);
+          ctx.lineTo(-w * 1.15, -h / 2 - 140);
+          ctx.lineTo(w * 1.15, -h / 2 - 140);
+          ctx.lineTo(w * 0.3, -h / 2);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Exhaust turbo flame
+        ctx.fillStyle = isNitro ? '#F59E0B' : '#38B4B2';
+        const fl = (isNitro ? 26 : 12) + Math.random() * 8;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.22, h / 2);
+        ctx.lineTo(0, h / 2 + fl);
+        ctx.lineTo(w * 0.22, h / 2);
+        ctx.fill();
+      }
+      // Wheels
+      ctx.fillStyle = '#0F0720';
+      ctx.fillRect(-w / 2 - 4, -h * 0.34, 5, h * 0.22);
+      ctx.fillRect(w / 2 - 1, -h * 0.34, 5, h * 0.22);
+      ctx.fillRect(-w / 2 - 4, h * 0.14, 5, h * 0.22);
+      ctx.fillRect(w / 2 - 1, h * 0.14, 5, h * 0.22);
+      // Chassis
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, 14);
+      ctx.fillStyle = isNitro ? '#F59E0B' : bodyColor;
+      ctx.fill();
+      ctx.strokeStyle = isPlayer ? '#FFFFFF' : 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Windshield
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.34, isPlayer ? -h * 0.22 : h * 0.04, w * 0.68, h * 0.26, 6);
+      ctx.fillStyle = '#170044';
+      ctx.fill();
+      // Headlights
+      ctx.fillStyle = isPlayer ? '#FEF08A' : '#FDA4AF';
+      ctx.fillRect(-w * 0.36, isPlayer ? -h / 2 + 2 : h / 2 - 6, w * 0.22, 4);
+      ctx.fillRect(w * 0.14, isPlayer ? -h / 2 + 2 : h / 2 - 6, w * 0.22, 4);
+      ctx.restore();
+    }
+
+    function endGame() {
+      running = false;
+      const best = saveBest('turbo-racer', Math.floor(score));
+      sfxBad();
+      document.getElementById('tr-ov-title').textContent = (si ? 'Crash! ලකුණු: ' : 'Race Over! Score: ') + Math.floor(score);
+      document.getElementById('tr-ov-desc').textContent = (si ? 'ඔබේ ඉහළම ලකුණු: ' : 'Personal Best: ') + best + (si ? ' · නැවත තරඟ කරලා වාර්තාව බිඳින්න!' : ' · Race again and beat your speed record!');
+      document.getElementById('tr-start').textContent = si ? 'නැවත ධාවනය ↻' : 'Race Again ↻';
+      document.getElementById('tr-overlay').classList.remove('hidden');
+    }
+
+    function startGame() {
+      syncCanvasSize();
+      W = canvas.width; H = canvas.height;
+      const rm = roadMetrics();
+      lane = 1; carX = rm.laneX[1];
+      score = 0; dist = 0; nitroChips = 0; nitroTime = 0; speed = mobile ? 320 : 270;
+      obstacles = []; chips = []; sparks = []; floatTxt = []; spawnTimer = 0.4;
+      updateHud();
+      document.getElementById('tr-overlay').classList.add('hidden');
+      running = true;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function shiftLane(dir) {
+      if (!running || nitroTime > 0) return;
+      const next = Math.max(0, Math.min(2, lane + dir));
+      if (next !== lane) {
+        lane = next;
+        playTone(440 + lane * 80, 0.06, 'sine', 0.05);
+      }
+    }
+
+    function onPointerDown(e) {
+      if (!running) return;
+      touchStartX = e.clientX;
+    }
+    function onPointerUp(e) {
+      if (!running || touchStartX == null) return;
+      const dx = e.clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 26) {
+        shiftLane(dx > 0 ? 1 : -1);
+      } else {
+        const rect = canvas.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width;
+        shiftLane(relX < 0.5 ? -1 : 1);
+      }
+    }
+    function onKeyDown(e) {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') shiftLane(-1);
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') shiftLane(1);
+    }
+
+    function loop(ts) {
+      if (!running) return;
+      const dt = Math.min(0.05, (ts - lastTime) / 1000);
+      lastTime = ts;
+
+      const rm = roadMetrics();
+      const carW = mobile ? 50 : 48;
+      const carH = mobile ? 86 : 80;
+      const playerY = H - (mobile ? 102 : 76);
+
+      const mult = nitroTime > 0 ? 1.85 : 1;
+      const curSpeed = speed * mult;
+      speed = Math.min(mobile ? 560 : 480, speed + dt * 6.5);
+      dist += curSpeed * dt;
+      score += dt * (nitroTime > 0 ? 45 : 18);
+      if (nitroTime > 0) nitroTime = Math.max(0, nitroTime - dt);
+
+      // Smart Auto-Pilot steering during Nitro!
+      if (nitroTime > 0) {
+        const dangerLanes = new Set();
+        obstacles.forEach((o) => {
+          if (o.y > playerY - 260 && o.y < playerY + 50) dangerLanes.add(o.lane);
+        });
+        if (dangerLanes.has(lane)) {
+          const safe = [0, 1, 2].find((l) => !dangerLanes.has(l));
+          if (safe != null) lane = safe;
+        }
+      }
+
+      const targetX = rm.laneX[lane];
+      carX += (targetX - carX) * Math.min(1, dt * 16);
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        const used = new Set();
+        const count = Math.random() < 0.36 ? 2 : 1;
+        const colors = ['#E11D48', '#F97316', '#3B82F6', '#A855F7'];
+        for (let k = 0; k < count; k++) {
+          let l = Math.floor(Math.random() * 3);
+          while (used.has(l)) l = (l + 1) % 3;
+          used.add(l);
+          obstacles.push({
+            lane: l,
+            y: -60 - k * 30,
+            color: colors[Math.floor(Math.random() * colors.length)],
+          });
+        }
+        // Spawn ⚡ AI Turbo Chip in a guaranteed FREE lane!
+        if (Math.random() < 0.58) {
+          const freeLane = [0, 1, 2].find((l) => !used.has(l));
+          if (freeLane != null) chips.push({ lane: freeLane, y: -55 });
+        }
+        spawnTimer = Math.max(0.54, 1.15 - (speed - 260) * 0.0016) / (nitroTime > 0 ? 1.35 : 1);
+      }
+
+      // Draw Highway
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#120330';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#1D1040';
+      ctx.fillRect(rm.roadX, 0, rm.roadW, H);
+
+      // Glowing Neon Road Borders
+      ctx.fillStyle = nitroTime > 0 ? '#F59E0B' : '#38B4B2';
+      ctx.fillRect(rm.roadX - 5, 0, 5, H);
+      ctx.fillRect(rm.roadX + rm.roadW, 0, 5, H);
+
+      // Scrolling Lane Dashes
+      roadScroll = (roadScroll + curSpeed * dt) % 64;
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      for (let d = 1; d <= 2; d++) {
+        const lx = rm.roadX + rm.laneW * d - 2;
+        for (let y = -64 + roadScroll; y < H; y += 64) {
+          ctx.fillRect(lx, y, 4, 34);
+        }
+      }
+
+      // Chips
+      for (let i = chips.length - 1; i >= 0; i--) {
+        const c = chips[i];
+        c.y += curSpeed * dt;
+        const cx = rm.laneX[c.lane];
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, c.y, 19, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 180, 178, 0.28)';
+        ctx.fill();
+        ctx.strokeStyle = '#7CF7F0';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 16px Poppins, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚡', cx, c.y + 1);
+        ctx.restore();
+
+        if (Math.abs(cx - carX) < carW * 0.72 && Math.abs(c.y - playerY) < carH * 0.56) {
+          score += 35;
+          burst(cx, c.y, '#7CF7F0');
+          if (nitroTime <= 0) {
+            nitroChips++;
+            if (nitroChips >= 3) {
+              nitroChips = 0;
+              nitroTime = 4.6;
+              sfxWin();
+              floatTxt.push({ x: carX, y: playerY - 56, txt: '🔥 AUTO-PILOT NITRO!', c: '#FDE68A', life: 1.4 });
+            } else {
+              sfxGood();
+              floatTxt.push({ x: cx, y: c.y, txt: '+35 ⚡', c: '#7CF7F0', life: 1 });
+            }
+          } else {
+            sfxGood();
+            floatTxt.push({ x: cx, y: c.y, txt: '+35 NITRO!', c: '#FDE68A', life: 1 });
+          }
+          chips.splice(i, 1);
+          continue;
+        }
+        if (c.y > H + 30) chips.splice(i, 1);
+      }
+
+      // Obstacles
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.y += curSpeed * 0.84 * dt;
+        const ox = rm.laneX[o.lane];
+        drawCar(ox, o.y, carW * 0.94, carH * 0.92, o.color, false, false);
+
+        if (Math.abs(ox - carX) < carW * 0.72 && Math.abs(o.y - playerY) < carH * 0.74) {
+          if (nitroTime > 0) {
+            burst(ox, o.y, '#F59E0B');
+            score += 50;
+            sfxGood();
+            floatTxt.push({ x: ox, y: o.y, txt: '+50 SMASH!', c: '#FDE68A', life: 1 });
+            obstacles.splice(i, 1);
+            continue;
+          } else {
+            burst(carX, playerY, '#FB7185');
+            updateHud();
+            endGame();
+            return;
+          }
+        }
+        if (o.y > H + 70) obstacles.splice(i, 1);
+      }
+
+      // Draw Player Car
+      drawCar(carX, playerY, carW, carH, '#8C52FF', true, nitroTime > 0);
+
+      // Sparks & Float Texts
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy; p.life -= dt * 2.3;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = p.life; ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      for (let i = floatTxt.length - 1; i >= 0; i--) {
+        const f = floatTxt[i];
+        f.y -= 44 * dt; f.life -= dt * 1.25;
+        if (f.life <= 0) { floatTxt.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = Math.min(1, f.life); ctx.fillStyle = f.c;
+        ctx.font = '800 15px Poppins, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(f.txt, f.x, f.y); ctx.restore();
+      }
+
+      updateHud();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('keydown', onKeyDown);
+    document.getElementById('tr-start').addEventListener('click', startGame);
+
+    activeCleanup = () => {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }
+
+  /* ========================================================================
+     GAME 5: CYBER HERO: SKY DASH (Superhero Jet-Fly & Mega Laser Blast!)
+     ======================================================================== */
+  function mountCyberHero(stage) {
+    const si = isSi();
+    const mobile = window.innerWidth <= 820 || window.innerHeight > window.innerWidth;
+    const cw = mobile ? 400 : 800;
+    const ch = mobile ? 660 : 440;
+
+    stage.innerHTML = `
+      <div class="afk-hud">
+        <div class="afk-hud-group">
+          <span class="afk-stat-pill purple">${si ? 'ලකුණු' : 'Score'}: <strong id="ch-score">0</strong></span>
+          <span class="afk-stat-pill teal" id="ch-power">⚡ 0/3</span>
+          <span class="afk-stat-pill danger">${si ? 'ජීවිත' : 'Hearts'}: <strong id="ch-hearts">❤️❤️❤️</strong></span>
+        </div>
+        <span class="afk-stat-pill">${si ? 'ඉහළම' : 'Best'}: <strong id="ch-best">${getBestMap()['cyber-hero'] || 0}</strong></span>
+      </div>
+      <p class="afk-rule-tip">
+        ${si
+          ? '🦸 Screen එක <strong>Hold (හෝ Space)</strong> කරලා ඉහළට පියාඹන්න! Drones මගහැරලා ⚡ Power Orbs 3ක් අරන් <strong>MEGA LASER BLAST</strong> ගන්න!'
+          : '🦸 <strong>Hold anywhere (or Space)</strong> to jet-fly UP, release to glide! Collect 3 ⚡ Power Orbs for <strong>MEGA LASER BLAST</strong>!'}
+      </p>
+      <div class="afk-canvas-wrap">
+        <canvas id="ch-canvas" width="${cw}" height="${ch}"></canvas>
+        <div class="afk-canvas-overlay" id="ch-overlay">
+          <span class="afk-overlay-badge">🦸 SUPERHERO SKY ACTION</span>
+          <h4 id="ch-ov-title">${si ? 'Cyber Hero: Sky Dash!' : 'Cyber Hero: Sky Dash!'}</h4>
+          <p id="ch-ov-desc">${si ? 'Hold කරලා අහසේ පියාඹන්න — රතු drones මගහැරලා ⚡ Orbs 3ක් අල්ලලා Laser Blast mode එකෙන් drones කුඩු කරන්න!' : 'Hold screen (or Space) to fly your Cyber Hero! Dodge red Glitch Drones and grab 3 ⚡ Orbs to unleash Mega Laser Blast!'}</p>
+          <button type="button" class="afk-play-cta" id="ch-start">${si ? 'පියාඹන්න ▶' : 'Launch Hero ▶'}</button>
+        </div>
+      </div>
+    `;
+
+    const canvas = document.getElementById('ch-canvas');
+    function syncCanvasSize() {
+      if (!mobile || !canvas.parentElement) return;
+      const r = canvas.parentElement.getBoundingClientRect();
+      if (r.width > 100 && r.height > 200) {
+        canvas.width = 400;
+        canvas.height = Math.max(580, Math.round((400 * r.height) / r.width));
+      }
+    }
+    syncCanvasSize();
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width;
+    let H = canvas.height;
+
+    let running = false, rafId = null, lastTime = 0, elapsed = 0;
+    let score = 0, hearts = 3, powerOrbs = 0, megaTime = 0, invuln = 0;
+    let heroX = mobile ? 92 : 140, heroY = H * 0.45, heroVy = 0, thrusting = false;
+    let drones = [], pickups = [], bolts = [], sparks = [], texts = [];
+    let spawnDroneT = 0, spawnPickT = 0, boltT = 0, cityScroll = 0;
+
+    function updateHud() {
+      const sc = document.getElementById('ch-score');
+      const pw = document.getElementById('ch-power');
+      const ht = document.getElementById('ch-hearts');
+      const bs = document.getElementById('ch-best');
+      if (sc) sc.textContent = Math.floor(score);
+      if (pw) pw.textContent = megaTime > 0 ? '🔥 MEGA BLAST!' : `⚡ ${powerOrbs}/3`;
+      if (ht) ht.textContent = '❤️'.repeat(Math.max(0, hearts)) || '💔';
+      if (bs) bs.textContent = saveBest('cyber-hero', Math.floor(score));
+    }
+
+    function burst(x, y, col) {
+      for (let i = 0; i < 14; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = 2 + Math.random() * 4.5;
+        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: col, life: 1 });
+      }
+    }
+
+    function drawSkyline() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#10022E');
+      g.addColorStop(0.65, '#250A5E');
+      g.addColorStop(1, '#12384A');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stars
+      for (let i = 0; i < 26; i++) {
+        const sx = ((i * 89) - cityScroll * 0.25) % W;
+        const sy = (i * 53) % (H * 0.65);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fillRect(sx < 0 ? sx + W : sx, sy, 2, 2);
+      }
+
+      // Parallax Neon Buildings
+      const bW = 54;
+      const offset = cityScroll % bW;
+      for (let i = -1; i <= Math.ceil(W / bW) + 1; i++) {
+        const bx = i * bW - offset;
+        const bh = 65 + (((i + Math.floor(cityScroll / bW)) * 37) % 105);
+        ctx.fillStyle = 'rgba(14, 4, 38, 0.72)';
+        ctx.fillRect(bx, H - bh, bW - 6, bh);
+        ctx.fillStyle = 'rgba(56, 180, 178, 0.22)';
+        for (let wy = H - bh + 12; wy < H - 14; wy += 18) {
+          ctx.fillRect(bx + 10, wy, 8, 8);
+          ctx.fillRect(bx + 28, wy, 8, 8);
+        }
+      }
+    }
+
+    function drawHero(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (invuln > 0 && Math.floor(elapsed * 14) % 2 === 0) ctx.globalAlpha = 0.45;
+
+      // Mega Shield Bubble
+      if (megaTime > 0) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 42, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 180, 178, 0.22)';
+        ctx.fill();
+        ctx.strokeStyle = '#7CF7F0';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // Flowing Pastel Cape
+      const wave = Math.sin(elapsed * 14) * 7;
+      ctx.fillStyle = megaTime > 0 ? '#F59E0B' : '#8C52FF';
+      ctx.beginPath();
+      ctx.moveTo(-6, -8);
+      ctx.quadraticCurveTo(-28, -2 + wave, -44, 14 + wave);
+      ctx.lineTo(-10, 16);
+      ctx.closePath();
+      ctx.fill();
+
+      // Jetpack Flame
+      if (thrusting || megaTime > 0) {
+        ctx.fillStyle = '#38B4B2';
+        ctx.beginPath();
+        ctx.moveTo(-14, 12);
+        ctx.lineTo(-28 - Math.random() * 14, 24);
+        ctx.lineTo(-8, 22);
+        ctx.fill();
+      }
+
+      // Hero Body (sleek flying pose)
+      ctx.beginPath();
+      ctx.roundRect(-14, -14, 34, 26, 12);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#38B4B2';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Glowing Cyber Visor
+      ctx.beginPath();
+      ctx.roundRect(6, -10, 16, 10, 5);
+      ctx.fillStyle = megaTime > 0 ? '#F59E0B' : '#38B4B2';
+      ctx.fill();
+
+      // Chest Emblem
+      ctx.fillStyle = '#8C52FF';
+      ctx.font = '800 10px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('AI', -2, 3);
+      ctx.restore();
+    }
+
+    function drawDrone(d) {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      // Spinning outer ring
+      ctx.strokeStyle = '#FB7185';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, d.r, elapsed * 5, elapsed * 5 + Math.PI * 1.4);
+      ctx.stroke();
+      // Core
+      ctx.beginPath();
+      ctx.arc(0, 0, d.r * 0.72, 0, Math.PI * 2);
+      ctx.fillStyle = '#E11D48';
+      ctx.fill();
+      // Angry drone eye
+      ctx.fillStyle = '#FEF08A';
+      ctx.fillRect(-7, -3, 14, 6);
+      ctx.restore();
+    }
+
+    function endGame() {
+      running = false;
+      const best = saveBest('cyber-hero', Math.floor(score));
+      sfxBad();
+      document.getElementById('ch-ov-title').textContent = (si ? 'මෙහෙයුම අවසන්! ලකුණු: ' : 'Mission Over! Score: ') + Math.floor(score);
+      document.getElementById('ch-ov-desc').textContent = (si ? 'ඔබේ ඉහළම ලකුණු: ' : 'Personal Best: ') + best + (si ? ' · නැවත පියාඹලා වාර්තාව බිඳින්න!' : ' · Fly again to beat your Superhero high score!');
+      document.getElementById('ch-start').textContent = si ? 'නැවත පියාඹන්න ↻' : 'Fly Again ↻';
+      document.getElementById('ch-overlay').classList.remove('hidden');
+    }
+
+    function startGame() {
+      syncCanvasSize();
+      W = canvas.width; H = canvas.height;
+      heroX = mobile ? 86 : 140;
+      heroY = H * 0.45;
+      heroVy = 0; thrusting = false;
+      score = 0; hearts = 3; powerOrbs = 0; megaTime = 0; invuln = 0; elapsed = 0;
+      drones = []; pickups = []; bolts = []; sparks = []; texts = [];
+      spawnDroneT = 0.7; spawnPickT = 0.5; boltT = 0;
+      updateHud();
+      document.getElementById('ch-overlay').classList.add('hidden');
+      running = true;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function setThrust(val) { if (running) thrusting = val; }
+    function onPointerDown(e) { e.preventDefault(); setThrust(true); }
+    function onPointerUp() { setThrust(false); }
+    function onKeyDown(e) {
+      if (e.code === 'Space' || e.key === 'ArrowUp') { e.preventDefault(); setThrust(true); }
+    }
+    function onKeyUp(e) {
+      if (e.code === 'Space' || e.key === 'ArrowUp') setThrust(false);
+    }
+
+    function loop(ts) {
+      if (!running) return;
+      const dt = Math.min(0.05, (ts - lastTime) / 1000);
+      lastTime = ts;
+      elapsed += dt;
+      if (invuln > 0) invuln = Math.max(0, invuln - dt);
+      if (megaTime > 0) megaTime = Math.max(0, megaTime - dt);
+
+      const flySpeed = (mobile ? 185 : 240) + Math.min(130, elapsed * 3.5);
+      cityScroll += flySpeed * dt;
+      score += dt * (megaTime > 0 ? 30 : 12);
+
+      // Smooth Jetpack Physics
+      heroVy += (thrusting ? -820 : 640) * dt;
+      heroVy = Math.max(-340, Math.min(340, heroVy));
+      heroY += heroVy * dt;
+      if (heroY < 34) { heroY = 34; heroVy = 0; }
+      if (heroY > H - 36) { heroY = H - 36; heroVy = 0; }
+
+      // Auto-fire Mega Laser Bolts during Mega Blast!
+      if (megaTime > 0) {
+        boltT -= dt;
+        if (boltT <= 0) {
+          bolts.push({ x: heroX + 26, y: heroY, speed: 560 });
+          playTone(760, 0.06, 'triangle', 0.04);
+          boltT = 0.22;
+        }
+      }
+
+      spawnDroneT -= dt;
+      if (spawnDroneT <= 0) {
+        drones.push({
+          x: W + 30,
+          y: 52 + Math.random() * (H - 110),
+          r: mobile ? 23 : 21,
+          speed: flySpeed * (1.05 + Math.random() * 0.25),
+          bob: Math.random() * Math.PI * 2,
+        });
+        spawnDroneT = Math.max(0.55, 1.32 - elapsed * 0.015);
+      }
+
+      spawnPickT -= dt;
+      if (spawnPickT <= 0) {
+        const isOrb = Math.random() < 0.45;
+        pickups.push({
+          x: W + 24,
+          y: 58 + Math.random() * (H - 120),
+          isOrb,
+          speed: flySpeed * 0.92,
+        });
+        spawnPickT = 1.1 + Math.random() * 0.6;
+      }
+
+      drawSkyline();
+
+      // Laser Bolts
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        const b = bolts[i];
+        b.x += b.speed * dt;
+        ctx.fillStyle = '#7CF7F0';
+        ctx.fillRect(b.x, b.y - 3, 24, 6);
+        if (b.x > W + 30) { bolts.splice(i, 1); continue; }
+        for (let j = drones.length - 1; j >= 0; j--) {
+          const d = drones[j];
+          if (Math.hypot(b.x - d.x, b.y - d.y) < d.r + 14) {
+            burst(d.x, d.y, '#F59E0B');
+            score += 50;
+            sfxGood();
+            texts.push({ x: d.x, y: d.y, txt: '+50 BLAST!', c: '#FDE68A', life: 1 });
+            drones.splice(j, 1);
+            bolts.splice(i, 1);
+            break;
+          }
+        }
+      }
+
+      // Pickups (Coins & Power Orbs)
+      for (let i = pickups.length - 1; i >= 0; i--) {
+        const p = pickups[i];
+        p.x -= p.speed * dt;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.isOrb ? 18 : 14, 0, Math.PI * 2);
+        ctx.fillStyle = p.isOrb ? 'rgba(140, 82, 255, 0.35)' : 'rgba(245, 158, 11, 0.28)';
+        ctx.fill();
+        ctx.strokeStyle = p.isOrb ? '#C4B5FD' : '#FDE68A';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 14px Poppins, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.isOrb ? '⚡' : '★', p.x, p.y + 1);
+        ctx.restore();
+
+        if (Math.hypot(p.x - heroX, p.y - heroY) < 36) {
+          if (p.isOrb) {
+            score += 30;
+            burst(p.x, p.y, '#C4B5FD');
+            if (megaTime <= 0) {
+              powerOrbs++;
+              if (powerOrbs >= 3) {
+                powerOrbs = 0;
+                megaTime = 5.2;
+                sfxWin();
+                texts.push({ x: heroX + 24, y: heroY - 34, txt: '🔥 MEGA LASER BLAST!', c: '#7CF7F0', life: 1.4 });
+              } else {
+                sfxGood();
+                texts.push({ x: p.x, y: p.y, txt: '+30 ⚡', c: '#C4B5FD', life: 1 });
+              }
+            } else {
+              sfxGood();
+            }
+          } else {
+            score += 20;
+            sfxGood();
+            texts.push({ x: p.x, y: p.y, txt: '+20 ★', c: '#FDE68A', life: 0.9 });
+          }
+          pickups.splice(i, 1);
+          continue;
+        }
+        if (p.x < -30) pickups.splice(i, 1);
+      }
+
+      // Drones
+      for (let i = drones.length - 1; i >= 0; i--) {
+        const d = drones[i];
+        d.x -= d.speed * dt;
+        d.y += Math.sin(elapsed * 3.2 + d.bob) * 35 * dt;
+        drawDrone(d);
+
+        if (Math.hypot(d.x - heroX, d.y - heroY) < d.r + 22) {
+          if (megaTime > 0) {
+            burst(d.x, d.y, '#7CF7F0');
+            score += 50;
+            sfxGood();
+            texts.push({ x: d.x, y: d.y, txt: '+50 SMASH!', c: '#7CF7F0', life: 1 });
+            drones.splice(i, 1);
+            continue;
+          } else if (invuln <= 0) {
+            hearts -= 1;
+            invuln = 1.4;
+            burst(d.x, d.y, '#FB7185');
+            sfxBad();
+            texts.push({ x: heroX, y: heroY - 30, txt: '💥 OUCH!', c: '#FDA4AF', life: 1 });
+            drones.splice(i, 1);
+            updateHud();
+            if (hearts <= 0) { endGame(); return; }
+            continue;
+          }
+        }
+        if (d.x < -40) drones.splice(i, 1);
+      }
+
+      drawHero(heroX, heroY);
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy; p.life -= dt * 2.4;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = p.life; ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      for (let i = texts.length - 1; i >= 0; i--) {
+        const tx = texts[i];
+        tx.y -= 38 * dt; tx.life -= dt * 1.25;
+        if (tx.life <= 0) { texts.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = Math.min(1, tx.life); ctx.fillStyle = tx.c;
+        ctx.font = '800 14px Poppins, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tx.txt, tx.x, tx.y); ctx.restore();
+      }
+
+      updateHud();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    document.getElementById('ch-start').addEventListener('click', startGame);
+
+    activeCleanup = () => {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
