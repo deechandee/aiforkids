@@ -678,6 +678,64 @@
     setInterval(tick, 30000);
   }
 
+  function initGameLauncher() {
+    const btns = document.querySelectorAll('[data-launch-game]');
+    if (!btns.length) return;
+
+    function refreshBestTags() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('afk_games_best_v1') || '{}');
+        document.querySelectorAll('[data-best-for]').forEach((el) => {
+          const id = el.getAttribute('data-best-for');
+          if (saved[id] != null) {
+            el.textContent = (currentLang === 'si' ? 'ඉහළම ලකුණු: ' : 'Best: ') + saved[id];
+            el.classList.add('has-score');
+          }
+        });
+      } catch (_) {}
+    }
+
+    refreshBestTags();
+    window.addEventListener('afk-games-score', refreshBestTags);
+
+    let loadPromise = null;
+    function ensureGamesBundle() {
+      if (window.AFKGames) return Promise.resolve(window.AFKGames);
+      if (loadPromise) return loadPromise;
+      loadPromise = new Promise((resolve, reject) => {
+        if (!document.getElementById('afk-games-css')) {
+          const link = document.createElement('link');
+          link.id = 'afk-games-css';
+          link.rel = 'stylesheet';
+          link.href = 'css/games.css';
+          document.head.appendChild(link);
+        }
+        const script = document.createElement('script');
+        script.src = 'js/games.js';
+        script.async = true;
+        script.onload = () => resolve(window.AFKGames);
+        script.onerror = () => { loadPromise = null; reject(new Error('Failed to load games')); };
+        document.head.appendChild(script);
+      });
+      return loadPromise;
+    }
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const gameId = btn.getAttribute('data-launch-game');
+        btn.disabled = true;
+        ensureGamesBundle()
+          .then((api) => {
+            btn.disabled = false;
+            if (api && typeof api.open === 'function') api.open(gameId);
+          })
+          .catch(() => {
+            btn.disabled = false;
+          });
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initAmbientCanvas();
     initHeaderAndNav();
@@ -685,6 +743,7 @@
     initMakeoverControls();
     initSeminarForm();
     initSeminarCountdown();
+    initGameLauncher();
     initRevealObserver();
     applyLanguage(currentLang);
   });

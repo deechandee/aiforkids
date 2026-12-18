@@ -1,0 +1,599 @@
+/* ==========================================================================
+   AI for Kids — Lazy-Loaded Interactive Mini-Game Arena (5 Games)
+   Loaded ONLY on first Play click so landing page stays ultra-fast!
+   ========================================================================== */
+
+.afk-game-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 3, 42, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.afk-game-shell {
+  width: 100%;
+  max-width: 880px;
+  background: #FFFFFF;
+  border-radius: 26px;
+  border: 1px solid rgba(23, 0, 68, 0.12);
+  box-shadow: 0 28px 70px rgba(15, 3, 42, 0.34);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 94vh;
+}
+
+/* Header & Switcher Bar */
+.afk-game-header {
+  padding: 14px 18px 12px;
+  background: linear-gradient(125deg, #FAF8FF 0%, #FFFFFF 55%, #EFFBF9 100%);
+  border-bottom: 1px solid rgba(23, 0, 68, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.afk-game-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.afk-game-title-wrap h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #170044;
+}
+
+.afk-game-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.afk-g-iconbtn {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 0, 68, 0.12);
+  background: #FFFFFF;
+  color: #170044;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.afk-g-iconbtn:hover {
+  background: #F4EEFF;
+  border-color: rgba(140, 82, 255, 0.35);
+}
+
+.afk-g-close {
+  width: 34px;
+  padding: 0;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+/* Quick 5-Game Switcher Strip */
+.afk-game-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #F8F6FC;
+  border-bottom: 1px solid rgba(23, 0, 68, 0.06);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.afk-game-tab {
+  border: 1px solid rgba(23, 0, 68, 0.09);
+  background: #FFFFFF;
+  color: #4E4866;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.afk-game-tab:hover {
+  border-color: rgba(140, 82, 255, 0.35);
+  color: #170044;
+}
+
+.afk-game-tab.active {
+  background: #170044;
+  color: #FFFFFF;
+  border-color: #170044;
+}
+
+/* Game Stage Body */
+.afk-game-body {
+  padding: 16px 18px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* HUD Bar */
+.afk-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #F7F5FC;
+  border: 1px solid rgba(23, 0, 68, 0.07);
+}
+
+.afk-hud-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.afk-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 0, 68, 0.09);
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #170044;
+}
+
+.afk-stat-pill.teal { background: #E6F9F7; color: #127A78; border-color: rgba(56, 180, 178, 0.3); }
+.afk-stat-pill.purple { background: #F2EAFF; color: #64389B; border-color: rgba(140, 82, 255, 0.28); }
+.afk-stat-pill.danger { background: #FFF1F3; color: #BE123C; border-color: rgba(225, 29, 72, 0.25); }
+
+.afk-rule-tip {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #544D6B;
+  line-height: 1.45;
+}
+
+/* Canvas Arena */
+.afk-canvas-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(23, 0, 68, 0.11);
+  background: linear-gradient(180deg, #170044 0%, #24095E 65%, #163C4D 100%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.afk-canvas-wrap canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: crosshair;
+}
+
+.afk-canvas-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(23, 0, 68, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  color: #FFFFFF;
+  gap: 10px;
+}
+
+.afk-canvas-overlay.hidden {
+  display: none;
+}
+
+.afk-canvas-overlay h4 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.afk-canvas-overlay p {
+  margin: 0;
+  max-width: 440px;
+  font-size: 0.88rem;
+  line-height: 1.52;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.afk-overlay-badge {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(56, 180, 178, 0.24);
+  border: 1px solid rgba(56, 180, 178, 0.55);
+  color: #B4F8F4;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.afk-play-cta {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(125deg, #38B4B2 0%, #8C52FF 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+.afk-play-cta:hover {
+  transform: scale(1.04);
+}
+
+/* ==================== GAME 2: TRAIN YOUR OWN AI BOT ==================== */
+.train-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.train-item-card {
+  padding: 20px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #FAF8FF 0%, #FFFFFF 55%, #EEFAF8 100%);
+  border: 1.5px solid rgba(140, 82, 255, 0.2);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.train-emoji {
+  font-size: 3.1rem;
+  line-height: 1;
+}
+
+.train-item-name {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #170044;
+}
+
+.train-progress {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64389B;
+}
+
+.train-btns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 6px;
+}
+
+.train-bin-btn {
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(23, 0, 68, 0.12);
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #170044;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.train-bin-btn.recycle:hover { background: #E6F9F7; border-color: #38B4B2; color: #127A78; transform: translateY(-2px); }
+.train-bin-btn.trash:hover { background: #F4EEFF; border-color: #8C52FF; color: #64389B; transform: translateY(-2px); }
+
+.conveyor-box {
+  position: relative;
+  padding: 16px;
+  border-radius: 18px;
+  background: #170044;
+  color: #FFFFFF;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.conveyor-track {
+  position: relative;
+  height: 112px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  overflow: hidden;
+}
+
+.bot-scanner {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #38B4B2;
+  color: #170044;
+  font-size: 0.72rem;
+  font-weight: 800;
+  z-index: 3;
+}
+
+.belt-item {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+}
+
+.belt-item .emoji { font-size: 2.4rem; display: block; }
+.belt-item .lbl { font-size: 0.78rem; font-weight: 600; color: #FFFFFF; }
+
+.belt-bin {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  min-width: 92px;
+}
+
+.train-log {
+  font-size: 0.84rem;
+  text-align: center;
+  min-height: 22px;
+  color: #B4F8F4;
+  font-weight: 600;
+}
+
+/* ==================== GAME 3: PROMPT POWER-UP LAB ==================== */
+.plab-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .plab-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
+  }
+}
+
+.plab-scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.plab-scene-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 0, 68, 0.12);
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #4E4866;
+  cursor: pointer;
+}
+
+.plab-scene-btn.active {
+  background: #8C52FF;
+  border-color: #8C52FF;
+  color: #FFFFFF;
+}
+
+.plab-prompt-box {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: #F6F3FC;
+  border: 1px solid rgba(140, 82, 255, 0.22);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #170044;
+}
+
+.plab-switches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plab-switch {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(23, 0, 68, 0.1);
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: all 0.16s ease;
+}
+
+.plab-switch:hover {
+  border-color: rgba(140, 82, 255, 0.35);
+}
+
+.plab-switch.on {
+  background: linear-gradient(125deg, #F3ECFF 0%, #E9FAF8 100%);
+  border-color: #8C52FF;
+}
+
+.plab-switch strong {
+  display: block;
+  font-size: 0.84rem;
+  color: #170044;
+}
+
+.plab-switch small {
+  display: block;
+  font-size: 0.74rem;
+  color: #5C5672;
+}
+
+.plab-toggle-pill {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: #D9D4E8;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.18s ease;
+}
+
+.plab-toggle-pill::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  transition: transform 0.18s ease;
+}
+
+.plab-switch.on .plab-toggle-pill {
+  background: #38B4B2;
+}
+
+.plab-switch.on .plab-toggle-pill::after {
+  transform: translateX(18px);
+}
+
+/* ==================== GAME 5: AI GLITCH HUNTER ==================== */
+.glitch-card {
+  padding: 18px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #FAF8FF 0%, #FFFFFF 60%, #EEFAF8 100%);
+  border: 1.5px solid rgba(140, 82, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.glitch-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.glitch-card-head h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: #170044;
+}
+
+.glitch-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.glitch-line {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(23, 0, 68, 0.1);
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #170044;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: all 0.16s ease;
+}
+
+.glitch-line:hover:not(:disabled) {
+  border-color: #8C52FF;
+  background: #FAF7FF;
+  transform: translateX(2px);
+}
+
+.glitch-line.fixed {
+  background: #E8FBF2;
+  border-color: #10B981;
+  color: #065F46;
+  cursor: default;
+}
+
+.glitch-line.wrong-tap {
+  background: #FFF1F3;
+  border-color: #E11D48;
+  animation: afkShake 0.28s ease;
+}
+
+@keyframes afkShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@media (max-width: 600px) {
+  .afk-game-modal { padding: 8px; }
+  .afk-game-shell { border-radius: 20px; max-height: 96vh; }
+  .afk-game-body { padding: 12px; }
+  .afk-hud { padding: 8px 10px; }
+  .train-btns { grid-template-columns: 1fr; }
+}
