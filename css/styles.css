@@ -596,6 +596,43 @@ main,
   background: var(--pastel-lavender);
 }
 
+/* Mobile Header Polish: hide topbar clutter & keep floating pill ultra-neat */
+@media (max-width: 899px) {
+  .tuition-topbar {
+    display: none;
+  }
+
+  .site-header {
+    padding: 10px 12px 0;
+  }
+
+  .header-pill {
+    height: 58px;
+    padding: 0 10px 0 18px;
+    border-radius: var(--radius-pill);
+    gap: 10px;
+  }
+
+  .afk-wordmark {
+    font-size: 1.24rem;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .lang-btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .menu-toggle {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-pill);
+  }
+}
+
 /* ==========================================================================
    Floating Glassmorphic Pill Header (Inspired by DM Education, Pastel White)
    ========================================================================== */
