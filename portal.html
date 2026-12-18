@@ -9,6 +9,7 @@
     content="Minimal Student & Admin Class Portal for AI for Kids (aiforkids.lk) — watch Grade 6–7 & 8–9 YouTube class recordings, track monthly payments, and manage classes."
   />
   <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" type="image/svg+xml" href="assets/optimized/favicon.svg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -184,9 +185,47 @@
                 </select>
               </div>
 
-              <div class="form-field full">
+              <div class="form-field">
+                <label for="reg-district" data-p-i18n="lblDistrict">District (for Free Book Delivery)</label>
+                <select id="reg-district" name="district">
+                  <option value="">Select District</option>
+                  <option value="Colombo">Colombo</option>
+                  <option value="Gampaha">Gampaha</option>
+                  <option value="Kalutara">Kalutara</option>
+                  <option value="Kandy">Kandy</option>
+                  <option value="Matale">Matale</option>
+                  <option value="Nuwara Eliya">Nuwara Eliya</option>
+                  <option value="Galle">Galle</option>
+                  <option value="Matara">Matara</option>
+                  <option value="Hambantota">Hambantota</option>
+                  <option value="Kurunegala">Kurunegala</option>
+                  <option value="Puttalam">Puttalam</option>
+                  <option value="Anuradhapura">Anuradhapura</option>
+                  <option value="Polonnaruwa">Polonnaruwa</option>
+                  <option value="Badulla">Badulla</option>
+                  <option value="Monaragala">Monaragala</option>
+                  <option value="Ratnapura">Ratnapura</option>
+                  <option value="Kegalle">Kegalle</option>
+                  <option value="Jaffna">Jaffna</option>
+                  <option value="Batticaloa">Batticaloa</option>
+                  <option value="Ampara">Ampara</option>
+                  <option value="Trincomalee">Trincomalee</option>
+                  <option value="Kilinochchi">Kilinochchi</option>
+                  <option value="Mannar">Mannar</option>
+                  <option value="Vavuniya">Vavuniya</option>
+                  <option value="Mullaitivu">Mullaitivu</option>
+                  <option value="Overseas">Overseas</option>
+                </select>
+              </div>
+
+              <div class="form-field">
                 <label for="reg-email" data-p-i18n="lblEmail">Email Address</label>
                 <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="name@gmail.com" />
+              </div>
+
+              <div class="form-field full">
+                <label for="reg-address" data-p-i18n="lblAddress">Home Postal Address (for Free Printed A4 Book)</label>
+                <input id="reg-address" name="address" type="text" placeholder="No. 12, Temple Road, Maharagama" />
               </div>
 
               <div class="form-field full">
@@ -232,6 +271,12 @@
             </a>
           </div>
         </div>
+
+        <!-- Weekly Live Class Quick-Join Banner -->
+        <div id="stu-live-class-card" class="live-class-banner hidden"></div>
+
+        <!-- Term Certificate Card (shown once Admin issues certificate) -->
+        <div id="stu-certificate-card" class="cert-banner hidden"></div>
 
         <div class="portal-card" style="margin-bottom:18px;">
           <div class="portal-card-head">
@@ -420,6 +465,7 @@
                   <h2 id="pay-tab-heading">Payments — Month 01 · Prompt Pro</h2>
                   <p data-p-i18n="payMgmtSub">Tap Paid, Pending, or Unpaid to update status and control video access immediately.</p>
                 </div>
+                <button type="button" class="btn btn-soft btn-sm" id="btn-export-courier-csv" data-p-i18n="btnCourierCsv">Export Courier CSV ↓</button>
               </div>
 
               <div class="toolbar">
@@ -510,8 +556,59 @@
               <div id="admin-submissions-list" class="submissions-list"></div>
             </div>
 
-            <!-- TAB 5: Account & Security -->
+            <!-- TAB 5: Live Class Links & Security -->
             <div id="admin-tab-settings" class="portal-card hidden">
+              <div class="portal-card-head">
+                <div>
+                  <h2 data-p-i18n="liveLinksTitle">Weekly Live Class Links (Zoom / Google Meet)</h2>
+                  <p data-p-i18n="liveLinksSub">Set the live meeting link for each grade group. Only Paid students can see and click the Join Live Class button.</p>
+                </div>
+              </div>
+
+              <div class="live-links-grid">
+                <form class="live-link-box teal" data-live-form="grade-6-7" novalidate>
+                  <div class="live-link-head">
+                    <span class="meta-pill teal">Grade 6–7</span>
+                    <span class="live-link-updated" id="ll-upd-67"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="ll-url-67">Zoom / Meet Link</label>
+                    <input id="ll-url-67" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." />
+                  </div>
+                  <div class="form-field">
+                    <label for="ll-label-67">Session Title</label>
+                    <input id="ll-label-67" type="text" placeholder="Week 01 Live Class — Grade 6–7" />
+                  </div>
+                  <div class="form-field">
+                    <label for="ll-note-67">Schedule Note</label>
+                    <input id="ll-note-67" type="text" placeholder="7:30 PM – 9:30 PM (SLST)" />
+                  </div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 6–7 Link</button>
+                </form>
+
+                <form class="live-link-box purple" data-live-form="grade-8-9" novalidate>
+                  <div class="live-link-head">
+                    <span class="meta-pill purple">Grade 8–9</span>
+                    <span class="live-link-updated" id="ll-upd-89"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="ll-url-89">Zoom / Meet Link</label>
+                    <input id="ll-url-89" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." />
+                  </div>
+                  <div class="form-field">
+                    <label for="ll-label-89">Session Title</label>
+                    <input id="ll-label-89" type="text" placeholder="Week 01 Live Class — Grade 8–9" />
+                  </div>
+                  <div class="form-field">
+                    <label for="ll-note-89">Schedule Note</label>
+                    <input id="ll-note-89" type="text" placeholder="7:30 PM – 9:30 PM (SLST)" />
+                  </div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 8–9 Link</button>
+                </form>
+              </div>
+
+              <hr class="settings-divider" />
+
               <div class="portal-card-head">
                 <div>
                   <h2 data-p-i18n="secTitle">Admin Password &amp; Security</h2>
@@ -742,6 +839,14 @@
             <label for="ms-batch">Batch Label</label>
             <input id="ms-batch" type="text" value="2026 Batch 01" placeholder="2026 Batch 01" />
           </div>
+          <div class="form-field">
+            <label for="ms-district">District (Book Delivery)</label>
+            <input id="ms-district" type="text" placeholder="e.g. Colombo, Kandy, Galle" />
+          </div>
+          <div class="form-field full">
+            <label for="ms-address">Postal Address (Free A4 Printed Book Courier)</label>
+            <input id="ms-address" type="text" placeholder="No. 12, Temple Road, Maharagama" />
+          </div>
           <div class="form-field" id="ms-pay-wrap">
             <label for="ms-init-pay">Active Month Payment</label>
             <select id="ms-init-pay">
@@ -775,14 +880,23 @@
       <form id="pay-claim-form" novalidate>
         <input type="hidden" id="pc-month-key" value="" />
         <p style="margin:0 0 14px;font-size:0.85rem;color:var(--ink-soft);line-height:1.55;">
-          Enter your bank transfer reference (optional) to notify the teachers, then share your slip on WhatsApp so your recordings unlock.
+          Upload a clear photo or PDF of your bank transfer slip (Rs. 2,500/-) right here, or send it on WhatsApp so Deshan &amp; Theekshana can unlock your recordings &amp; Activity Book PDF.
         </p>
         <div class="form-field">
           <label for="pc-note">Bank Slip / Transfer Reference (Optional)</label>
           <input id="pc-note" type="text" placeholder="e.g. Commercial Bank ref #48219" />
         </div>
+        <div class="form-field" style="margin-top:10px;">
+          <label for="pc-slip-file">Upload Bank Transfer Slip Photo / PDF (Optional, max 6 MB)</label>
+          <label class="file-dropzone compact" for="pc-slip-file">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Click to attach bank slip image (PNG/JPG/WEBP) or PDF</span>
+            <input id="pc-slip-file" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" class="sr-only" />
+          </label>
+          <div id="pc-slip-chip" class="att-chips"></div>
+        </div>
         <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;">
-          <button type="submit" class="btn btn-navy btn-sm">Mark Pending &amp; Notify</button>
+          <button type="submit" class="btn btn-navy btn-sm" id="btn-submit-pay-claim">Submit Slip &amp; Notify</button>
           <a id="pc-wa-link" href="https://wa.me/94761416114" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">
             Send Slip on WhatsApp
           </a>
@@ -812,6 +926,96 @@
         <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
           <button type="button" class="btn-ghost-sm" data-close-modal="pw-modal">Cancel</button>
           <button type="submit" class="btn btn-navy btn-sm">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== PRINTABLE TERM CERTIFICATE MODAL ===================== -->
+  <div id="certificate-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cert-modal-heading">
+    <div class="portal-modal cert-modal-wide">
+      <div class="modal-head no-print">
+        <h3 id="cert-modal-heading">Official Term Certificate</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-navy btn-sm" id="btn-print-cert">Print / Save as PDF</button>
+          <button type="button" class="modal-close" data-close-modal="certificate-modal" aria-label="Close certificate">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="cert-print-sheet" class="cert-sheet">
+        <div class="cert-inner-frame">
+          <div class="cert-top-row">
+            <span class="afk-wordmark cert-afk-logo"><span class="afk-a">A</span><span class="afk-i">I</span><span class="afk-for">for</span><span class="afk-kids">Kids</span></span>
+            <div class="cert-powered-right">
+              <span>Powered by</span>
+              <img src="assets/optimized/logo-dark.png" alt="AI with Deshan and Theekshana" />
+            </div>
+          </div>
+
+          <div class="cert-body-center">
+            <span class="cert-kicker">Certificate of Achievement</span>
+            <p class="cert-presented">This certificate is proudly awarded to</p>
+            <h2 id="cert-stu-name" class="cert-student-name">Student Name</h2>
+            <p class="cert-desc">
+              of <strong id="cert-grade-text">Grade 6–7</strong> for successfully completing
+            </p>
+            <div id="cert-term-name" class="cert-term-pill">Term 01 — Prompt Pro Foundations</div>
+            <p class="cert-subdesc">
+              Demonstrating safe, structured AI thinking, strong prompt-engineering habits, and active participation in live online sessions.
+            </p>
+          </div>
+
+          <div class="cert-bottom-row">
+            <div class="cert-sig">
+              <div class="cert-sig-script">Deshan Wijayasundara</div>
+              <div class="cert-sig-line"></div>
+              <strong>Deshan Wijayasundara</strong>
+              <span>Instructor · Sri Lanka</span>
+            </div>
+
+            <div class="cert-seal-col">
+              <div class="cert-verify-badge">
+                <span id="cert-verify-code">AFK-CERT-2026-001</span>
+                <small id="cert-issue-date">Issued: 2026-01-06</small>
+              </div>
+              <span class="cert-domain">aiforkids.lk</span>
+            </div>
+
+            <div class="cert-sig">
+              <div class="cert-sig-script">Theekshana Dunukara</div>
+              <div class="cert-sig-line"></div>
+              <strong>Theekshana Dunukara</strong>
+              <span>Instructor · Dubai</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN ISSUE CERTIFICATE MODAL ===================== -->
+  <div id="admin-cert-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adm-cert-title">
+    <div class="portal-modal">
+      <div class="modal-head">
+        <h3 id="adm-cert-title">Issue Term Certificate</h3>
+        <button type="button" class="modal-close" data-close-modal="admin-cert-modal" aria-label="Close modal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="admin-cert-form" novalidate>
+        <input type="hidden" id="ac-student-id" value="" />
+        <p id="ac-student-summary" style="margin:0 0 12px;font-size:0.86rem;color:var(--ink-soft);"></p>
+        <div class="form-field">
+          <label for="ac-term">Term / Award Title</label>
+          <input id="ac-term" type="text" required value="Term 01 — Prompt Pro Foundations" placeholder="e.g. Term 01 — Prompt Pro Foundations" />
+        </div>
+        <div id="ac-existing-info" class="cert-existing-note hidden"></div>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn-mini danger-btn hidden" id="btn-revoke-cert">Revoke Certificate</button>
+          <button type="button" class="btn-ghost-sm" data-close-modal="admin-cert-modal">Cancel</button>
+          <button type="submit" class="btn btn-navy btn-sm" id="btn-issue-cert">Issue / Update Certificate</button>
         </div>
       </form>
     </div>

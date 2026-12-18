@@ -628,12 +628,62 @@
     });
   }
 
+  function initSeminarCountdown() {
+    const semEl = document.getElementById('cd-seminar-val');
+    const batchEl = document.getElementById('cd-batch-val');
+    if (!semEl && !batchEl) return;
+
+    function nextTargetDate(monthIdxZeroBased, day, hour, minute) {
+      const now = new Date();
+      let y = now.getFullYear();
+      let target;
+      if (monthIdxZeroBased === null) {
+        // Next upcoming day of current or next month (Sri Lanka UTC+05:30)
+        let m = now.getMonth();
+        target = new Date(`${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+05:30`);
+        if (target.getTime() <= now.getTime()) {
+          m += 1;
+          if (m > 11) { m = 0; y += 1; }
+          target = new Date(`${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+05:30`);
+        }
+      } else {
+        target = new Date(`${y}-${String(monthIdxZeroBased + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+05:30`);
+        if (target.getTime() <= now.getTime()) {
+          target = new Date(`${y + 1}-${String(monthIdxZeroBased + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+05:30`);
+        }
+      }
+      return target;
+    }
+
+    function fmtDiff(ms) {
+      if (ms <= 0) return 'Live Now';
+      const totalMin = Math.floor(ms / 60000);
+      const d = Math.floor(totalMin / 1440);
+      const h = Math.floor((totalMin % 1440) / 60);
+      const m = totalMin % 60;
+      return `${d}d : ${String(h).padStart(2, '0')}h : ${String(m).padStart(2, '0')}m`;
+    }
+
+    const semTarget = nextTargetDate(null, 26, 19, 0);
+    const batchTarget = nextTargetDate(0, 6, 19, 30);
+
+    function tick() {
+      const now = Date.now();
+      if (semEl) semEl.textContent = fmtDiff(semTarget.getTime() - now);
+      if (batchEl) batchEl.textContent = fmtDiff(batchTarget.getTime() - now);
+    }
+
+    tick();
+    setInterval(tick, 30000);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initAmbientCanvas();
     initHeaderAndNav();
     initLanguageToggle();
     initMakeoverControls();
     initSeminarForm();
+    initSeminarCountdown();
     initRevealObserver();
     applyLanguage(currentLang);
   });

@@ -34,6 +34,8 @@
       lblParentName: 'Parent Name',
       lblPhone: 'WhatsApp / Phone',
       lblGrade: 'Class / Grade',
+      lblDistrict: 'District (for Free Book Delivery)',
+      lblAddress: 'Home Postal Address (for Free Printed A4 Book)',
       lblCreatePw: 'Create Password (min. 6 characters)',
       btnRegister: 'Register Student Account',
       changePw: 'Change Password',
@@ -71,6 +73,7 @@
       noStudentsTitle: 'No students yet',
       noStudentsSub: 'Click "+ Add Student" to register a student or let students register on portal.html.',
       payMgmtSub: 'Tap Paid, Pending, or Unpaid to update status and control video access immediately.',
+      btnCourierCsv: 'Export Courier CSV ↓',
       colStatus: 'Payment Status',
       colDelivery: 'Free Book Delivery',
       colReceipt: 'Receipt Note',
@@ -81,6 +84,8 @@
       publishedRecsSub: 'Embed unlisted YouTube videos per grade & month. Paid students unlock automatically.',
       adminActTitle: 'Student Activity Uploads',
       adminActSub: 'View student activity attachments, add feedback, and mark submissions as Reviewed.',
+      liveLinksTitle: 'Weekly Live Class Links (Zoom / Google Meet)',
+      liveLinksSub: 'Set the live meeting link for each grade group. Only Paid students can see and click the Join Live Class button.',
       secTitle: 'Admin Password & Security',
       secSub: 'Change your admin login password anytime. Passwords are encrypted in SQLite.',
       lblCurPw: 'Current Password',
@@ -113,6 +118,8 @@
       lblParentName: 'දෙමාපිය නම',
       lblPhone: 'WhatsApp / දුරකථන',
       lblGrade: 'ශ්‍රේණිය / පන්තිය',
+      lblDistrict: 'දිස්ත්‍රික්කය (නොමිලේ පොත එවීමට)',
+      lblAddress: 'නිවසේ තැපැල් ලිපිනය (නොමිලේ මුද්‍රිත පොත සඳහා)',
       lblCreatePw: 'මුරපදයක් සාදන්න (අකුරු 6+)',
       btnRegister: 'ශිෂ්‍ය ගිණුම සාදන්න',
       changePw: 'Password වෙනස් කරන්න',
@@ -150,6 +157,7 @@
       noStudentsTitle: 'තවම සිසුන් නැත',
       noStudentsSub: 'නව සිසුවෙකු එකතු කිරීමට "+ සිසුවෙකු එකතු කරන්න" ක්ලික් කරන්න.',
       payMgmtSub: 'Paid, Pending හෝ Unpaid ක්ලික් කර වීඩියෝ ප්‍රවේශය ක්ෂණිකව පාලනය කරන්න.',
+      btnCourierCsv: 'Courier CSV බාගන්න ↓',
       colStatus: 'ගෙවීම් තත්ත්වය',
       colDelivery: 'නොමිලේ පොත එවීම',
       colReceipt: 'රිසිට් සටහන',
@@ -160,6 +168,8 @@
       publishedRecsSub: 'Unlisted YouTube වීඩියෝ පන්ති අනුව එකතු කරන්න.',
       adminActTitle: 'සිසුන්ගේ Activity Uploads',
       adminActSub: 'සිසුන් upload කළ activities පරීක්ෂා කර ප්‍රතිචාර (feedback) එක් කරන්න.',
+      liveLinksTitle: 'සතිපතා Live පන්ති Links (Zoom / Google Meet)',
+      liveLinksSub: 'එක් එක් ශ්‍රේණිය සඳහා Zoom / Meet link එක සකසන්න. ගෙවීම කළ සිසුන්ට පමණක් Join Live Class බොත්තම දිස්වේ.',
       secTitle: 'Admin මුරපදය සහ ආරක්ෂාව',
       secSub: 'ඕනෑම වේලාවක Admin මුරපදය වෙනස් කරන්න.',
       lblCurPw: 'වත්මන් මුරපදය',
@@ -295,10 +305,14 @@
         { month_key: 'month-06', label_en: 'Month 06 · Prompt Engineering', label_si: 'මාසය 06 · Prompt Engineering', sort_order: 6 },
       ],
       users: [
-        { id: 1, student_code: 'ADMIN-01', role: 'admin', full_name: 'Deshan & Theekshana', parent_name: '', email: 'aidteducation@gmail.com', phone: '+94 76 141 6114', grade_group: 'unassigned', batch_label: 'Admin', password: 'Admin@2026', is_active: true, created_at: now },
-        { id: 2, student_code: 'AFK-2026-001', role: 'student', full_name: 'Kavindu Perera (Test)', parent_name: 'Nimal Perera', email: 'student67@aiforkids.lk', phone: '0771112233', grade_group: 'grade-6-7', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, created_at: now },
-        { id: 3, student_code: 'AFK-2026-002', role: 'student', full_name: 'Senuli Fernando (Test)', parent_name: 'Ruwan Fernando', email: 'student89@aiforkids.lk', phone: '0774445566', grade_group: 'grade-8-9', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, created_at: now },
-        { id: 4, student_code: 'AFK-2026-003', role: 'student', full_name: 'Dineth Silva (Test)', parent_name: 'Chaminda Silva', email: 'pending@aiforkids.lk', phone: '0717778899', grade_group: 'grade-6-7', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, created_at: now },
+        { id: 1, student_code: 'ADMIN-01', role: 'admin', full_name: 'Deshan & Theekshana', parent_name: '', email: 'aidteducation@gmail.com', phone: '+94 76 141 6114', address: '', district: '', grade_group: 'unassigned', batch_label: 'Admin', password: 'Admin@2026', is_active: true, certificate_term: '', certificate_code: '', certificate_issued_at: '', created_at: now },
+        { id: 2, student_code: 'AFK-2026-001', role: 'student', full_name: 'Kavindu Perera (Test)', parent_name: 'Nimal Perera', email: 'student67@aiforkids.lk', phone: '0771112233', address: 'No. 42, High Level Road, Maharagama', district: 'Colombo', grade_group: 'grade-6-7', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, certificate_term: 'Term 01 — Prompt Pro Foundations', certificate_code: 'AFK-CERT-2026-002', certificate_issued_at: now, created_at: now },
+        { id: 3, student_code: 'AFK-2026-002', role: 'student', full_name: 'Senuli Fernando (Test)', parent_name: 'Ruwan Fernando', email: 'student89@aiforkids.lk', phone: '0774445566', address: 'No. 18, Peradeniya Road, Kandy', district: 'Kandy', grade_group: 'grade-8-9', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, certificate_term: '', certificate_code: '', certificate_issued_at: '', created_at: now },
+        { id: 4, student_code: 'AFK-2026-003', role: 'student', full_name: 'Dineth Silva (Test)', parent_name: 'Chaminda Silva', email: 'pending@aiforkids.lk', phone: '0717778899', address: 'No. 7, Wakwella Road, Galle', district: 'Galle', grade_group: 'grade-6-7', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, certificate_term: '', certificate_code: '', certificate_issued_at: '', created_at: now },
+      ],
+      live_links: [
+        { grade_group: 'grade-6-7', meeting_url: '', session_label: 'Weekly Live Class — Grade 6–7', schedule_note: '7:30 PM – 9:30 PM (SLST)', updated_at: now },
+        { grade_group: 'grade-8-9', meeting_url: '', session_label: 'Weekly Live Class — Grade 8–9', schedule_note: '7:30 PM – 9:30 PM (SLST)', updated_at: now },
       ],
       payments: {
         '2:month-01': { status: 'paid', amount_note: 'Verified test receipt', paid_at: now, delivery_status: 'preparing', updated_at: now },
@@ -333,7 +347,24 @@
 
   function safeUser(u) {
     if (!u) return null;
-    return { id: u.id, student_code: u.student_code, role: u.role, full_name: u.full_name, parent_name: u.parent_name, email: u.email, phone: u.phone, grade_group: u.grade_group, batch_label: u.batch_label, is_active: u.is_active, created_at: u.created_at };
+    return {
+      id: u.id,
+      student_code: u.student_code,
+      role: u.role,
+      full_name: u.full_name,
+      parent_name: u.parent_name,
+      email: u.email,
+      phone: u.phone,
+      address: u.address || '',
+      district: u.district || '',
+      grade_group: u.grade_group,
+      batch_label: u.batch_label,
+      is_active: u.is_active,
+      certificate_term: u.certificate_term || '',
+      certificate_code: u.certificate_code || '',
+      certificate_issued_at: u.certificate_issued_at || '',
+      created_at: u.created_at,
+    };
   }
 
   function staticApi(url, opts) {
@@ -372,7 +403,7 @@
       if (db.users.some(function (x) { return x.email.toLowerCase() === rem; })) throw new Error('An account with this email already exists.');
       var count = db.users.filter(function (x) { return x.role === 'student'; }).length + 1;
       var code = 'AFK-' + new Date().getFullYear() + '-' + String(count).padStart(3, '0');
-      var nu = { id: db.nextUserId++, student_code: code, role: 'student', full_name: body.full_name.trim(), parent_name: (body.parent_name || '').trim(), email: rem, phone: (body.phone || '').trim(), grade_group: body.grade_group || 'unassigned', batch_label: '2026 Batch 01', password: body.password, is_active: true, created_at: now };
+      var nu = { id: db.nextUserId++, student_code: code, role: 'student', full_name: body.full_name.trim(), parent_name: (body.parent_name || '').trim(), email: rem, phone: (body.phone || '').trim(), address: (body.address || '').trim(), district: (body.district || '').trim(), grade_group: body.grade_group || 'unassigned', batch_label: '2026 Batch 01', password: body.password, is_active: true, certificate_term: '', certificate_code: '', certificate_issued_at: '', created_at: now };
       db.users.push(nu);
       db.payments[nu.id + ':month-01'] = { status: 'unpaid', amount_note: '', paid_at: '', updated_at: now };
       db.sessionUserId = nu.id;
@@ -425,7 +456,18 @@
         var mo = monthMap[s.month_key] || {};
         return Object.assign({}, s, { month_label_en: mo.label_en || s.month_key, month_label_si: mo.label_si || s.month_key });
       });
-      return { user: safeUser(curUser), payments: pays, books: stuBooks, recordings: recs, submissions: stuSubs };
+      var hasPaidAny = pays.some(function (p) { return p.status === 'paid'; }) || curUser.role === 'admin';
+      var liveLinks = db.live_links || getStaticSeed().live_links;
+      var llMatch = liveLinks.find(function (l) { return l.grade_group === curUser.grade_group; });
+      var liveClass = llMatch ? {
+        grade_group: llMatch.grade_group,
+        session_label: llMatch.session_label,
+        schedule_note: llMatch.schedule_note,
+        meeting_url: hasPaidAny ? (llMatch.meeting_url || null) : null,
+        locked: !hasPaidAny,
+        updated_at: llMatch.updated_at || '',
+      } : null;
+      return { user: safeUser(curUser), payments: pays, books: stuBooks, recordings: recs, submissions: stuSubs, live_class: liveClass };
     }
     if (path === '/api/student/submissions' && method === 'POST') {
       if (!curUser) throw new Error('Please sign in first.');
@@ -466,9 +508,20 @@
     if (path === '/api/student/payment-claim' && method === 'POST') {
       if (!curUser) throw new Error('Please sign in first.');
       var k = curUser.id + ':' + body.month_key;
-      db.payments[k] = { status: 'pending', amount_note: (body.amount_note || '').trim() || 'Slip sent via WhatsApp', paid_at: '', updated_at: now };
+      var prevClaim = db.payments[k] || {};
+      var slipObj = body.slip_file && body.slip_file.data_base64 ? body.slip_file : null;
+      db.payments[k] = {
+        status: 'pending',
+        amount_note: (body.amount_note || '').trim() || (slipObj ? 'Bank slip uploaded in portal' : 'Slip sent via WhatsApp'),
+        paid_at: '',
+        delivery_status: prevClaim.delivery_status || 'not_sent',
+        has_slip: !!(slipObj || prevClaim.has_slip),
+        slip_name: slipObj ? slipObj.name : (prevClaim.slip_name || ''),
+        slip_url: slipObj ? slipObj.data_base64 : (prevClaim.slip_url || null),
+        updated_at: now,
+      };
       saveStaticDB(db);
-      return { ok: true, status: 'pending' };
+      return { ok: true, status: 'pending', has_slip: db.payments[k].has_slip };
     }
     if (!curUser || curUser.role !== 'admin') throw new Error('Admin access required.');
 
@@ -501,7 +554,37 @@
       });
       counts.pending_submissions = allSubs.filter(function (s) { return s.status === 'submitted'; }).length;
       counts.total_submissions = allSubs.length;
-      return { admin: safeUser(curUser), selected_month: selM, counts: counts, months: db.months, books: db.books || getStaticSeed().books, students: stuOut, recordings: recsOut, submissions: allSubs };
+      return { admin: safeUser(curUser), selected_month: selM, counts: counts, months: db.months, books: db.books || getStaticSeed().books, students: stuOut, recordings: recsOut, submissions: allSubs, live_links: db.live_links || getStaticSeed().live_links };
+    }
+    if (path === '/api/admin/live-links' && method === 'POST') {
+      db.live_links = db.live_links || getStaticSeed().live_links;
+      var llIdx = db.live_links.findIndex(function (l) { return l.grade_group === body.grade_group; });
+      var llItem = {
+        grade_group: body.grade_group,
+        meeting_url: (body.meeting_url || '').trim(),
+        session_label: (body.session_label || '').trim() || 'Weekly Live Online Class',
+        schedule_note: (body.schedule_note || '').trim() || '7:30 PM – 9:30 PM (SLST)',
+        updated_at: now,
+      };
+      if (llIdx === -1) db.live_links.push(llItem);
+      else db.live_links[llIdx] = llItem;
+      saveStaticDB(db);
+      return { ok: true, live_link: llItem };
+    }
+    if (path === '/api/admin/certificate' && method === 'POST') {
+      var targetStu = db.users.find(function (x) { return x.id === Number(body.student_id) && x.role === 'student'; });
+      if (!targetStu) throw new Error('Student not found.');
+      if (body.action === 'revoke') {
+        targetStu.certificate_term = '';
+        targetStu.certificate_code = '';
+        targetStu.certificate_issued_at = '';
+      } else {
+        targetStu.certificate_term = (body.certificate_term || 'Term 01 — Prompt Pro Foundations').trim();
+        targetStu.certificate_code = targetStu.certificate_code || ('AFK-CERT-' + new Date().getFullYear() + '-' + String(targetStu.id).padStart(3, '0'));
+        targetStu.certificate_issued_at = now;
+      }
+      saveStaticDB(db);
+      return { ok: true, student: safeUser(targetStu) };
     }
     var subUpdM = path.match(/^\/api\/admin\/submissions\/(\d+)$/);
     if (subUpdM && method === 'PUT') {
@@ -518,7 +601,7 @@
       if (!body.full_name || !sem || (body.password || '').length < 6) throw new Error('Name, email, and 6+ char password are required.');
       if (db.users.some(function (x) { return x.email.toLowerCase() === sem; })) throw new Error('Email already exists.');
       var sc = db.users.filter(function (x) { return x.role === 'student'; }).length + 1;
-      var ns = { id: db.nextUserId++, student_code: 'AFK-' + new Date().getFullYear() + '-' + String(sc).padStart(3, '0'), role: 'student', full_name: body.full_name.trim(), parent_name: (body.parent_name || '').trim(), email: sem, phone: (body.phone || '').trim(), grade_group: body.grade_group || 'unassigned', batch_label: body.batch_label || '2026 Batch 01', password: body.password, is_active: true, created_at: now };
+      var ns = { id: db.nextUserId++, student_code: 'AFK-' + new Date().getFullYear() + '-' + String(sc).padStart(3, '0'), role: 'student', full_name: body.full_name.trim(), parent_name: (body.parent_name || '').trim(), email: sem, phone: (body.phone || '').trim(), address: (body.address || '').trim(), district: (body.district || '').trim(), grade_group: body.grade_group || 'unassigned', batch_label: body.batch_label || '2026 Batch 01', password: body.password, is_active: true, certificate_term: '', certificate_code: '', certificate_issued_at: '', created_at: now };
       db.users.push(ns);
       var im = body.initial_month || 'month-01';
       var ip = body.initial_payment || 'unpaid';
@@ -536,6 +619,8 @@
         if (body.full_name != null) t.full_name = body.full_name.trim() || t.full_name;
         if (body.parent_name != null) t.parent_name = body.parent_name.trim();
         if (body.phone != null) t.phone = body.phone.trim();
+        if (body.address != null) t.address = body.address.trim();
+        if (body.district != null) t.district = body.district.trim();
         if (body.grade_group != null) t.grade_group = body.grade_group;
         if (body.batch_label != null) t.batch_label = body.batch_label.trim();
         if (body.new_password) t.password = body.new_password;
@@ -552,7 +637,16 @@
       var pk = body.student_id + ':' + body.month_key;
       var prev = db.payments[pk] || {};
       var delSt = body.delivery_status || (body.status === 'paid' ? (prev.delivery_status && prev.delivery_status !== 'not_sent' ? prev.delivery_status : 'preparing') : 'not_sent');
-      db.payments[pk] = { status: body.status, amount_note: (body.amount_note || '').trim(), paid_at: body.status === 'paid' ? now : '', delivery_status: delSt, updated_at: now };
+      db.payments[pk] = {
+        status: body.status,
+        amount_note: (body.amount_note || '').trim(),
+        paid_at: body.status === 'paid' ? now : '',
+        delivery_status: delSt,
+        has_slip: !!prev.has_slip,
+        slip_name: prev.slip_name || '',
+        slip_url: prev.slip_url || null,
+        updated_at: now,
+      };
       saveStaticDB(db);
       return { ok: true };
     }
@@ -843,6 +937,8 @@
       $('ms-email').value = student.email;
       $('ms-email').disabled = true;
       $('ms-phone').value = student.phone || '';
+      $('ms-district').value = student.district || '';
+      $('ms-address').value = student.address || '';
       $('ms-grade').value = student.grade_group;
       $('ms-batch').value = student.batch_label || '2026 Batch 01';
       $('ms-pay-wrap').classList.add('hidden');
@@ -891,6 +987,78 @@
     var waHelpText = 'Hi! I am ' + u.full_name + ' (' + u.student_code + ', ' + gradeLabel(u.grade_group) + '). I need help with the AI for Kids portal.';
     $('stu-wa-support').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(waHelpText);
 
+    // 1) Weekly Live Class Banner
+    var liveBox = $('stu-live-class-card');
+    if (liveBox) {
+      var lc = d.live_class;
+      if (lc) {
+        liveBox.classList.remove('hidden');
+        if (lc.locked) {
+          liveBox.className = 'live-class-banner locked';
+          liveBox.innerHTML =
+            '<div class="live-class-left">' +
+              '<div class="live-class-dot-wrap" aria-hidden="true">' +
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+              '</div>' +
+              '<div class="live-class-text">' +
+                '<h3>' + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
+                '<p>' + (state.lang === 'si' ? 'මාසික ගෙවීම තහවුරු වූ පසු සජීවී පන්ති link එක මෙහි විවෘත වේ · ' : 'Live class link unlocks once monthly payment is verified · ') + esc(lc.schedule_note || '7:30 PM – 9:30 PM') + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="month-01">' + (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න' : 'Confirm Payment') + '</button>';
+        } else if (lc.meeting_url) {
+          liveBox.className = 'live-class-banner';
+          liveBox.innerHTML =
+            '<div class="live-class-left">' +
+              '<div class="live-class-dot-wrap" aria-hidden="true"><span class="live-dot"></span></div>' +
+              '<div class="live-class-text">' +
+                '<h3>' + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
+                '<p>' + esc(lc.schedule_note || '7:30 PM – 9:30 PM (SLST)') + ' · ' + esc(gradeLabel(u.grade_group)) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<a class="btn btn-navy btn-sm" href="' + esc(lc.meeting_url) + '" target="_blank" rel="noopener noreferrer">' +
+              (state.lang === 'si' ? 'Live පන්තියට එක්වන්න →' : 'Join Live Class Now →') +
+            '</a>';
+        } else {
+          liveBox.className = 'live-class-banner';
+          liveBox.innerHTML =
+            '<div class="live-class-left">' +
+              '<div class="live-class-dot-wrap" aria-hidden="true"><span class="live-dot"></span></div>' +
+              '<div class="live-class-text">' +
+                '<h3>' + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
+                '<p>' + (state.lang === 'si' ? 'පන්තිය ආරම්භ වීමට පෙර Zoom / Meet link එක මෙහි දිස්වේ · ' : 'Your Zoom / Meet link will appear here before 7:30 PM · ') + esc(lc.schedule_note || '7:30 PM – 9:30 PM (SLST)') + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<span class="meta-pill teal">' + (state.lang === 'si' ? 'විවෘතයි' : 'Paid Access Ready') + '</span>';
+        }
+      } else {
+        liveBox.classList.add('hidden');
+      }
+    }
+
+    // 2) Term Certificate Card
+    var certBox = $('stu-certificate-card');
+    if (certBox) {
+      if (u.certificate_code) {
+        certBox.classList.remove('hidden');
+        certBox.innerHTML =
+          '<div class="cert-banner-left">' +
+            '<div class="cert-banner-ico" aria-hidden="true">' +
+              '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>' +
+            '</div>' +
+            '<div class="cert-banner-text">' +
+              '<h3>' + esc(u.certificate_term || 'Term Certificate Awarded') + '</h3>' +
+              '<p>' + (state.lang === 'si' ? 'සහතික අංකය: ' : 'Verification ID: ') + '<strong>' + esc(u.certificate_code) + '</strong>' + (u.certificate_issued_at ? ' · ' + esc(u.certificate_issued_at.slice(0, 10)) : '') + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-navy btn-sm" data-open-cert="1">' +
+            (state.lang === 'si' ? 'සහතිකය බලන්න / Print PDF' : 'View / Print PDF Certificate') +
+          '</button>';
+      } else {
+        certBox.classList.add('hidden');
+      }
+    }
+
     $('stu-payments-grid').innerHTML = d.payments.map(function (p) {
       var st = p.status || 'unpaid';
       var actionBtn = '';
@@ -908,6 +1076,9 @@
       } else if (p.amount_note) {
         noteHtml = '<div class="pay-month-note">' + esc(p.amount_note) + '</div>';
       }
+      var slipBadge = (p.has_slip && p.slip_url)
+        ? '<div><a class="slip-link-pill" href="' + esc(p.slip_url) + '" target="_blank" rel="noopener noreferrer">📎 ' + (state.lang === 'si' ? 'Slip බලන්න' : 'View Uploaded Slip') + '</a></div>'
+        : '';
 
       return (
         '<div class="pay-month-card status-' + esc(st) + '">' +
@@ -915,6 +1086,7 @@
             '<div class="pay-month-title">' + esc(monthLabel(p)) + '</div>' +
             '<div style="margin-top:6px;"><span class="meta-pill ' + esc(st) + '">' + esc(statusLabel(st)) + '</span></div>' +
             noteHtml +
+            slipBadge +
           '</div>' +
           (actionBtn ? '<div>' + actionBtn + '</div>' : '') +
         '</div>'
@@ -1111,6 +1283,20 @@
     }).join('');
   }
 
+  var pendingSlipFile = null;
+  function renderPendingSlipChip() {
+    var box = $('pc-slip-chip');
+    if (!box) return;
+    if (!pendingSlipFile) {
+      box.innerHTML = '';
+      return;
+    }
+    var kb = Math.max(1, Math.round(pendingSlipFile.size / 1024));
+    box.innerHTML =
+      '<span class="att-chip"><span>📎 ' + esc(pendingSlipFile.name) + ' (' + kb + ' KB)</span>' +
+      '<button type="button" id="btn-rm-slip-file" aria-label="Remove slip">×</button></span>';
+  }
+
   function openPayClaimModal(monthKey) {
     if (!state.studentData) return;
     var u = state.studentData.user;
@@ -1118,6 +1304,9 @@
     var mName = m ? monthLabel(m) : monthKey;
     $('pc-month-key').value = monthKey;
     $('pc-note').value = (m && m.amount_note) || '';
+    pendingSlipFile = null;
+    if ($('pc-slip-file')) $('pc-slip-file').value = '';
+    renderPendingSlipChip();
     $('pay-claim-title').textContent = (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න — ' : 'Confirm Payment — ') + mName;
 
     var waMsg = 'Hi! Payment slip for AI for Kids:\n' +
@@ -1126,6 +1315,35 @@
       'Month: ' + mName;
     $('pc-wa-link').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(waMsg);
     $('pay-claim-modal').classList.remove('hidden');
+  }
+
+  function openCertificateModal(u) {
+    if (!u || !u.certificate_code) return;
+    $('cert-stu-name').textContent = u.full_name;
+    $('cert-grade-text').textContent = gradeLabel(u.grade_group);
+    $('cert-term-name').textContent = u.certificate_term || 'Term 01 — Prompt Pro Foundations';
+    $('cert-verify-code').textContent = u.certificate_code;
+    $('cert-issue-date').textContent = 'Issued: ' + (u.certificate_issued_at ? u.certificate_issued_at.slice(0, 10) : new Date().toISOString().slice(0, 10));
+    $('certificate-modal').classList.remove('hidden');
+  }
+
+  function openAdminCertModal(stu) {
+    if (!stu) return;
+    $('ac-student-id').value = String(stu.id);
+    $('ac-student-summary').innerHTML =
+      'Student: <strong>' + esc(stu.full_name) + '</strong> (' + esc(stu.student_code) + ' · ' + esc(gradeLabel(stu.grade_group)) + ')';
+    $('ac-term').value = stu.certificate_term || 'Term 01 — Prompt Pro Foundations';
+    var info = $('ac-existing-info');
+    var revBtn = $('btn-revoke-cert');
+    if (stu.certificate_code) {
+      info.classList.remove('hidden');
+      info.innerHTML = 'Currently issued: <strong>' + esc(stu.certificate_code) + '</strong> (' + esc((stu.certificate_issued_at || '').slice(0, 10)) + ')';
+      revBtn.classList.remove('hidden');
+    } else {
+      info.classList.add('hidden');
+      revBtn.classList.add('hidden');
+    }
+    $('admin-cert-modal').classList.remove('hidden');
   }
 
   /* ==================== ADMIN DASHBOARD ==================== */
@@ -1224,6 +1442,25 @@
     renderAdminPaymentsTable();
     renderAdminRecordingsGrid();
     renderAdminSubmissionsList();
+    renderAdminLiveLinks();
+  }
+
+  function renderAdminLiveLinks() {
+    var d = state.adminData;
+    if (!d || !d.live_links) return;
+    var map = {};
+    d.live_links.forEach(function (l) { map[l.grade_group] = l; });
+    var l67 = map['grade-6-7'] || {};
+    var l89 = map['grade-8-9'] || {};
+    if ($('ll-url-67')) $('ll-url-67').value = l67.meeting_url || '';
+    if ($('ll-label-67')) $('ll-label-67').value = l67.session_label || '';
+    if ($('ll-note-67')) $('ll-note-67').value = l67.schedule_note || '';
+    if ($('ll-upd-67')) $('ll-upd-67').textContent = l67.meeting_url ? 'Active ✓' : 'Not set yet';
+
+    if ($('ll-url-89')) $('ll-url-89').value = l89.meeting_url || '';
+    if ($('ll-label-89')) $('ll-label-89').value = l89.session_label || '';
+    if ($('ll-note-89')) $('ll-note-89').value = l89.schedule_note || '';
+    if ($('ll-upd-89')) $('ll-upd-89').textContent = l89.meeting_url ? 'Active ✓' : 'Not set yet';
   }
 
   function renderAdminSubmissionsList() {
@@ -1328,7 +1565,9 @@
               (waNum
                 ? '<a class="phone-link" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener noreferrer">' + esc(s.phone) + '</a>'
                 : esc(s.phone || '—')) +
+              (s.district ? ' · ' + esc(s.district) : '') +
             '</div>' +
+            (s.address ? '<div class="cell-sub" style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(s.address) + '">📍 ' + esc(s.address) + '</div>' : '') +
           '</td>' +
           '<td>' +
             '<select class="select-inline ' + esc(s.grade_group) + '" data-assign-grade="' + s.id + '" aria-label="Assign class for ' + esc(s.full_name) + '">' +
@@ -1345,6 +1584,7 @@
           '</td>' +
           '<td>' +
             '<div class="row-actions">' +
+              '<button type="button" class="btn-mini ' + (s.certificate_code ? 'paid-btn' : '') + '" data-cert-student="' + s.id + '" title="Issue or view Term Certificate">' + (s.certificate_code ? '✓ Cert' : 'Cert') + '</button>' +
               '<button type="button" class="btn-mini" data-edit-student="' + s.id + '">Edit</button>' +
               '<button type="button" class="btn-mini danger-btn" data-delete-student="' + s.id + '">Delete</button>' +
             '</div>' +
@@ -1413,6 +1653,9 @@
           '</td>' +
           '<td>' +
             '<input type="text" class="note-input" id="pay-note-' + s.id + '" data-note-student="' + s.id + '" data-note-status="' + esc(st) + '" value="' + esc(pObj.amount_note || '') + '" placeholder="Slip / bank ref" />' +
+            (pObj.has_slip && pObj.slip_url
+              ? '<div><a class="slip-link-pill" href="' + esc(pObj.slip_url) + '" target="_blank" rel="noopener noreferrer">📎 View Bank Slip</a></div>'
+              : '') +
           '</td>' +
           '<td>' +
             (cleanPhone
@@ -1559,6 +1802,8 @@
             full_name: $('reg-name').value.trim(),
             parent_name: $('reg-parent').value.trim(),
             phone: $('reg-phone').value.trim(),
+            district: $('reg-district') ? $('reg-district').value : '',
+            address: $('reg-address') ? $('reg-address').value.trim() : '',
             grade_group: $('reg-grade').value,
             email: $('reg-email').value.trim(),
             password: $('reg-password').value,
@@ -1595,7 +1840,7 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        ['video-modal', 'recording-modal', 'student-modal', 'pay-claim-modal', 'pw-modal', 'submission-modal'].forEach(closeModal);
+        ['video-modal', 'recording-modal', 'student-modal', 'pay-claim-modal', 'pw-modal', 'submission-modal', 'certificate-modal', 'admin-cert-modal'].forEach(closeModal);
       }
     });
 
@@ -1775,6 +2020,11 @@
         openPayClaimModal(claimBtn.getAttribute('data-open-pay-claim'));
         return;
       }
+      var certBtn = e.target.closest('[data-open-cert]');
+      if (certBtn && state.studentData) {
+        openCertificateModal(state.studentData.user);
+        return;
+      }
       var staticDl = e.target.closest('[data-static-book-dl]');
       if (staticDl) {
         showToast('Protected 41-page PDF downloads work on the live portal server (python3 server.py 8092).');
@@ -1815,21 +2065,66 @@
       }
     });
 
+    if ($('btn-print-cert')) {
+      $('btn-print-cert').addEventListener('click', function () {
+        window.print();
+      });
+    }
+
+    if ($('pc-slip-file')) {
+      $('pc-slip-file').addEventListener('change', function () {
+        var f = (this.files && this.files[0]) || null;
+        if (!f) return;
+        if (f.size > 6 * 1024 * 1024) {
+          showToast('Bank slip file must be under 6 MB', true);
+          this.value = '';
+          return;
+        }
+        pendingSlipFile = f;
+        this.value = '';
+        renderPendingSlipChip();
+      });
+    }
+
+    if ($('pc-slip-chip')) {
+      $('pc-slip-chip').addEventListener('click', function (e) {
+        if (e.target.closest('#btn-rm-slip-file')) {
+          pendingSlipFile = null;
+          renderPendingSlipChip();
+        }
+      });
+    }
+
     $('pay-claim-form').addEventListener('submit', async function (e) {
       e.preventDefault();
+      var btn = $('btn-submit-pay-claim');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+      }
       try {
+        var payload = {
+          month_key: $('pc-month-key').value,
+          amount_note: $('pc-note').value.trim(),
+        };
+        if (pendingSlipFile) {
+          payload.slip_file = await fileToBase64(pendingSlipFile);
+        }
         await api('/api/student/payment-claim', {
           method: 'POST',
-          body: JSON.stringify({
-            month_key: $('pc-month-key').value,
-            amount_note: $('pc-note').value.trim(),
-          }),
+          body: JSON.stringify(payload),
         });
+        pendingSlipFile = null;
         closeModal('pay-claim-modal');
         await loadStudentDashboard();
-        showToast('Marked Pending — send your slip on WhatsApp');
+        showToast(payload.slip_file ? 'Bank slip uploaded! Teachers will verify shortly.' : 'Marked Pending — you can also share your slip on WhatsApp');
       } catch (err) {
         showToast(err.message, true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Submit Slip & Notify';
+        }
       }
     });
 
@@ -1907,6 +2202,14 @@
         return;
       }
 
+      var certStuBtn = e.target.closest('[data-cert-student]');
+      if (certStuBtn && state.adminData) {
+        var csid = Number(certStuBtn.getAttribute('data-cert-student'));
+        var cstu = state.adminData.students.find(function (x) { return x.id === csid; });
+        if (cstu) openAdminCertModal(cstu);
+        return;
+      }
+
       var editBtn = e.target.closest('[data-edit-student]');
       if (editBtn && state.adminData) {
         var sid = Number(editBtn.getAttribute('data-edit-student'));
@@ -1940,6 +2243,8 @@
             full_name: $('ms-name').value.trim(),
             parent_name: $('ms-parent').value.trim(),
             phone: $('ms-phone').value.trim(),
+            district: $('ms-district').value.trim(),
+            address: $('ms-address').value.trim(),
             grade_group: $('ms-grade').value,
             batch_label: $('ms-batch').value.trim(),
           };
@@ -1954,6 +2259,8 @@
               parent_name: $('ms-parent').value.trim(),
               email: $('ms-email').value.trim(),
               phone: $('ms-phone').value.trim(),
+              district: $('ms-district').value.trim(),
+              address: $('ms-address').value.trim(),
               grade_group: $('ms-grade').value,
               batch_label: $('ms-batch').value.trim(),
               password: $('ms-password').value,
@@ -2136,6 +2443,103 @@
         }
       }
     });
+
+    // Admin Courier CSV Export (Paid Students for Free Printed A4 Book Delivery)
+    if ($('btn-export-courier-csv')) {
+      $('btn-export-courier-csv').addEventListener('click', function () {
+        if (!useStaticMode) {
+          window.location.href = '/api/admin/courier-csv?month=' + encodeURIComponent(state.adminMonth);
+          showToast('Downloading Courier CSV for ' + state.adminMonth);
+          return;
+        }
+        if (!state.adminData) return;
+        var rows = [['Student ID', 'Student Name', 'Parent Name', 'Phone / WhatsApp', 'Grade Group', 'District', 'Postal Address', 'Delivery Status', 'Paid At']];
+        state.adminData.students.forEach(function (s) {
+          var p = (s.payments && s.payments[state.adminMonth]) || {};
+          if (p.status !== 'paid') return;
+          rows.push([s.student_code, s.full_name, s.parent_name || '', s.phone || '', s.grade_group, s.district || '', s.address || '', p.delivery_status || 'preparing', p.paid_at || '']);
+        });
+        var csvText = '\ufeff' + rows.map(function (r) {
+          return r.map(function (cell) { return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\r\n');
+        var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'AI_for_Kids_Courier_' + state.adminMonth + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Courier CSV exported (' + (rows.length - 1) + ' paid student(s))');
+      });
+    }
+
+    // Admin Weekly Live Class Links forms
+    document.querySelectorAll('[data-live-form]').forEach(function (form) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var grade = form.getAttribute('data-live-form');
+        var suf = grade === 'grade-6-7' ? '67' : '89';
+        try {
+          await api('/api/admin/live-links', {
+            method: 'POST',
+            body: JSON.stringify({
+              grade_group: grade,
+              meeting_url: $('ll-url-' + suf).value.trim(),
+              session_label: $('ll-label-' + suf).value.trim(),
+              schedule_note: $('ll-note-' + suf).value.trim(),
+            }),
+          });
+          await loadAdminDashboard();
+          showToast(gradeLabel(grade) + ' live class link saved!');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    });
+
+    // Admin Issue / Revoke Term Certificate
+    if ($('admin-cert-form')) {
+      $('admin-cert-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        try {
+          await api('/api/admin/certificate', {
+            method: 'POST',
+            body: JSON.stringify({
+              student_id: Number($('ac-student-id').value),
+              action: 'issue',
+              certificate_term: $('ac-term').value.trim(),
+            }),
+          });
+          closeModal('admin-cert-modal');
+          await loadAdminDashboard();
+          showToast('Term Certificate issued! Student can now print/save PDF.');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    }
+
+    if ($('btn-revoke-cert')) {
+      $('btn-revoke-cert').addEventListener('click', async function () {
+        if (!confirm('Revoke this student\'s Term Certificate?')) return;
+        try {
+          await api('/api/admin/certificate', {
+            method: 'POST',
+            body: JSON.stringify({
+              student_id: Number($('ac-student-id').value),
+              action: 'revoke',
+            }),
+          });
+          closeModal('admin-cert-modal');
+          await loadAdminDashboard();
+          showToast('Certificate revoked');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    }
 
     // Admin Password
     $('admin-pw-form').addEventListener('submit', async function (e) {

@@ -10,9 +10,11 @@ Zero-dependency Python 3 + SQLite server serving:
 """
 
 import base64
+import csv
 import hashlib
 import hmac
 import http.cookies
+import io
 import json
 import mimetypes
 import os
@@ -30,8 +32,10 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 BOOKS_DIR = DATA_DIR / "books"
 SUBMISSIONS_DIR = DATA_DIR / "submissions"
+SLIPS_DIR = DATA_DIR / "slips"
 DB_PATH = DATA_DIR / "portal.db"
 ALLOWED_UPLOAD_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf", ".doc", ".docx", ".txt", ".zip", ".ppt", ".pptx"}
+ALLOWED_SLIP_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".pdf"}
 SESSION_COOKIE = "afk_session"
 SESSION_DAYS = 7
 DEFAULT_ADMIN_EMAIL = "aidteducation@gmail.com"
@@ -219,11 +223,47 @@ def init_db() -> None:
                 (mk, en, si, order),
             )
 
-        # Safe migration: add free printed book delivery_status column to payments if missing
-        cols = {r["name"] for r in conn.execute("PRAGMA table_info(payments)").fetchall()}
-        if "delivery_status" not in cols:
+        # Safe migrations for delivery_status, bank slips, student postal address, and term certificates
+        pay_cols = {r["name"] for r in conn.execute("PRAGMA table_info(payments)").fetchall()}
+        if "delivery_status" not in pay_cols:
             conn.execute("ALTER TABLE payments ADD COLUMN delivery_status TEXT NOT NULL DEFAULT 'not_sent'")
             conn.execute("UPDATE payments SET delivery_status = 'preparing' WHERE status = 'paid' AND delivery_status = 'not_sent'")
+        if "slip_path" not in pay_cols:
+            conn.execute("ALTER TABLE payments ADD COLUMN slip_path TEXT NOT NULL DEFAULT ''")
+        if "slip_name" not in pay_cols:
+            conn.execute("ALTER TABLE payments ADD COLUMN slip_name TEXT NOT NULL DEFAULT ''")
+
+        user_cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+        if "address" not in user_cols:
+            conn.execute("ALTER TABLE users ADD COLUMN address TEXT NOT NULL DEFAULT ''")
+        if "district" not in user_cols:
+            conn.execute("ALTER TABLE users ADD COLUMN district TEXT NOT NULL DEFAULT ''")
+        if "certificate_term" not in user_cols:
+            conn.execute("ALTER TABLE users ADD COLUMN certificate_term TEXT NOT NULL DEFAULT ''")
+        if "certificate_code" not in user_cols:
+            conn.execute("ALTER TABLE users ADD COLUMN certificate_code TEXT NOT NULL DEFAULT ''")
+        if "certificate_issued_at" not in user_cols:
+            conn.execute("ALTER TABLE users ADD COLUMN certificate_issued_at TEXT NOT NULL DEFAULT ''")
+
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS live_links (
+                grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9')),
+                meeting_url TEXT NOT NULL DEFAULT '',
+                session_label TEXT NOT NULL DEFAULT 'Weekly Live AI Class',
+                schedule_note TEXT NOT NULL DEFAULT '7:30 PM – 9:30 PM',
+                updated_at TEXT NOT NULL
+            );
+            """
+        )
+        for gg in ("grade-6-7", "grade-8-9"):
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO live_links (grade_group, meeting_url, session_label, schedule_note, updated_at)
+                VALUES (?, '', 'Weekly Live AI Class', '7:30 PM – 9:30 PM', ?)
+                """,
+                (gg, utc_now()),
+            )
 
         admin_exists = conn.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1").fetchone()
         if not admin_exists:
@@ -258,6 +298,7 @@ def generate_student_code(conn: sqlite3.Connection) -> str:
 
 
 def serialize_user(row: sqlite3.Row) -> dict:
+    keys = row.keys()
     return {
         "id": row["id"],
         "student_code": row["student_code"],
@@ -268,6 +309,11 @@ def serialize_user(row: sqlite3.Row) -> dict:
         "phone": row["phone"],
         "grade_group": row["grade_group"],
         "batch_label": row["batch_label"],
+        "address": row["address"] if "address" in keys else "",
+        "district": row["district"] if "district" in keys else "",
+        "certificate_term": row["certificate_term"] if "certificate_term" in keys else "",
+        "certificate_code": row["certificate_code"] if "certificate_code" in keys else "",
+        "certificate_issued_at": row["certificate_issued_at"] if "certificate_issued_at" in keys else "",
         "is_active": bool(row["is_active"]),
         "created_at": row["created_at"],
     }
@@ -520,16 +566,98 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             self.wfile.write(chunk)
                     return
 
+                m_slip = re.fullmatch(r"/api/payments/slip/(\d+)/([a-z0-9-]+)", path)
+                if m_slip:
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    sid = int(m_slip.group(1))
+                    mkey = m_slip.group(2)
+                    if user["role"] != "admin" and user["id"] != sid:
+                        self._send_json(HTTPStatus.FORBIDDEN, {"error": "Access denied."})
+                        return
+                    prow = conn.execute(
+                        "SELECT slip_path, slip_name FROM payments WHERE student_id = ? AND month_key = ?",
+                        (sid, mkey),
+                    ).fetchone()
+                    if not prow or not prow["slip_path"]:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "No bank slip uploaded for this month."})
+                        return
+                    fpath = (SLIPS_DIR / prow["slip_path"]).resolve()
+                    if not str(fpath).startswith(str(SLIPS_DIR.resolve())) or not fpath.is_file():
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Slip file not found on server."})
+                        return
+                    ctype = mimetypes.guess_type(prow["slip_name"] or fpath.name)[0] or "application/octet-stream"
+                    safe_dl = re.sub(r'[^A-Za-z0-9._ -]', '_', prow["slip_name"] or fpath.name)
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Disposition", f'inline; filename="{safe_dl}"')
+                    self.send_header("Content-Length", str(fpath.stat().st_size))
+                    self.send_header("Cache-Control", "private, no-store")
+                    self.end_headers()
+                    with open(fpath, "rb") as fh:
+                        while True:
+                            chunk = fh.read(65536)
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                    return
+
+                if path == "/api/admin/courier-csv":
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    mkey = (query.get("month") or ["month-01"])[0].strip()
+                    rows = conn.execute(
+                        """
+                        SELECT u.student_code, u.full_name, u.parent_name, u.phone, u.grade_group,
+                               u.address, u.district, p.delivery_status, p.paid_at
+                        FROM payments p
+                        JOIN users u ON u.id = p.student_id
+                        WHERE p.month_key = ? AND p.status = 'paid' AND u.role = 'student'
+                        ORDER BY u.grade_group ASC, u.student_code ASC
+                        """,
+                        (mkey,),
+                    ).fetchall()
+                    buf = io.StringIO()
+                    writer = csv.writer(buf)
+                    writer.writerow([
+                        "Student ID", "Student Name", "Parent Name", "Phone / WhatsApp",
+                        "Book Edition", "Postal Address", "District", "Delivery Status", "Paid Date"
+                    ])
+                    for r in rows:
+                        ed = "Grade 6-7 (Teal)" if r["grade_group"] == "grade-6-7" else ("Grade 8-9 (Purple)" if r["grade_group"] == "grade-8-9" else "Unassigned")
+                        writer.writerow([
+                            r["student_code"], r["full_name"], r["parent_name"], r["phone"],
+                            ed, r["address"] or "", r["district"] or "", r["delivery_status"] or "preparing",
+                            (r["paid_at"] or "")[:10],
+                        ])
+                    csv_bytes = buf.getvalue().encode("utf-8-sig")
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "text/csv; charset=utf-8")
+                    self.send_header("Content-Disposition", f'attachment; filename="AI_for_Kids_Courier_List_{mkey}.csv"')
+                    self.send_header("Content-Length", str(len(csv_bytes)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(csv_bytes)
+                    return
+
                 if path == "/api/student/dashboard":
                     user = self._require_auth(conn)
                     if not user:
                         return
                     months = get_months(conn)
                     pay_rows = conn.execute(
-                        "SELECT month_key, status, amount_note, paid_at, delivery_status, updated_at FROM payments WHERE student_id = ?",
+                        "SELECT month_key, status, amount_note, paid_at, delivery_status, slip_path, slip_name, updated_at FROM payments WHERE student_id = ?",
                         (user["id"],),
                     ).fetchall()
-                    pay_map = {r["month_key"]: dict(r) for r in pay_rows}
+                    pay_map = {}
+                    for r in pay_rows:
+                        d = dict(r)
+                        d["has_slip"] = bool(d.get("slip_path"))
+                        d["slip_url"] = f'/api/payments/slip/{user["id"]}/{r["month_key"]}' if d["has_slip"] else None
+                        d.pop("slip_path", None)
+                        pay_map[r["month_key"]] = d
 
                     payments_list = []
                     for m in months:
@@ -649,6 +777,23 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "created_at": sr["created_at"],
                         })
 
+                    live_class = None
+                    if grade in ("grade-6-7", "grade-8-9"):
+                        lrow = conn.execute("SELECT * FROM live_links WHERE grade_group = ?", (grade,)).fetchone()
+                        has_any_paid = any(p.get("status") == "paid" for p in pay_map.values())
+                        if lrow:
+                            is_unlocked = has_any_paid or (user["role"] == "admin")
+                            live_class = {
+                                "grade_group": grade,
+                                "session_label": lrow["session_label"],
+                                "schedule_note": lrow["schedule_note"],
+                                "has_link": bool(lrow["meeting_url"]),
+                                "unlocked": is_unlocked,
+                                "locked": not is_unlocked,
+                                "meeting_url": lrow["meeting_url"] if is_unlocked else None,
+                                "updated_at": lrow["updated_at"],
+                            }
+
                     self._send_json(
                         HTTPStatus.OK,
                         {
@@ -657,6 +802,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "books": books_out,
                             "recordings": recordings_out,
                             "submissions": submissions_out,
+                            "live_class": live_class,
                         },
                     )
                     return
@@ -677,11 +823,16 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     pay_rows = conn.execute("SELECT * FROM payments").fetchall()
                     pay_by_student = {}
                     for p in pay_rows:
+                        pkeys = p.keys()
+                        has_slip = bool(p["slip_path"]) if "slip_path" in pkeys else False
                         pay_by_student.setdefault(p["student_id"], {})[p["month_key"]] = {
                             "status": p["status"],
                             "amount_note": p["amount_note"],
                             "paid_at": p["paid_at"],
-                            "delivery_status": p["delivery_status"] if "delivery_status" in p.keys() else ("preparing" if p["status"] == "paid" else "not_sent"),
+                            "delivery_status": p["delivery_status"] if "delivery_status" in pkeys else ("preparing" if p["status"] == "paid" else "not_sent"),
+                            "has_slip": has_slip,
+                            "slip_name": p["slip_name"] if "slip_name" in pkeys else "",
+                            "slip_url": f'/api/payments/slip/{p["student_id"]}/{p["month_key"]}' if has_slip else None,
                             "updated_at": p["updated_at"],
                         }
 
@@ -789,6 +940,8 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     counts["pending_submissions"] = pending_subs
                     counts["total_submissions"] = len(submissions_admin)
 
+                    live_links = [dict(r) for r in conn.execute("SELECT * FROM live_links ORDER BY grade_group ASC").fetchall()]
+
                     self._send_json(
                         HTTPStatus.OK,
                         {
@@ -797,6 +950,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "counts": counts,
                             "months": months,
                             "books": books_admin,
+                            "live_links": live_links,
                             "students": students_out,
                             "recordings": recordings_out,
                             "submissions": submissions_admin,
@@ -811,10 +965,15 @@ class PortalHandler(SimpleHTTPRequestHandler):
     # ------------------------- API POST -------------------------
     def _handle_api_post(self, path: str):
         try:
-            limit = 20 * 1024 * 1024 if path == "/api/student/submissions" else 256 * 1024
+            if path == "/api/student/submissions":
+                limit = 20 * 1024 * 1024
+            elif path == "/api/student/payment-claim":
+                limit = 9 * 1024 * 1024
+            else:
+                limit = 256 * 1024
             body = self._read_json(max_bytes=limit)
         except Exception:
-            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body or file too large (max 15 MB total)."})
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body or file too large."})
             return
 
         try:
@@ -824,6 +983,8 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     parent_name = (body.get("parent_name") or "").strip()
                     email = (body.get("email") or "").strip().lower()
                     phone = (body.get("phone") or "").strip()
+                    address = (body.get("address") or "").strip()[:240]
+                    district = (body.get("district") or "").strip()[:60]
                     grade_group = (body.get("grade_group") or "unassigned").strip()
                     password = body.get("password") or ""
 
@@ -853,10 +1014,10 @@ class PortalHandler(SimpleHTTPRequestHandler):
                         """
                         INSERT INTO users (
                             student_code, role, full_name, parent_name, email, phone,
-                            grade_group, batch_label, password_hash, is_active, created_at
-                        ) VALUES (?, 'student', ?, ?, ?, ?, ?, '2026 Batch 01', ?, 1, ?)
+                            address, district, grade_group, batch_label, password_hash, is_active, created_at
+                        ) VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, '2026 Batch 01', ?, 1, ?)
                         """,
-                        (code, full_name, parent_name, email, phone, grade_group, hash_password(password), now),
+                        (code, full_name, parent_name, email, phone, address, district, grade_group, hash_password(password), now),
                     )
                     user_id = cur.lastrowid
                     conn.execute(
@@ -914,63 +1075,92 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     self._send_json(HTTPStatus.OK, {"ok": True})
                     return
 
-                m_sub_del = re.fullmatch(r"/api/submissions/(\d+)", path)
-                if m_sub_del:
-                    user = self._require_auth(conn)
-                    if not user:
-                        return
-                    sub_id = int(m_sub_del.group(1))
-                    row = conn.execute("SELECT * FROM submissions WHERE id = ?", (sub_id,)).fetchone()
-                    if not row:
-                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Submission not found."})
-                        return
-                    if user["role"] != "admin" and row["student_id"] != user["id"]:
-                        self._send_json(HTTPStatus.FORBIDDEN, {"error": "Access denied."})
-                        return
-                    try:
-                        for a in json.loads(row["attachments_json"] or "[]"):
-                            fp = (SUBMISSIONS_DIR / a["stored_path"]).resolve()
-                            if str(fp).startswith(str(SUBMISSIONS_DIR.resolve())) and fp.is_file():
-                                fp.unlink()
-                    except Exception:
-                        pass
-                    conn.execute("DELETE FROM submissions WHERE id = ?", (sub_id,))
-                    conn.commit()
-                    self._send_json(HTTPStatus.OK, {"ok": True})
-                    return
-
                 if path == "/api/student/payment-claim":
                     user = self._require_auth(conn)
                     if not user:
                         return
                     month_key = (body.get("month_key") or "").strip()
                     note = (body.get("amount_note") or "").strip()[:120]
+                    slip_file = body.get("slip_file")
                     exists_m = conn.execute("SELECT 1 FROM months WHERE month_key = ?", (month_key,)).fetchone()
                     if not exists_m:
                         self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid month selected."})
                         return
                     existing_p = conn.execute(
-                        "SELECT status FROM payments WHERE student_id = ? AND month_key = ?",
+                        "SELECT status, slip_path, slip_name FROM payments WHERE student_id = ? AND month_key = ?",
                         (user["id"], month_key),
                     ).fetchone()
                     if existing_p and existing_p["status"] == "paid":
                         self._send_json(HTTPStatus.OK, {"status": "paid"})
                         return
+
+                    slip_path = (existing_p["slip_path"] or "") if existing_p else ""
+                    slip_name = (existing_p["slip_name"] or "") if existing_p else ""
+
+                    if isinstance(slip_file, dict) and slip_file.get("data_base64"):
+                        orig_name = (slip_file.get("name") or "bank-slip.jpg").strip()
+                        ext = Path(orig_name).suffix.lower()
+                        if ext not in ALLOWED_SLIP_EXTS:
+                            self._send_json(
+                                HTTPStatus.BAD_REQUEST,
+                                {"error": "Bank slip must be a PNG, JPG, WEBP image or PDF file."},
+                            )
+                            return
+                        b64 = slip_file.get("data_base64") or ""
+                        if "," in b64:
+                            b64 = b64.split(",", 1)[1]
+                        try:
+                            raw_bytes = base64.b64decode(b64, validate=True)
+                        except Exception:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid bank slip file encoding."})
+                            return
+                        if len(raw_bytes) > 6 * 1024 * 1024:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Bank slip file must be under 6 MB."})
+                            return
+                        stu_slip_dir = SLIPS_DIR / str(user["id"])
+                        stu_slip_dir.mkdir(parents=True, exist_ok=True)
+                        # Remove older slip if replacing
+                        if slip_path:
+                            try:
+                                old_fp = (SLIPS_DIR / slip_path).resolve()
+                                if str(old_fp).startswith(str(SLIPS_DIR.resolve())) and old_fp.is_file():
+                                    old_fp.unlink()
+                            except Exception:
+                                pass
+                        safe_stem = re.sub(r"[^A-Za-z0-9._-]", "_", Path(orig_name).stem)[:40] or "slip"
+                        disk_name = f"{month_key}_{secrets.token_hex(5)}_{safe_stem}{ext}"
+                        disk_path = stu_slip_dir / disk_name
+                        with open(disk_path, "wb") as out_f:
+                            out_f.write(raw_bytes)
+                        slip_path = f"{user['id']}/{disk_name}"
+                        slip_name = orig_name[:120]
+
                     now = utc_now()
+                    default_note = "Bank slip uploaded in portal" if slip_path else "Payment slip sent via WhatsApp"
                     conn.execute(
                         """
-                        INSERT INTO payments (student_id, month_key, status, amount_note, paid_at, updated_by, updated_at)
-                        VALUES (?, ?, 'pending', ?, '', ?, ?)
+                        INSERT INTO payments (student_id, month_key, status, amount_note, paid_at, slip_path, slip_name, updated_by, updated_at)
+                        VALUES (?, ?, 'pending', ?, '', ?, ?, ?, ?)
                         ON CONFLICT(student_id, month_key) DO UPDATE SET
                             status = 'pending',
                             amount_note = excluded.amount_note,
+                            slip_path = CASE WHEN excluded.slip_path != '' THEN excluded.slip_path ELSE payments.slip_path END,
+                            slip_name = CASE WHEN excluded.slip_name != '' THEN excluded.slip_name ELSE payments.slip_name END,
                             updated_by = excluded.updated_by,
                             updated_at = excluded.updated_at
                         """,
-                        (user["id"], month_key, note or "Payment slip sent via WhatsApp", user["id"], now),
+                        (user["id"], month_key, note or default_note, slip_path, slip_name, user["id"], now),
                     )
                     conn.commit()
-                    self._send_json(HTTPStatus.OK, {"ok": True, "status": "pending"})
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "ok": True,
+                            "status": "pending",
+                            "has_slip": bool(slip_path),
+                            "slip_url": f"/api/payments/slip/{user['id']}/{month_key}" if slip_path else None,
+                        },
+                    )
                     return
 
                 if path == "/api/student/submissions":
@@ -1053,6 +1243,8 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     parent_name = (body.get("parent_name") or "").strip()
                     email = (body.get("email") or "").strip().lower()
                     phone = (body.get("phone") or "").strip()
+                    address = (body.get("address") or "").strip()[:240]
+                    district = (body.get("district") or "").strip()[:60]
                     grade_group = (body.get("grade_group") or "unassigned").strip()
                     batch_label = (body.get("batch_label") or "2026 Batch 01").strip()[:60]
                     password = body.get("password") or ""
@@ -1083,10 +1275,10 @@ class PortalHandler(SimpleHTTPRequestHandler):
                         """
                         INSERT INTO users (
                             student_code, role, full_name, parent_name, email, phone,
-                            grade_group, batch_label, password_hash, is_active, created_at
-                        ) VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                            address, district, grade_group, batch_label, password_hash, is_active, created_at
+                        ) VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                         """,
-                        (code, full_name, parent_name, email, phone, grade_group, batch_label or "2026 Batch 01", hash_password(password), now),
+                        (code, full_name, parent_name, email, phone, address, district, grade_group, batch_label or "2026 Batch 01", hash_password(password), now),
                     )
                     sid = cur.lastrowid
                     paid_at = now if initial_payment == "paid" else ""
@@ -1210,6 +1402,67 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     self._send_json(HTTPStatus.CREATED, {"recording": out})
                     return
 
+                if path == "/api/admin/live-links":
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    grade_group = (body.get("grade_group") or "").strip()
+                    meeting_url = (body.get("meeting_url") or "").strip()[:300]
+                    session_label = (body.get("session_label") or "").strip()[:120]
+                    schedule_note = (body.get("schedule_note") or "").strip()[:120]
+                    if grade_group not in ("grade-6-7", "grade-8-9"):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Grade group must be grade-6-7 or grade-8-9."})
+                        return
+                    if meeting_url and not re.match(r"^https?://", meeting_url, re.IGNORECASE):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Meeting URL must start with https:// or http://"})
+                        return
+                    now = utc_now()
+                    conn.execute(
+                        """
+                        INSERT INTO live_links (grade_group, meeting_url, session_label, schedule_note, updated_at)
+                        VALUES (?, ?, ?, ?, ?)
+                        ON CONFLICT(grade_group) DO UPDATE SET
+                            meeting_url = excluded.meeting_url,
+                            session_label = excluded.session_label,
+                            schedule_note = excluded.schedule_note,
+                            updated_at = excluded.updated_at
+                        """,
+                        (grade_group, meeting_url, session_label or "Weekly Live Online Class", schedule_note or "7:30 PM – 9:30 PM (SLST)", now),
+                    )
+                    conn.commit()
+                    row = conn.execute("SELECT * FROM live_links WHERE grade_group = ?", (grade_group,)).fetchone()
+                    self._send_json(HTTPStatus.OK, {"ok": True, "live_link": dict(row)})
+                    return
+
+                if path == "/api/admin/certificate":
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    student_id = int(body.get("student_id") or 0)
+                    action = (body.get("action") or "issue").strip().lower()
+                    cert_term = (body.get("certificate_term") or "Term 01 — Prompt Pro Foundations").strip()[:120]
+                    row = conn.execute("SELECT * FROM users WHERE id = ? AND role = 'student'", (student_id,)).fetchone()
+                    if not row:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Student not found."})
+                        return
+                    if action == "revoke":
+                        conn.execute(
+                            "UPDATE users SET certificate_term = '', certificate_code = '', certificate_issued_at = '' WHERE id = ?",
+                            (student_id,),
+                        )
+                    else:
+                        year = datetime.now(timezone.utc).year
+                        cert_code = row["certificate_code"] or f"AFK-CERT-{year}-{student_id:03d}"
+                        issued_at = utc_now()
+                        conn.execute(
+                            "UPDATE users SET certificate_term = ?, certificate_code = ?, certificate_issued_at = ? WHERE id = ?",
+                            (cert_term, cert_code, issued_at, student_id),
+                        )
+                    conn.commit()
+                    updated = conn.execute("SELECT * FROM users WHERE id = ?", (student_id,)).fetchone()
+                    self._send_json(HTTPStatus.OK, {"ok": True, "student": serialize_user(updated)})
+                    return
+
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "API route not found"})
         except Exception as exc:
             self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
@@ -1238,6 +1491,8 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     full_name = (body.get("full_name") if "full_name" in body else row["full_name"] or "").strip()
                     parent_name = (body.get("parent_name") if "parent_name" in body else row["parent_name"] or "").strip()
                     phone = (body.get("phone") if "phone" in body else row["phone"] or "").strip()
+                    address = (body.get("address") if "address" in body else row["address"] or "").strip()[:240]
+                    district = (body.get("district") if "district" in body else row["district"] or "").strip()[:60]
                     grade_group = (body.get("grade_group") if "grade_group" in body else row["grade_group"]).strip()
                     batch_label = (body.get("batch_label") if "batch_label" in body else row["batch_label"] or "").strip()[:60]
                     is_active = int(bool(body["is_active"])) if "is_active" in body else row["is_active"]
@@ -1254,19 +1509,19 @@ class PortalHandler(SimpleHTTPRequestHandler):
                         conn.execute(
                             """
                             UPDATE users
-                            SET full_name = ?, parent_name = ?, phone = ?, grade_group = ?, batch_label = ?, is_active = ?, password_hash = ?
+                            SET full_name = ?, parent_name = ?, phone = ?, address = ?, district = ?, grade_group = ?, batch_label = ?, is_active = ?, password_hash = ?
                             WHERE id = ?
                             """,
-                            (full_name or row["full_name"], parent_name, phone, grade_group, batch_label or "2026 Batch 01", is_active, hash_password(new_pw), sid),
+                            (full_name or row["full_name"], parent_name, phone, address, district, grade_group, batch_label or "2026 Batch 01", is_active, hash_password(new_pw), sid),
                         )
                     else:
                         conn.execute(
                             """
                             UPDATE users
-                            SET full_name = ?, parent_name = ?, phone = ?, grade_group = ?, batch_label = ?, is_active = ?
+                            SET full_name = ?, parent_name = ?, phone = ?, address = ?, district = ?, grade_group = ?, batch_label = ?, is_active = ?
                             WHERE id = ?
                             """,
-                            (full_name or row["full_name"], parent_name, phone, grade_group, batch_label or "2026 Batch 01", is_active, sid),
+                            (full_name or row["full_name"], parent_name, phone, address, district, grade_group, batch_label or "2026 Batch 01", is_active, sid),
                         )
                     conn.commit()
                     updated = conn.execute("SELECT * FROM users WHERE id = ?", (sid,)).fetchone()
@@ -1402,31 +1657,6 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     if cur.rowcount == 0:
                         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Recording not found."})
                         return
-                    self._send_json(HTTPStatus.OK, {"ok": True})
-                    return
-
-                m_sub_del = re.fullmatch(r"/api/submissions/(\d+)", path)
-                if m_sub_del:
-                    user = self._require_auth(conn)
-                    if not user:
-                        return
-                    sub_id = int(m_sub_del.group(1))
-                    row = conn.execute("SELECT * FROM submissions WHERE id = ?", (sub_id,)).fetchone()
-                    if not row:
-                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Submission not found."})
-                        return
-                    if user["role"] != "admin" and row["student_id"] != user["id"]:
-                        self._send_json(HTTPStatus.FORBIDDEN, {"error": "Access denied."})
-                        return
-                    try:
-                        for a in json.loads(row["attachments_json"] or "[]"):
-                            fp = (SUBMISSIONS_DIR / a["stored_path"]).resolve()
-                            if str(fp).startswith(str(SUBMISSIONS_DIR.resolve())) and fp.is_file():
-                                fp.unlink()
-                    except Exception:
-                        pass
-                    conn.execute("DELETE FROM submissions WHERE id = ?", (sub_id,))
-                    conn.commit()
                     self._send_json(HTTPStatus.OK, {"ok": True})
                     return
 

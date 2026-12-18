@@ -20,7 +20,7 @@ window.AIFORKIDS_CONFIG = {
     deshanBio: "Bachelor's in Software Engineering (London Metropolitan University) · PGD in Software Engineering (LAUK University) · Diploma in AI Automation (UAE)",
     theekshanaBio: 'HD Top-Up Degree in Computing & Software Engineering (Cardiff Metropolitan University, UK · 2022–2024) · Hons in Physical Science – Mathematics Special (SLIIT) · Diploma in UI/UX & Front-End Development (University of Moratuwa · 2025)',
     laptopRequirement: '[[to be added]]',
-    missedClassPolicy: '[[to be added]]',
+    missedClassPolicy: 'Every live class recording is uploaded to your Student Portal so Paid students can watch missed lessons anytime.',
     samplePagesNote: 'Month 01 Bilingual Activity Books (41 pages · Free with class)',
     seminarPosterNote: 'Official Live Seminar Poster · 26–30 · 7:00 PM – 9:00 PM',
   },

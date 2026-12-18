@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: aiforkids-portal
+    runtime: docker
+    plan: starter
+    disk:
+      name: aiforkids-data
+      mountPath: /app/data
+      sizeGB: 2
+    envVars:
+      - key: PORT
+        value: "8092"

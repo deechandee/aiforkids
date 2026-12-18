@@ -25,6 +25,7 @@
   <meta name="twitter:description" content="Practical, safe, bilingual live AI classes for Grade 6–9 students in Sri Lanka." />
   <meta name="twitter:image" content="https://aiforkids.lk/assets/optimized/og-cover.jpg" />
   <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" type="image/svg+xml" href="assets/optimized/favicon.svg" />
 
   <!-- Fonts: Bold Geometric Poppins (matching brand logo) + Noto Sans Sinhala -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1323,20 +1324,44 @@
               </div>
             </div>
 
+            <div class="seminar-countdown" id="seminar-countdown" aria-live="polite">
+              <div class="cd-item">
+                <span class="cd-label" data-i18n="seminar.cdSeminarLbl">Next Free Seminar (26th · 7:00 PM)</span>
+                <strong class="cd-val" id="cd-seminar-val">--d : --h : --m</strong>
+              </div>
+              <span class="cd-sep" aria-hidden="true"></span>
+              <div class="cd-item">
+                <span class="cd-label" data-i18n="seminar.cdBatchLbl">New Batch Starts (6th Jan · 7:30 PM)</span>
+                <strong class="cd-val" id="cd-batch-val">--d : --h : --m</strong>
+              </div>
+            </div>
+
             <div class="seminar-poster-showcase">
               <div class="seminar-poster-top">
                 <span class="webinar-topbar-left">
                   <span class="live-dot" aria-hidden="true"></span>
                   <span data-i18n="seminar.posterLabel">Official Seminar Poster</span>
                 </span>
-                <a
-                  href="assets/optimized/seminar-poster.png"
-                  download="AI-for-Kids-Free-Seminar-Poster.png"
-                  class="poster-dl-btn"
-                  data-i18n="seminar.downloadPoster"
-                >
-                  Download Poster (PNG)
-                </a>
+                <div class="poster-top-actions">
+                  <a
+                    href="https://wa.me/?text=AI%20for%20Kids%20(Grades%206%E2%80%939)%20%E2%80%94%20Free%20Live%20Online%20AI%20Seminars%20on%2026%2C%2027%2C%2028%2C%2029%20%26%2030%20from%207%3A00%20PM%20%E2%80%93%209%3A00%20PM!%20New%20batch%20starts%206th%20January%20(Rs.%202%2C500%2F-%20per%20month%20with%20FREE%20printed%20A4%20book).%20Register%20free%3A%20https%3A%2F%2Faiforkids.lk%2F%23seminar"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="poster-wa-share"
+                    id="poster-wa-share"
+                    data-i18n="seminar.sharePoster"
+                  >
+                    Share on WhatsApp
+                  </a>
+                  <a
+                    href="assets/optimized/seminar-poster.png"
+                    download="AI-for-Kids-Free-Seminar-Poster.png"
+                    class="poster-dl-btn"
+                    data-i18n="seminar.downloadPoster"
+                  >
+                    Download Poster (PNG)
+                  </a>
+                </div>
               </div>
               <a href="assets/optimized/seminar-poster.png" target="_blank" rel="noopener noreferrer" class="seminar-poster-link" aria-label="View full-resolution Free Seminar Poster">
                 <picture>

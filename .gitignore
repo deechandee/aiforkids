@@ -6,4 +6,5 @@ data/*.db-wal
 data/*.db-shm
 data/books/
 data/submissions/
+data/slips/
 .env
