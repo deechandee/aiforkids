@@ -101,8 +101,9 @@
     currentGameId = gameId || 'safety-shield';
     const meta = GAME_META.find((g) => g.id === currentGameId) || GAME_META[0];
 
+    const isPortraitArcade = currentGameId === 'safety-shield' || currentGameId === 'prompt-catcher';
     modal.innerHTML = `
-      <div class="afk-game-shell">
+      <div class="afk-game-shell${isPortraitArcade ? ' is-portrait-arcade' : ''}">
         <div class="afk-game-header">
           <div class="afk-game-title-wrap">
             <span class="afk-stat-pill purple">AI Game Lab</span>
@@ -144,9 +145,9 @@
      ======================================================================== */
   function mountSafetyShield(stage) {
     const si = isSi();
-    const mobile = window.innerWidth <= 680;
-    const cw = mobile ? 430 : 800;
-    const ch = mobile ? 560 : 440;
+    const mobile = window.innerWidth <= 820 || window.innerHeight > window.innerWidth;
+    const cw = mobile ? 400 : 800;
+    const ch = mobile ? 660 : 440;
     stage.innerHTML = `
       <div class="afk-hud">
         <div class="afk-hud-group">
@@ -173,20 +174,23 @@
     `;
 
     const canvas = document.getElementById('ss-canvas');
-    if (mobile && canvas.parentElement) {
+    function syncCanvasSize() {
+      if (!mobile || !canvas.parentElement) return;
       const r = canvas.parentElement.getBoundingClientRect();
       if (r.width > 100 && r.height > 200) {
-        canvas.height = Math.round((canvas.width * r.height) / r.width);
+        canvas.width = 400;
+        canvas.height = Math.max(580, Math.round((400 * r.height) / r.width));
       }
     }
+    syncCanvasSize();
     const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
-    const CORE_X = W / 2;
-    const CORE_Y = H - (mobile ? 46 : 36);
-    const pillW = mobile ? 174 : 136;
+    let W = canvas.width;
+    let H = canvas.height;
+    let CORE_X = W / 2;
+    let CORE_Y = H - (mobile ? 46 : 36);
+    const pillW = mobile ? 176 : 136;
     const pillH = mobile ? 54 : 44;
-    const hitR = mobile ? 66 : 58;
+    const hitR = mobile ? 68 : 58;
 
     const UNSAFE_LABELS = si
       ? ['නිවසේ ලිපිනය', 'Password එක', 'දුරකථන අංකය', 'පවුලේ Photo', 'Bank PIN', 'පාසල් ID අංකය', 'රහස් OTP']
@@ -248,6 +252,8 @@
     }
 
     function startGame() {
+      syncCanvasSize();
+      W = canvas.width; H = canvas.height; CORE_X = W / 2; CORE_Y = H - (mobile ? 46 : 36);
       score = 0; combo = 1; hearts = 3; elapsed = 0; spawnTimer = 0.2;
       orbs = []; lasers = []; particles = []; floatTexts = [];
       updateHud();
@@ -746,9 +752,9 @@
      ======================================================================== */
   function mountPromptCatcher(stage) {
     const si = isSi();
-    const mobile = window.innerWidth <= 680;
-    const cw = mobile ? 430 : 800;
-    const ch = mobile ? 560 : 430;
+    const mobile = window.innerWidth <= 820 || window.innerHeight > window.innerWidth;
+    const cw = mobile ? 400 : 800;
+    const ch = mobile ? 660 : 430;
     stage.innerHTML = `
       <div class="afk-hud">
         <div class="afk-hud-group">
@@ -775,19 +781,22 @@
     `;
 
     const canvas = document.getElementById('pc-canvas');
-    if (mobile && canvas.parentElement) {
+    function syncCanvasSize() {
+      if (!mobile || !canvas.parentElement) return;
       const r = canvas.parentElement.getBoundingClientRect();
       if (r.width > 100 && r.height > 200) {
-        canvas.height = Math.round((canvas.width * r.height) / r.width);
+        canvas.width = 400;
+        canvas.height = Math.max(580, Math.round((400 * r.height) / r.width));
       }
     }
+    syncCanvasSize();
     const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
-    const chipW = mobile ? 148 : 124;
-    const chipH = mobile ? 44 : 36;
-    const trayH = mobile ? 36 : 28;
-    const trayY = H - (mobile ? 56 : 46);
+    let W = canvas.width;
+    let H = canvas.height;
+    const chipW = mobile ? 152 : 124;
+    const chipH = mobile ? 46 : 36;
+    const trayH = mobile ? 38 : 28;
+    let trayY = H - (mobile ? 58 : 46);
 
     const GOOD = [
       { tag: 'T', label: 'TASK', color: '#8C52FF' },
@@ -830,6 +839,8 @@
     }
 
     function startGame() {
+      syncCanvasSize();
+      W = canvas.width; H = canvas.height; trayY = H - (mobile ? 58 : 46);
       score = 0; hearts = 3; fever = 0; elapsed = 0; spawnT = 0.2;
       gotT = false; gotC = false; gotF = false;
       items = []; notes = []; trayX = W / 2;

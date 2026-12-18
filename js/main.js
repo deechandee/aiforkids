@@ -707,11 +707,11 @@
           const link = document.createElement('link');
           link.id = 'afk-games-css';
           link.rel = 'stylesheet';
-          link.href = 'css/games.css';
+          link.href = 'css/games.css?v=20261219p';
           document.head.appendChild(link);
         }
         const script = document.createElement('script');
-        script.src = 'js/games.js';
+        script.src = 'js/games.js?v=20261219p';
         script.async = true;
         script.onload = () => resolve(window.AFKGames);
         script.onerror = () => { loadPromise = null; reject(new Error('Failed to load games')); };
