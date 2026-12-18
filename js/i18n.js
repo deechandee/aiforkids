@@ -275,14 +275,14 @@ window.AIFORKIDS_I18N = {
       linkSeminar: 'Free Seminar',
       bioLabel: 'Qualifications:',
       deshanCreds: [
-        { title: 'BSc Software Engineering', inst: 'London Metropolitan University' },
-        { title: 'PGD in Software Engineering', inst: 'LAUK University' },
-        { title: 'AI Automation Diploma', inst: 'Certified Specialist' },
+        { title: 'B.Sc. in SE', inst: '' },
+        { title: 'PGD in SE', inst: '' },
+        { title: 'Dip. in AI Automation', inst: '' },
       ],
       theekshanaCreds: [
-        { title: 'HD Top-Up Computing & SE', inst: 'Cardiff Metropolitan Univ. (2022–24)' },
-        { title: 'Hons Physical Science – Maths', inst: 'SLIIT' },
-        { title: 'UI/UX & Front-End Diploma', inst: 'Univ. of Moratuwa (2025)' },
+        { title: 'B.Sc. (Hons) in Maths', inst: '' },
+        { title: 'HD in Computing & SE', inst: '' },
+        { title: 'Dip. in UI/UX & Front-End', inst: '' },
       ],
     },
 
@@ -694,14 +694,14 @@ window.AIFORKIDS_I18N = {
       linkSeminar: 'Seminar',
       bioLabel: 'අධ්‍යාපන සුදුසුකම්:',
       deshanCreds: [
-        { title: 'BSc Software Engineering', inst: 'London Metropolitan Univ.' },
-        { title: 'PGD Software Engineering', inst: 'LAUK University' },
-        { title: 'AI Automation Diploma', inst: 'Certified Specialist' },
+        { title: 'B.Sc. in SE', inst: '' },
+        { title: 'PGD in SE', inst: '' },
+        { title: 'Dip. in AI Automation', inst: '' },
       ],
       theekshanaCreds: [
-        { title: 'HD Top-Up Computing & SE', inst: 'Cardiff Metropolitan Univ. (2022–24)' },
-        { title: 'Hons Physical Science – Maths', inst: 'SLIIT' },
-        { title: 'UI/UX & Front-End Diploma', inst: 'මොරටුව විශ්වවිද්‍යාලය (2025)' },
+        { title: 'B.Sc. (Hons) in Maths', inst: '' },
+        { title: 'HD in Computing & SE', inst: '' },
+        { title: 'Dip. in UI/UX & Front-End', inst: '' },
       ],
     },
 

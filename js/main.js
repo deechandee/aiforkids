@@ -60,7 +60,8 @@
       el.innerHTML = items
         .map((item) => {
           if (isCredList && item && typeof item === 'object') {
-            return `<li>${capSvg}<span><strong>${escapeHtml(item.title)}</strong> · <span class="inst">${escapeHtml(item.inst)}</span></span></li>`;
+            const instPart = item.inst ? ` · <span class="inst">${escapeHtml(item.inst)}</span>` : '';
+            return `<li>${capSvg}<span><strong>${escapeHtml(item.title)}</strong>${instPart}</span></li>`;
           }
           const formatted = formatWithPlaceholders(item);
           return isChecklist ? `<li>${checkSvg}<span>${formatted}</span></li>` : `<li>${formatted}</li>`;
