@@ -17,7 +17,7 @@ window.AIFORKIDS_CONFIG = {
     courseFees: 'Rs. 2,500/- per month',
     seminarDateTime: '26, 27, 28, 29 & 30 · 7:00 PM – 9:00 PM',
     seminarLink: '[[link]]',
-    deshanBio: "Bachelor's in Software Engineering (London Metropolitan University) · PGD in Software Engineering (LAUK University) · Diploma in AI Automation (UAE)",
+    deshanBio: "Bachelor's in Software Engineering (London Metropolitan University) · PGD in Software Engineering (LAUK University) · Diploma in AI Automation",
     theekshanaBio: 'HD Top-Up Degree in Computing & Software Engineering (Cardiff Metropolitan University, UK · 2022–2024) · Hons in Physical Science – Mathematics Special (SLIIT) · Diploma in UI/UX & Front-End Development (University of Moratuwa · 2025)',
     laptopRequirement: '[[to be added]]',
     missedClassPolicy: 'Every live class recording is uploaded to your Student Portal so Paid students can watch missed lessons anytime.',

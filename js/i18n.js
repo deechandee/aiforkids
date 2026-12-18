@@ -33,7 +33,7 @@ window.AIFORKIDS_I18N = {
     },
 
     hero: {
-      eyebrow: 'Grades 6 to 9 · Sri Lanka · Online Live',
+      eyebrow: 'Grades 6 to 9 · Online Live',
       titleStart: 'AI skills your child will use for life, ',
       titleAccent: 'taught live.',
       lead: 'A structured, safe, bilingual AI programme by Deshan Wijayasundara & Theekshana Dunukara — with weekly 2-hour live classes and a printed A4 activity book delivered home every month.',
@@ -45,7 +45,7 @@ window.AIFORKIDS_I18N = {
       pillGrades: 'Grades 6 to 9',
       pillLang: 'AI Prompt Bot Lab',
       pillBook: 'Printed A4 Tute Book',
-      tutorLocs: 'Sri Lanka & Dubai · Live Interactive Classes',
+      tutorLocs: 'Live Interactive AI Classes',
       chip1: 'Weekly 2h Live',
       chip2: 'Term Certificates',
       chip3: 'Free AI Tool Access',
@@ -260,12 +260,12 @@ window.AIFORKIDS_I18N = {
     teachers: {
       eyebrow: 'Meet the Teachers',
       title: 'Taught live by Deshan & Theekshana',
-      subtitle: 'Two dedicated instructors bringing together local understanding in Sri Lanka and international exposure from Dubai.',
-      deshanLocation: 'Sri Lanka',
+      subtitle: 'Two dedicated software engineers guiding students step by step with clarity, patience, and practical experience.',
+      deshanLocation: 'Software Engineer',
       deshanRole: 'Co-Founder & Lead Instructor',
       deshanHeadline: 'Turning curiosity into structured AI thinking.',
       deshanCta: 'Join Class',
-      theekshanaLocation: 'Dubai, UAE',
+      theekshanaLocation: 'Software Engineer',
       theekshanaRole: 'Co-Founder & Lead Instructor',
       theekshanaHeadline: 'Building clear habits, creativity & real confidence.',
       theekshanaCta: 'Free Seminar',
@@ -277,10 +277,10 @@ window.AIFORKIDS_I18N = {
       deshanCreds: [
         { title: 'BSc Software Engineering', inst: 'London Metropolitan University' },
         { title: 'PGD in Software Engineering', inst: 'LAUK University' },
-        { title: 'AI Automation Diploma', inst: 'UAE' },
+        { title: 'AI Automation Diploma', inst: 'Certified Specialist' },
       ],
       theekshanaCreds: [
-        { title: 'HD Top-Up Computing & SE', inst: 'Cardiff Met, UK (2022–24)' },
+        { title: 'HD Top-Up Computing & SE', inst: 'Cardiff Metropolitan Univ. (2022–24)' },
         { title: 'Hons Physical Science – Maths', inst: 'SLIIT' },
         { title: 'UI/UX & Front-End Diploma', inst: 'Univ. of Moratuwa (2025)' },
       ],
@@ -452,7 +452,7 @@ window.AIFORKIDS_I18N = {
     },
 
     hero: {
-      eyebrow: 'Grade 6–9 සිසුන් සඳහා · ශ්‍රී ලංකාව · Online Live',
+      eyebrow: 'Grade 6–9 සිසුන් සඳහා · Online Live',
       titleStart: 'ඔබේ දරුවාගේ අනාගතයටම වටිනා AI හැකියාවන්, ',
       titleAccent: 'සජීවීව ඉගෙන ගන්න.',
       lead: 'දේශාන් විජයසුන්දර සහ තීක්ෂණ දුනුකාර සමඟ 6–9 ශ්‍රේණිවල දරුවන් වෙනුවෙන් ආරක්ෂිතව හා පිළිවෙළට සැකසූ දෙභාෂා AI පාඨමාලාව — සෑම මසකම මුද්‍රිත A4 activity book එකක් නිවසටම.',
@@ -464,7 +464,7 @@ window.AIFORKIDS_I18N = {
       pillGrades: '6 සිට 9 ශ්‍රේණි',
       pillLang: 'AI Prompt Bot පුහුණුව',
       pillBook: 'මුද්‍රිත A4 පොත නිවසටම',
-      tutorLocs: 'ශ්‍රී ලංකාව සහ ඩුබායි · සජීවී පන්ති',
+      tutorLocs: 'සජීවී අන්තර්ක්‍රියාකාරී AI පන්ති',
       chip1: 'සතියකට පැය 2 Live',
       chip2: 'වාර සහතික',
       chip3: 'නොමිලේ AI Tools',
@@ -679,12 +679,12 @@ window.AIFORKIDS_I18N = {
     teachers: {
       eyebrow: 'ඔබේ දරුවාට උගන්වන ගුරුවරුන්',
       title: 'දේශාන් සහ තීක්ෂණ සමඟ සජීවීව',
-      subtitle: 'ශ්‍රී ලංකාවේ අධ්‍යාපන අවශ්‍යතා පිළිබඳ අවබෝධයත්, ඩුබායිහි ජාත්‍යන්තර අත්දැකීම්ද එකට එක් කරමින් ඔබේ දරුවාට මඟ පෙන්වයි.',
-      deshanLocation: 'ශ්‍රී ලංකාව',
+      subtitle: 'ප්‍රායෝගික අත්දැකීම් ඇති මෘදුකාංග ඉංජිනේරුවන් දෙදෙනෙකු විසින් පියවරෙන් පියවර ඔබේ දරුවාට මඟ පෙන්වයි.',
+      deshanLocation: 'Software Engineer',
       deshanRole: 'සම-නිර්මාතෘ සහ ප්‍රධාන උපදේශක',
       deshanHeadline: 'කුතුහලය පැහැදිලි AI සිතුවිලි බවට පත් කරමින්.',
       deshanCta: 'පන්තියට',
-      theekshanaLocation: 'ඩුබායි (Dubai)',
+      theekshanaLocation: 'Software Engineer',
       theekshanaRole: 'සම-නිර්මාතෘ සහ ප්‍රධාන උපදේශක',
       theekshanaHeadline: 'නිවැරදි පුරුදු, නිර්මාණශීලීත්වය සහ විශ්වාසය.',
       theekshanaCta: 'නොමිලේ Seminar',
@@ -696,10 +696,10 @@ window.AIFORKIDS_I18N = {
       deshanCreds: [
         { title: 'BSc Software Engineering', inst: 'London Metropolitan Univ.' },
         { title: 'PGD Software Engineering', inst: 'LAUK University' },
-        { title: 'AI Automation Diploma', inst: 'UAE' },
+        { title: 'AI Automation Diploma', inst: 'Certified Specialist' },
       ],
       theekshanaCreds: [
-        { title: 'HD Top-Up Computing & SE', inst: 'Cardiff Met, UK (2022–24)' },
+        { title: 'HD Top-Up Computing & SE', inst: 'Cardiff Metropolitan Univ. (2022–24)' },
         { title: 'Hons Physical Science – Maths', inst: 'SLIIT' },
         { title: 'UI/UX & Front-End Diploma', inst: 'මොරටුව විශ්වවිද්‍යාලය (2025)' },
       ],
