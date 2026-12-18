@@ -72,10 +72,8 @@
 
   const GAME_META = [
     { id: 'safety-shield', en: '1. Safety Shield', si: '1. Safety Shield' },
-    { id: 'train-bot', en: '2. Train AI Bot', si: '2. Train AI Bot' },
-    { id: 'prompt-lab', en: '3. Prompt Lab', si: '3. Prompt Lab' },
-    { id: 'prompt-catcher', en: '4. Prompt Catcher', si: '4. Prompt Catcher' },
-    { id: 'glitch-hunter', en: '5. Glitch Hunter', si: '5. Glitch Hunter' },
+    { id: 'prompt-lab', en: '2. Prompt Lab', si: '2. Prompt Lab' },
+    { id: 'prompt-catcher', en: '3. Prompt Catcher', si: '3. Prompt Catcher' },
   ];
 
   function cleanupActive() {
@@ -136,10 +134,9 @@
 
     const stage = document.getElementById('afk-game-stage');
     if (currentGameId === 'safety-shield') mountSafetyShield(stage);
-    else if (currentGameId === 'train-bot') mountTrainBot(stage);
     else if (currentGameId === 'prompt-lab') mountPromptLab(stage);
     else if (currentGameId === 'prompt-catcher') mountPromptCatcher(stage);
-    else if (currentGameId === 'glitch-hunter') mountGlitchHunter(stage);
+    else mountSafetyShield(stage);
   }
 
   /* ========================================================================
@@ -399,159 +396,7 @@
   }
 
   /* ========================================================================
-     GAME 2: TRAIN YOUR OWN AI BOT! (Live Machine Learning Conveyor Game)
-     ======================================================================== */
-  function mountTrainBot(stage) {
-    const si = isSi();
-    const TRAIN_ITEMS = [
-      { emoji: '🥤', en: 'Plastic Bottle', si: 'ප්ලාස්ටික් බෝතලය', truth: 'recycle' },
-      { emoji: '🍌', en: 'Banana Peel', si: 'කෙසෙල් ලෙල්ල', truth: 'compost' },
-      { emoji: '📰', en: 'Old Newspaper', si: 'පරණ පත්තරය', truth: 'recycle' },
-      { emoji: '🍎', en: 'Apple Core', si: 'ඇපල් ලෙලි', truth: 'compost' },
-      { emoji: '🥫', en: 'Metal Tin Can', si: 'ටින් කෑන් එක', truth: 'recycle' },
-      { emoji: '🍂', en: 'Dry Leaves', si: 'වියළි කොළ', truth: 'compost' },
-      { emoji: '📦', en: 'Cardboard Box', si: 'කාඩ්බෝඩ් පෙට්ටිය', truth: 'recycle' },
-      { emoji: '🥕', en: 'Vegetable Peels', si: 'එළවළු කැබලි', truth: 'compost' },
-    ];
-    const TEST_ITEMS = [
-      { emoji: '🧃', en: 'Juice Carton', si: 'බීම පෙට්ටිය', truth: 'recycle' },
-      { emoji: '🍉', en: 'Watermelon Rind', si: 'කොමඩු ලෙල්ල', truth: 'compost' },
-      { emoji: '🧴', en: 'Shampoo Bottle', si: 'ප්ලාස්ටික් බෝතල්', truth: 'recycle' },
-      { emoji: '🥚', en: 'Eggshells', si: 'බිත්තර කටු', truth: 'compost' },
-      { emoji: '📄', en: 'Notebook Paper', si: 'පරණ කඩදාසි', truth: 'recycle' },
-      { emoji: '🍊', en: 'Orange Peel', si: 'දොඩම් ලෙල්ල', truth: 'compost' },
-      { emoji: '🥫', en: 'Soda Can', si: 'බීම ටින් එක', truth: 'recycle' },
-      { emoji: '🥬', en: 'Cabbage Leaves', si: 'ගෝවා කොළ', truth: 'compost' },
-    ];
-
-    let idx = 0;
-    let correctTrain = 0;
-    let testTimer = null;
-
-    function renderTrainPhase() {
-      const item = TRAIN_ITEMS[idx];
-      stage.innerHTML = `
-        <div class="afk-hud">
-          <div class="afk-hud-group">
-            <span class="afk-stat-pill purple">${si ? 'අදියර 1: AI පුහුණු කරන්න (Data → Learn)' : 'Phase 1: Feed Training Data (Data → Learn)'}</span>
-            <span class="afk-stat-pill teal">${idx + 1} / ${TRAIN_ITEMS.length}</span>
-          </div>
-          <span class="afk-stat-pill">${si ? 'ඉහළම Accuracy' : 'Best Accuracy'}: <strong>${getBestMap()['train-bot'] || 0}%</strong></span>
-        </div>
-        <p class="afk-rule-tip">
-          ${si
-            ? 'ඔබ දෙන examples අනුවයි AI Bot ඉගෙන ගන්නේ! නිවැරදි bin එක තෝරන්න — වැරදි data දුන්නොත් AI Bot පිස්සු නටනවා!'
-            : 'Your AI Bot learns directly from your labels! Sort these 8 examples accurately — messy data creates a confused bot!'}
-        </p>
-        <div class="train-item-card">
-          <span class="train-progress">${si ? 'Bot එකට උගන්වන example #' : 'Training Example #'}${idx + 1}</span>
-          <div class="train-emoji">${item.emoji}</div>
-          <div class="train-item-name">${esc(si ? item.si : item.en)}</div>
-          <div class="train-btns">
-            <button type="button" class="train-bin-btn recycle" data-bin="recycle">♻️ ${si ? 'ප්‍රතිචක්‍රීකරණ (Recycle)' : 'Recycle Bin'}</button>
-            <button type="button" class="train-bin-btn trash" data-bin="compost">🌱 ${si ? 'කොම්පෝස්ට් (Compost)' : 'Organic / Compost'}</button>
-          </div>
-        </div>
-      `;
-
-      stage.querySelectorAll('[data-bin]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const choice = btn.getAttribute('data-bin');
-          if (choice === item.truth) { correctTrain++; sfxGood(); }
-          else { playTone(320, 0.12, 'triangle', 0.06); }
-          idx++;
-          if (idx < TRAIN_ITEMS.length) renderTrainPhase();
-          else renderConveyorPhase();
-        });
-      });
-    }
-
-    function renderConveyorPhase() {
-      const botSkill = correctTrain / TRAIN_ITEMS.length;
-      let tIdx = 0;
-      let botRight = 0;
-
-      stage.innerHTML = `
-        <div class="afk-hud">
-          <div class="afk-hud-group">
-            <span class="afk-stat-pill teal">${si ? 'අදියර 2: AI Bot වැඩ කරන හැටි බලන්න!' : 'Phase 2: Live AI Conveyor Test!'}</span>
-            <span class="afk-stat-pill purple">${si ? 'පුහුණු දත්ත ගුණාත්මකභාවය' : 'Training Data Quality'}: <strong>${Math.round(botSkill * 100)}%</strong></span>
-          </div>
-          <span class="afk-stat-pill" id="tb-live-acc">Accuracy: <strong>0%</strong></span>
-        </div>
-        <div class="conveyor-box">
-          <div class="conveyor-track">
-            <div class="belt-bin">♻️<br>${si ? 'Recycle' : 'Recycle'}</div>
-            <div class="bot-scanner">🤖 AI BOT SCANNING...</div>
-            <div class="belt-item" id="tb-belt-item"><span class="emoji">⚡</span><span class="lbl">${si ? 'සූදානම්...' : 'Starting...'}</span></div>
-            <div class="belt-bin">🌱<br>${si ? 'Compost' : 'Compost'}</div>
-          </div>
-          <div class="train-log" id="tb-log">${si ? 'AI Bot නව items පරීක්ෂා කරමින් සිටී...' : 'Watch your trained AI Bot sort 8 brand-new items!'}</div>
-          <div style="display:flex;justify-content:center;gap:10px;" id="tb-actions"></div>
-        </div>
-      `;
-
-      function stepTest() {
-        if (tIdx >= TEST_ITEMS.length) {
-          const finalAcc = Math.round((botRight / TEST_ITEMS.length) * 100);
-          saveBest('train-bot', finalAcc);
-          if (finalAcc >= 75) sfxWin(); else sfxBad();
-          const log = document.getElementById('tb-log');
-          if (log) {
-            log.textContent = finalAcc >= 85
-              ? (si ? `🏆 නියමයි! Clean Data නිසා ඔබේ AI Bot ${finalAcc}% නිවැරදිව sort කළා!` : `🏆 Awesome! Clean training data gave your AI Bot ${finalAcc}% accuracy!`)
-              : (si ? `🤪 AI Bot පැටලුණා (${finalAcc}%)! වැරදි training data දුන්නම AI වැරදි කරනවා (Garbage In = Garbage Out).` : `🤪 Confused Bot (${finalAcc}%)! Messy training data makes AI make mistakes — try retraining cleanly!`);
-          }
-          const acts = document.getElementById('tb-actions');
-          if (acts) {
-            acts.innerHTML = `<button type="button" class="afk-play-cta" id="tb-retrain">${si ? 'නැවත AI Bot පුහුණු කරන්න ↻' : 'Retrain AI Bot ↻'}</button>`;
-            document.getElementById('tb-retrain').addEventListener('click', () => {
-              idx = 0; correctTrain = 0; renderTrainPhase();
-            });
-          }
-          return;
-        }
-
-        const cur = TEST_ITEMS[tIdx];
-        const predictedCorrect = Math.random() < Math.max(0.15, botSkill);
-        const predictedBin = predictedCorrect ? cur.truth : (cur.truth === 'recycle' ? 'compost' : 'recycle');
-        if (predictedCorrect) { botRight++; sfxGood(); } else { sfxBad(); }
-
-        const itemEl = document.getElementById('tb-belt-item');
-        const logEl = document.getElementById('tb-log');
-        const accEl = document.getElementById('tb-live-acc');
-
-        if (itemEl) {
-          itemEl.style.transform = 'translate(-50%, -50%)';
-          itemEl.innerHTML = `<span class="emoji">${cur.emoji}</span><span class="lbl">${esc(si ? cur.si : cur.en)}</span>`;
-          setTimeout(() => {
-            if (!itemEl) return;
-            itemEl.style.transform = predictedBin === 'recycle' ? 'translate(-220%, -50%)' : 'translate(120%, -50%)';
-          }, 260);
-        }
-        if (logEl) {
-          logEl.textContent = predictedCorrect
-            ? `✓ ${si ? cur.si : cur.en} → ${predictedBin === 'recycle' ? '♻️ Recycle' : '🌱 Compost'}`
-            : `✕ ${si ? cur.si : cur.en} → ${si ? 'වැරදි bin එකට දැම්මා!' : 'Sorted to WRONG bin!'}`;
-        }
-        if (accEl) {
-          const pct = Math.round((botRight / (tIdx + 1)) * 100);
-          accEl.innerHTML = `Accuracy: <strong>${pct}%</strong>`;
-        }
-
-        tIdx++;
-        testTimer = setTimeout(stepTest, 920);
-      }
-
-      testTimer = setTimeout(stepTest, 450);
-    }
-
-    renderTrainPhase();
-    activeCleanup = () => { if (testTimer) clearTimeout(testTimer); };
-  }
-
-  /* ========================================================================
-     GAME 3: PROMPT POWER-UP LAB (Live Canvas Transformation Sandbox)
+     GAME 2: PROMPT POWER-UP LAB (Live Canvas Transformation Sandbox)
      ======================================================================== */
   function mountPromptLab(stage) {
     const si = isSi();
@@ -1101,148 +946,6 @@
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }
-
-  /* ========================================================================
-     GAME 5: AI GLITCH HUNTER (Spot & Fix AI Hallucinations)
-     ======================================================================== */
-  function mountGlitchHunter(stage) {
-    const si = isSi();
-    const ROUNDS = [
-      {
-        titleEn: 'AI Study Card #1 — Science Facts',
-        titleSi: 'AI පාඩම් කාඩ්පත #1 — විද්‍යාව',
-        lines: [
-          { en: 'Plants make food using sunlight through photosynthesis.', si: 'ශාක සූර්යාලෝකය යොදාගෙන ප්‍රභාසංශ්ලේෂණයෙන් ආහාර සාදයි.', glitch: false },
-          { en: 'Pure water boils at 500°C at sea level.', si: 'පිරිසිදු ජලය සාමාන්‍ය පීඩනයේදී සෙල්සියස් අංශක 500°C දී නටයි.', glitch: true, fixEn: 'Fixed: Pure water boils at 100°C!', fixSi: 'නිවැරදි කළා: ජලය නටන්නේ 100°C දී!' },
-          { en: 'The human heart pumps blood around the body.', si: 'මිනිස් හදවත ශරීරය පුරා රුධිරය පොම්ප කරයි.', glitch: false },
-          { en: 'Earth has 4 giant moons orbiting it every night.', si: 'පෘථිවිය වටා සෑම රාත්‍රියකම විශාල චන්ද්‍රයන් 4ක් භ්‍රමණය වේ.', glitch: true, fixEn: 'Fixed: Earth has 1 natural Moon!', fixSi: 'නිවැරදි කළා: පෘථිවියට ඇත්තේ එක් චන්ද්‍රයෙක් පමණි!' },
-        ],
-      },
-      {
-        titleEn: 'AI Study Card #2 — Maths & Logic',
-        titleSi: 'AI පාඩම් කාඩ්පත #2 — ගණිතය',
-        lines: [
-          { en: 'A triangle always has 5 straight sides.', si: 'ත්‍රිකෝණයකට සෑම විටම සෘජු පාද 5ක් ඇත.', glitch: true, fixEn: 'Fixed: A triangle has 3 sides!', fixSi: 'නිවැරදි කළා: ත්‍රිකෝණයකට ඇත්තේ පාද 3ක්!' },
-          { en: '25 × 4 equals 100.', si: '25 × 4 සමාන වන්නේ 100 ටයි.', glitch: false },
-          { en: 'The angles inside a triangle add up to 180°.', si: 'ත්‍රිකෝණයක අභ්‍යන්තර කෝණවල එකතුව 180° කි.', glitch: false },
-          { en: 'Half of 80 is 25.', si: '80 න් භාගයක් වන්නේ 25 කි.', glitch: true, fixEn: 'Fixed: Half of 80 is 40!', fixSi: 'නිවැරදි කළා: 80 න් භාගය 40 කි!' },
-        ],
-      },
-      {
-        titleEn: 'AI Study Card #3 — Tech & Safety',
-        titleSi: 'AI පාඩම් කාඩ්පත #3 — AI සහ ආරක්ෂාව',
-        lines: [
-          { en: 'AI learns patterns from examples called data.', si: 'AI ඉගෙන ගන්නේ දත්ත (data) නම් උදාහරණ වලිනි.', glitch: false },
-          { en: 'AI never makes mistakes, so you never need to check answers.', si: 'AI කිසිදා වැරදි නොකරන නිසා පිළිතුරු පරීක්ෂා කළ යුතු නැත.', glitch: true, fixEn: 'Fixed: AI CAN make mistakes — always check!', fixSi: 'නිවැරදි කළා: AI වැරදි කරයි — සෑම විටම පරීක්ෂා කරන්න!' },
-          { en: 'Strong prompts include Task, Context, and Format.', si: 'ශක්තිමත් prompt එකක Task, Context සහ Format අඩංගු වේ.', glitch: false },
-          { en: 'You should always type your home address into public chatbots.', si: 'පොදු AI chatbots වලට ඔබේ නිවසේ ලිපිනය සෑම විටම ලබා දිය යුතුය.', glitch: true, fixEn: 'Fixed: NEVER share personal info with AI!', fixSi: 'නිවැරදි කළා: පුද්ගලික තොරතුරු කිසිදා AI වෙත නොදෙන්න!' },
-        ],
-      },
-    ];
-
-    let rIdx = 0, score = 0, timeLeft = 45, timerId = null;
-
-    function renderRound() {
-      if (rIdx >= ROUNDS.length) {
-        clearInterval(timerId);
-        score += timeLeft * 3;
-        const best = saveBest('glitch-hunter', score);
-        sfxWin();
-        stage.innerHTML = `
-          <div class="train-item-card" style="padding:28px 20px;">
-            <div class="train-emoji">🕵️🏆</div>
-            <div class="train-item-name">${si ? 'සියලු AI වැරදි හොයාගත්තා!' : 'All AI Glitches Caught & Fixed!'}</div>
-            <p class="afk-rule-tip">${si ? `මුළු ලකුණු: <strong>${score}</strong> (ඉහළම ලකුණු: ${best}) · ඉතිරි කාලයට bonus ලකුණු එකතු වුණා!` : `Final Score: <strong>${score}</strong> (Best: ${best}) — including speed bonus for ${timeLeft}s left!`}</p>
-            <button type="button" class="afk-play-cta" id="gh-replay">${si ? 'නැවත සෙල්ලම් කරන්න ↻' : 'Play Again ↻'}</button>
-          </div>
-        `;
-        document.getElementById('gh-replay').addEventListener('click', () => mountGlitchHunter(stage));
-        return;
-      }
-
-      const round = ROUNDS[rIdx];
-      let remaining = round.lines.filter((l) => l.glitch).length;
-
-      stage.innerHTML = `
-        <div class="afk-hud">
-          <div class="afk-hud-group">
-            <span class="afk-stat-pill purple">${si ? 'ලකුණු' : 'Score'}: <strong id="gh-score">${score}</strong></span>
-            <span class="afk-stat-pill teal">${si ? 'වටය' : 'Card'} ${rIdx + 1}/${ROUNDS.length}</span>
-            <span class="afk-stat-pill danger">⏱️ <strong id="gh-time">${timeLeft}s</strong></span>
-          </div>
-          <span class="afk-stat-pill">${si ? 'ඉතිරි Glitches' : 'Glitches left'}: <strong id="gh-rem">${remaining}</strong></span>
-        </div>
-        <p class="afk-rule-tip">
-          ${si
-            ? '🔍 රන් නීතිය 02: AI වලින් වැරදි සිදුවිය හැකියි! පහත AI සටහනේ ඇති <strong>වැරදි වාක්‍ය (Glitches) 2</strong> Tap කරලා නිවැරදි කරන්න!'
-            : '🔍 Golden Rule 02: AI can make mistakes! Tap the <strong>2 sneaky wrong facts (Glitches)</strong> hidden in this AI note card to fix them!'}
-        </p>
-        <div class="glitch-card">
-          <div class="glitch-card-head">
-            <h4>🤖 ${esc(si ? round.titleSi : round.titleEn)}</h4>
-            <span class="afk-stat-pill purple">${si ? 'වැරදි 2ක් ඇත' : '2 Glitches Hidden'}</span>
-          </div>
-          <div class="glitch-lines">
-            ${round.lines.map((ln, idx) => `
-              <button type="button" class="glitch-line" data-gh-idx="${idx}">
-                <span>${esc(si ? ln.si : ln.en)}</span>
-                <span style="font-size:0.75rem;color:#8C52FF;font-weight:700;">🔍</span>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-      `;
-
-      stage.querySelectorAll('[data-gh-idx]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const i = Number(btn.getAttribute('data-gh-idx'));
-          const ln = round.lines[i];
-          if (ln.glitch) {
-            btn.disabled = true;
-            btn.classList.add('fixed');
-            btn.innerHTML = `<span>✓ ${esc(si ? ln.fixSi : ln.fixEn)}</span><span style="font-weight:800;">FIXED</span>`;
-            score += 35;
-            remaining -= 1;
-            sfxGood();
-            document.getElementById('gh-score').textContent = score;
-            document.getElementById('gh-rem').textContent = remaining;
-            if (remaining <= 0) {
-              setTimeout(() => { rIdx++; renderRound(); }, 750);
-            }
-          } else {
-            score = Math.max(0, score - 10);
-            sfxBad();
-            document.getElementById('gh-score').textContent = score;
-            btn.classList.remove('wrong-tap');
-            void btn.offsetWidth;
-            btn.classList.add('wrong-tap');
-          }
-        });
-      });
-    }
-
-    timerId = setInterval(() => {
-      timeLeft -= 1;
-      const tEl = document.getElementById('gh-time');
-      if (tEl) tEl.textContent = timeLeft + 's';
-      if (timeLeft <= 0) {
-        clearInterval(timerId);
-        saveBest('glitch-hunter', score);
-        sfxBad();
-        stage.innerHTML = `
-          <div class="train-item-card" style="padding:26px;">
-            <div class="train-emoji">⏱️</div>
-            <div class="train-item-name">${si ? 'වෙලාව ඉවරයි! ලකුණු: ' : "Time's Up! Score: "}${score}</div>
-            <button type="button" class="afk-play-cta" id="gh-retry">${si ? 'නැවත උත්සාහ කරන්න ↻' : 'Try Again ↻'}</button>
-          </div>
-        `;
-        document.getElementById('gh-retry').addEventListener('click', () => mountGlitchHunter(stage));
-      }
-    }, 1000);
-
-    renderRound();
-    activeCleanup = () => { if (timerId) clearInterval(timerId); };
   }
 
   // Close on Escape or backdrop click

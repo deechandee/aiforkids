@@ -3775,32 +3775,31 @@ html[lang="si"] .nav-links a {
 /* ==========================================================================
    INTERACTIVE AI MINI-GAME LAB HUB (Lightweight Card Grid; Arena CSS Lazy-Loaded)
    ========================================================================== */
+.nav-games-tab {
+  padding: 5px 12px !important;
+  border-radius: 999px;
+  background: #E6F9F7;
+  color: #127A78 !important;
+  font-weight: 600 !important;
+  border: 1px solid rgba(56, 180, 178, 0.28);
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.nav-games-tab:hover {
+  background: #D4F4F0;
+  color: #0E6361 !important;
+  transform: translateY(-1px);
+}
+
 .games-hub-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 18px;
+  gap: 20px;
 }
 
-@media (min-width: 680px) {
+@media (min-width: 820px) {
   .games-hub-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1020px) {
-  .games-hub-grid {
-    grid-template-columns: repeat(6, 1fr);
-  }
-  .games-hub-grid .game-hub-card:nth-child(1),
-  .games-hub-grid .game-hub-card:nth-child(2),
-  .games-hub-grid .game-hub-card:nth-child(3) {
-    grid-column: span 2;
-  }
-  .games-hub-grid .game-hub-card:nth-child(4) {
-    grid-column: 2 / span 2;
-  }
-  .games-hub-grid .game-hub-card:nth-child(5) {
-    grid-column: 4 / span 2;
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
