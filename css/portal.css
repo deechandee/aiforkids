@@ -1351,22 +1351,323 @@
 
 .modal-close:hover { background: #f5f1ff; }
 
+.protected-player-shell {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0d0522;
+  border: 1px solid rgba(23, 0, 68, 0.2);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.protected-player-shell:fullscreen,
+.protected-player-shell:-webkit-full-screen {
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  background: #080314;
+}
+
+.protected-player-shell:fullscreen .video-embed-wrap,
+.protected-player-shell:-webkit-full-screen .video-embed-wrap {
+  flex: 1;
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: 0;
+  margin-bottom: 0;
+}
+
 .video-embed-wrap {
   position: relative;
   aspect-ratio: 16 / 9;
   width: 100%;
-  border-radius: 13px;
   overflow: hidden;
   background: #0d0522;
-  margin-bottom: 12px;
 }
 
-.video-embed-wrap iframe {
+.video-embed-wrap iframe,
+#yt-player-host {
+  position: absolute;
+  inset: -60px 0;
+  width: 100%;
+  height: calc(100% + 120px);
+  border: 0;
+  pointer-events: none;
+}
+
+/* Full transparent click/right-click shield over iframe */
+.yt-shield {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 4;
+  cursor: pointer;
+  background: transparent;
+}
+
+/* Clean Pause / End overlay hiding YouTube related videos & branding */
+.yt-pause-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(15, 7, 36, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.yt-pause-cover.hidden {
+  display: none !important;
+}
+
+.yt-big-play {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, #8C52FF 0%, #38B4B2 100%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease;
+}
+
+.yt-big-play:hover {
+  transform: scale(1.06);
+}
+
+/* Small Low-Opacity Roaming Copyright Watermark */
+.yt-watermark {
+  position: absolute;
+  left: 12%;
+  top: 16%;
+  z-index: 6;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.24);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(15, 7, 36, 0.14);
+  transition: left 2.8s ease-in-out, top 2.8s ease-in-out;
+}
+
+/* Custom In-Site Controls Bar */
+.custom-player-bar {
+  position: relative;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #140830;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.cp-btn {
   border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-radius: 8px;
+  height: 30px;
+  min-width: 32px;
+  padding: 0 9px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.cp-btn:hover {
+  background: rgba(140, 82, 255, 0.55);
+}
+
+.cp-sm {
+  font-size: 0.72rem;
+  padding: 0 7px;
+}
+
+.cp-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+.cp-seek {
+  flex: 1;
+  min-width: 60px;
+  accent-color: #8C52FF;
+  cursor: pointer;
+  height: 5px;
+}
+
+/* ---- Student Activity Submissions & Admin Review ---- */
+.file-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 20px 14px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(140, 82, 255, 0.34);
+  background: #faf8ff;
+  color: var(--deep-purple);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.file-dropzone:hover {
+  background: #f3ecff;
+  border-color: var(--purple);
+}
+
+.att-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.att-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f5f2fc;
+  border: 1px solid rgba(140, 82, 255, 0.2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: none;
+  max-width: 240px;
+}
+
+.att-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.att-chip button {
+  border: 0;
+  background: transparent;
+  color: #be123c;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.submissions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sub-card {
+  padding: 15px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--surface-line);
+  background: #fcfbfe;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sub-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sub-act-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #f3ecff;
+  color: #6b35df;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sub-title {
+  margin: 4px 0 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.sub-meta {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.sub-notes {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.48;
+}
+
+.sub-feedback-box {
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #eefbf7;
+  border: 1px solid rgba(56, 180, 178, 0.28);
+  font-size: 0.8rem;
+  color: #115e5c;
+}
+
+.sub-admin-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(23, 0, 68, 0.06);
+}
+
+.sub-admin-review input {
+  flex: 1;
+  min-width: 200px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 0, 68, 0.13);
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--navy);
+  background: #ffffff;
 }
 
 /* ---- Toast ---- */

@@ -42,6 +42,9 @@
       stuPaySub: 'Once your payment for a month is marked Paid, all recordings & your Activity Book PDF unlock automatically.',
       stuBooksTitle: 'Activity Books (PDF + Free Home Delivery)',
       stuBooksSub: 'Included FREE with your monthly fee (Rs. 2,500/-). Once Paid, download your digital PDF here — we also post the printed A4 book free of charge.',
+      stuSubTitle: 'My Activity Uploads',
+      stuSubSub: 'Upload photos or files of your completed activities & homework for Deshan & Theekshana to review.',
+      btnUploadAct: '+ Upload Activity',
       stuRecTitle: 'Class Recordings',
       stuRecSub: 'Watch your assigned class recordings directly inside the portal.',
       adminKicker: 'Admin Panel',
@@ -49,6 +52,7 @@
       tabStudents: 'Students',
       tabPayments: 'Payments',
       tabRecordings: 'Recordings',
+      tabActivities: 'Activities',
       tabSecurity: 'Settings',
       btnAddStudent: '+ Add Student',
       btnAddVideo: '+ Add Recording',
@@ -75,6 +79,8 @@
       noPayRowsSub: 'Try switching the payment filter above.',
       publishedRecsTitle: 'YouTube Class Recordings',
       publishedRecsSub: 'Embed unlisted YouTube videos per grade & month. Paid students unlock automatically.',
+      adminActTitle: 'Student Activity Uploads',
+      adminActSub: 'View student activity attachments, add feedback, and mark submissions as Reviewed.',
       secTitle: 'Admin Password & Security',
       secSub: 'Change your admin login password anytime. Passwords are encrypted in SQLite.',
       lblCurPw: 'Current Password',
@@ -115,6 +121,9 @@
       stuPaySub: 'ඔබේ මාසික ගෙවීම Paid ලෙස තහවුරු වූ විගස එම මාසයේ recordings සහ Activity Book PDF එක ස්වයංක්‍රීයව විවෘත වේ.',
       stuBooksTitle: 'Activity Books (PDF + නොමිලේ නිවසටම)',
       stuBooksSub: 'මාසික ගාස්තුව (රු. 2,500/-) තුළම නොමිලේ ඇතුළත් වේ. ගෙවීම තහවුරු වූ පසු PDF එක මෙතැනින් බාගන්න — මුද්‍රිත A4 පොතද නොමිලේ නිවසටම එවනු ලැබේ.',
+      stuSubTitle: 'මගේ Activity Uploads',
+      stuSubSub: 'ඔබ සම්පූර්ණ කළ activities සහ homework වල ඡායාරූප හෝ ගොනු ගුරුවරුන් වෙත upload කරන්න.',
+      btnUploadAct: '+ Activity Upload කරන්න',
       stuRecTitle: 'පන්ති පටිගත කිරීම්',
       stuRecSub: 'ඔබේ පන්තියේ YouTube පටිගත කිරීම් මෙතැනින් නරඹන්න.',
       adminKicker: 'Admin පාලන පුවරුව',
@@ -122,6 +131,7 @@
       tabStudents: 'සිසුන්',
       tabPayments: 'ගෙවීම්',
       tabRecordings: 'Recordings',
+      tabActivities: 'Activities',
       tabSecurity: 'සැකසුම්',
       btnAddStudent: '+ සිසුවෙකු එකතු කරන්න',
       btnAddVideo: '+ Recording එකක්',
@@ -148,6 +158,8 @@
       noPayRowsSub: 'ඉහත පෙරහන වෙනස් කර බලන්න.',
       publishedRecsTitle: 'YouTube පන්ති Recordings',
       publishedRecsSub: 'Unlisted YouTube වීඩියෝ පන්ති අනුව එකතු කරන්න.',
+      adminActTitle: 'සිසුන්ගේ Activity Uploads',
+      adminActSub: 'සිසුන් upload කළ activities පරීක්ෂා කර ප්‍රතිචාර (feedback) එක් කරන්න.',
       secTitle: 'Admin මුරපදය සහ ආරක්ෂාව',
       secSub: 'ඕනෑම වේලාවක Admin මුරපදය වෙනස් කරන්න.',
       lblCurPw: 'වත්මන් මුරපදය',
@@ -385,15 +397,16 @@
         return r.grade_group === 'all' || (curUser.grade_group !== 'unassigned' && r.grade_group === curUser.grade_group);
       }).map(function (r) {
         var ps = (db.payments[curUser.id + ':' + r.month_key] || {}).status || 'unpaid';
-        var unlocked = !!r.is_free || ps === 'paid' || curUser.role === 'admin';
+        var unlocked = ps === 'paid' || curUser.role === 'admin';
         var mo = monthMap[r.month_key] || {};
         return Object.assign({}, r, {
           month_label_en: mo.label_en || r.month_key,
           month_label_si: mo.label_si || r.month_key,
+          is_free: false,
           payment_status: ps,
           locked: !unlocked,
           youtube_id: unlocked ? r.youtube_id : null,
-          youtube_url: unlocked ? r.youtube_url : null,
+          youtube_url: null,
         });
       });
       var stuBooks = (db.books || getStaticSeed().books).filter(function (b) {
@@ -408,7 +421,47 @@
           download_url: unlocked ? '#static-pdf' : null,
         });
       });
-      return { user: safeUser(curUser), payments: pays, books: stuBooks, recordings: recs };
+      var stuSubs = (db.submissions || []).filter(function (s) { return s.student_id === curUser.id; }).map(function (s) {
+        var mo = monthMap[s.month_key] || {};
+        return Object.assign({}, s, { month_label_en: mo.label_en || s.month_key, month_label_si: mo.label_si || s.month_key });
+      });
+      return { user: safeUser(curUser), payments: pays, books: stuBooks, recordings: recs, submissions: stuSubs };
+    }
+    if (path === '/api/student/submissions' && method === 'POST') {
+      if (!curUser) throw new Error('Please sign in first.');
+      if (!body.activity_number || !body.title || !(body.files && body.files.length)) throw new Error('Activity number, title, and at least one attachment are required.');
+      db.submissions = db.submissions || [];
+      db.nextSubId = db.nextSubId || 1;
+      var subItem = {
+        id: db.nextSubId++,
+        student_id: curUser.id,
+        student_name: curUser.full_name,
+        student_code: curUser.student_code,
+        grade_group: curUser.grade_group,
+        month_key: body.month_key || 'month-01',
+        activity_number: body.activity_number.trim(),
+        title: body.title.trim(),
+        notes: (body.notes || '').trim(),
+        status: 'submitted',
+        teacher_feedback: '',
+        attachments: body.files.map(function (f) { return { name: f.name, mime: f.type || '', size: (f.data_base64 || '').length, url: f.data_base64 || '#' }; }),
+        created_at: now,
+      };
+      db.submissions.unshift(subItem);
+      saveStaticDB(db);
+      return { ok: true, id: subItem.id };
+    }
+    var subDelM = path.match(/^\/api\/submissions\/(\d+)$/);
+    if (subDelM && method === 'DELETE') {
+      if (!curUser) throw new Error('Please sign in first.');
+      var sdid = Number(subDelM[1]);
+      db.submissions = (db.submissions || []).filter(function (s) {
+        if (s.id !== sdid) return true;
+        if (curUser.role !== 'admin' && s.student_id !== curUser.id) return true;
+        return false;
+      });
+      saveStaticDB(db);
+      return { ok: true };
     }
     if (path === '/api/student/payment-claim' && method === 'POST') {
       if (!curUser) throw new Error('Please sign in first.');
@@ -442,7 +495,23 @@
         var mo = monthMap[r.month_key] || {};
         return Object.assign({}, r, { month_label_en: mo.label_en || r.month_key, month_label_si: mo.label_si || r.month_key });
       });
-      return { admin: safeUser(curUser), selected_month: selM, counts: counts, months: db.months, books: db.books || getStaticSeed().books, students: stuOut, recordings: recsOut };
+      var allSubs = (db.submissions || []).map(function (s) {
+        var mo = monthMap[s.month_key] || {};
+        return Object.assign({}, s, { month_label_en: mo.label_en || s.month_key, month_label_si: mo.label_si || s.month_key });
+      });
+      counts.pending_submissions = allSubs.filter(function (s) { return s.status === 'submitted'; }).length;
+      counts.total_submissions = allSubs.length;
+      return { admin: safeUser(curUser), selected_month: selM, counts: counts, months: db.months, books: db.books || getStaticSeed().books, students: stuOut, recordings: recsOut, submissions: allSubs };
+    }
+    var subUpdM = path.match(/^\/api\/admin\/submissions\/(\d+)$/);
+    if (subUpdM && method === 'PUT') {
+      var suid = Number(subUpdM[1]);
+      var foundS = (db.submissions || []).find(function (s) { return s.id === suid; });
+      if (!foundS) throw new Error('Submission not found.');
+      if (body.status) foundS.status = body.status;
+      if (body.teacher_feedback != null) foundS.teacher_feedback = body.teacher_feedback.trim();
+      saveStaticDB(db);
+      return { ok: true };
     }
     if (path === '/api/admin/students' && method === 'POST') {
       var sem = (body.email || '').trim().toLowerCase();
@@ -571,23 +640,152 @@
     }
   }
 
-  /* ==================== MODALS ==================== */
+  /* ==================== PROTECTED YOUTUBE PLAYER + ROAMING WATERMARK ==================== */
+  var ytPlayer = null;
+  var ytTickTimer = null;
+  var wmTimer = null;
+  var ytApiPromise = null;
+  var ytSpeeds = [1, 1.25, 1.5, 2];
+  var ytSpeedIdx = 0;
+
+  function loadYouTubeApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (ytApiPromise) return ytApiPromise;
+    ytApiPromise = new Promise(function (resolve) {
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === 'function') prev();
+        resolve();
+      };
+      var tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      document.head.appendChild(tag);
+    });
+    return ytApiPromise;
+  }
+
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function moveWatermark() {
+    var wm = $('yt-watermark');
+    if (!wm) return;
+    var left = 6 + Math.floor(Math.random() * 52);
+    var top = 10 + Math.floor(Math.random() * 68);
+    wm.style.left = left + '%';
+    wm.style.top = top + '%';
+  }
+
+  function startWatermarkDrift() {
+    stopWatermarkDrift();
+    var wm = $('yt-watermark');
+    if (wm) {
+      var suffix = state.user && state.user.role === 'student' ? ' · ' + state.user.student_code : '';
+      wm.textContent = 'AI for Kids by Deshan & Theekshana' + suffix;
+      moveWatermark();
+    }
+    wmTimer = setInterval(moveWatermark, 4200);
+  }
+
+  function stopWatermarkDrift() {
+    if (wmTimer) {
+      clearInterval(wmTimer);
+      wmTimer = null;
+    }
+  }
+
+  function destroyYtPlayer() {
+    stopWatermarkDrift();
+    if (ytTickTimer) {
+      clearInterval(ytTickTimer);
+      ytTickTimer = null;
+    }
+    if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+      try { ytPlayer.destroy(); } catch (e) {}
+    }
+    ytPlayer = null;
+    var wrap = $('protected-player-shell');
+    if (wrap) {
+      var hostParent = wrap.querySelector('.video-embed-wrap');
+      if (hostParent) {
+        var oldIframe = hostParent.querySelector('iframe, #yt-player-host');
+        if (oldIframe) oldIframe.remove();
+        var fresh = document.createElement('div');
+        fresh.id = 'yt-player-host';
+        hostParent.insertBefore(fresh, hostParent.firstChild);
+      }
+    }
+  }
+
+  function updatePlayerPlayUi(isPlaying) {
+    var btn = $('cp-play');
+    var cover = $('yt-pause-cover');
+    if (btn) btn.textContent = isPlaying ? '❚❚' : '▶';
+    if (cover) cover.classList.toggle('hidden', !!isPlaying);
+  }
+
   function openVideoModal(rec) {
     if (!rec || !rec.youtube_id) return;
+    destroyYtPlayer();
+    ytSpeedIdx = 0;
+    $('cp-speed').textContent = '1x';
+    $('cp-time').textContent = '0:00 / 0:00';
+    $('cp-seek').value = '0';
+    updatePlayerPlayUi(false);
+
     $('video-modal-title').textContent = rec.title;
     var mLabel = state.lang === 'si' ? (rec.month_label_si || rec.month_label_en) : rec.month_label_en;
     $('video-modal-tags').innerHTML =
       '<span class="meta-pill ' + gradeTone(rec.grade_group) + '">' + esc(gradeLabel(rec.grade_group)) + '</span>' +
       '<span class="meta-pill">' + esc(mLabel) + '</span>' +
       '<span class="meta-pill">' + esc(rec.week_label) + '</span>' +
-      (rec.is_free ? '<span class="meta-pill paid">Free</span>' : '');
+      '<span class="meta-pill paid">Protected Playback</span>';
     $('video-modal-desc').textContent = rec.description || '';
-    $('video-embed-container').innerHTML =
-      '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(rec.youtube_id) + '?rel=0&modestbranding=1" ' +
-      'title="' + esc(rec.title) + '" ' +
-      'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-      'allowfullscreen></iframe>';
     $('video-modal').classList.remove('hidden');
+    startWatermarkDrift();
+
+    loadYouTubeApi().then(function () {
+      if ($('video-modal').classList.contains('hidden')) return;
+      ytPlayer = new window.YT.Player('yt-player-host', {
+        host: 'https://www.youtube-nocookie.com',
+        videoId: rec.youtube_id,
+        playerVars: {
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          modestbranding: 1,
+          rel: 0,
+          iv_load_policy: 3,
+          playsinline: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: function (ev) {
+            try { ev.target.playVideo(); } catch (e) {}
+            ytTickTimer = setInterval(function () {
+              if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+              var cur = ytPlayer.getCurrentTime() || 0;
+              var dur = ytPlayer.getDuration() || 0;
+              $('cp-time').textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+              if (dur > 0) $('cp-seek').value = String(((cur / dur) * 100).toFixed(2));
+            }, 400);
+          },
+          onStateChange: function (ev) {
+            var st = ev.data;
+            if (st === window.YT.PlayerState.PLAYING) {
+              updatePlayerPlayUi(true);
+            } else if (st === window.YT.PlayerState.PAUSED || st === window.YT.PlayerState.ENDED) {
+              updatePlayerPlayUi(false);
+            }
+          },
+        },
+      });
+    });
   }
 
   function closeModal(id) {
@@ -595,7 +793,10 @@
     if (!modal) return;
     modal.classList.add('hidden');
     if (id === 'video-modal') {
-      $('video-embed-container').innerHTML = '';
+      if (document.fullscreenElement) {
+        try { document.exitFullscreen(); } catch (e) {}
+      }
+      destroyYtPlayer();
     }
   }
 
@@ -620,7 +821,6 @@
       $('rec-week').value = rec.week_label;
       $('rec-date').value = rec.recorded_date || '';
       $('rec-desc').value = rec.description || '';
-      $('rec-is-free').checked = !!rec.is_free;
       $('btn-save-rec').textContent = 'Save Changes';
     } else {
       $('rec-edit-id').value = '';
@@ -793,6 +993,46 @@
       }
     }
 
+    var subList = $('stu-submissions-list');
+    if (subList) {
+      var subs = d.submissions || [];
+      if (subs.length === 0) {
+        subList.innerHTML =
+          '<div class="empty-box">' +
+            '<strong>' + (state.lang === 'si' ? 'තවම activities upload කර නැත' : 'No activity uploads yet') + '</strong>' +
+            '<p>' + (state.lang === 'si' ? 'ඉහත "+ Activity Upload කරන්න" ක්ලික් කර ඔබේ activity අංකය, මාතෘකාව සහ ගොනු upload කරන්න.' : 'Click "+ Upload Activity" above to submit your activity number, title, and photos or files.') + '</p>' +
+          '</div>';
+      } else {
+        subList.innerHTML = subs.map(function (s) {
+          var mLabel = state.lang === 'si' ? (s.month_label_si || s.month_label_en) : s.month_label_en;
+          var attsHtml = (s.attachments || []).map(function (a) {
+            return '<a class="att-chip" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">📎 <span>' + esc(a.name) + '</span></a>';
+          }).join('');
+          return (
+            '<article class="sub-card">' +
+              '<div class="sub-card-top">' +
+                '<div>' +
+                  '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+                    '<span class="sub-act-badge">' + esc(s.activity_number) + '</span>' +
+                    '<span class="meta-pill">' + esc(mLabel) + '</span>' +
+                    '<span class="meta-pill ' + (s.status === 'reviewed' ? 'paid' : 'pending') + '">' +
+                      (s.status === 'reviewed' ? (state.lang === 'si' ? '✓ පරීක්ෂා කළා' : '✓ Reviewed') : (state.lang === 'si' ? 'යොමු කළා' : 'Submitted')) +
+                    '</span>' +
+                  '</div>' +
+                  '<h3 class="sub-title">' + esc(s.title) + '</h3>' +
+                  '<div class="sub-meta">' + esc((s.created_at || '').slice(0, 10)) + '</div>' +
+                '</div>' +
+                (s.status !== 'reviewed' ? '<button type="button" class="btn-mini danger-btn" data-del-sub="' + s.id + '">Delete</button>' : '') +
+              '</div>' +
+              (s.notes ? '<p class="sub-notes">' + esc(s.notes) + '</p>' : '') +
+              '<div class="att-chips">' + attsHtml + '</div>' +
+              (s.teacher_feedback ? '<div class="sub-feedback-box"><strong>Teacher Feedback:</strong> ' + esc(s.teacher_feedback) + '</div>' : '') +
+            '</article>'
+          );
+        }).join('');
+      }
+    }
+
     var rGrid = $('stu-recordings-grid');
     if (recs.length === 0) {
       rGrid.innerHTML =
@@ -927,7 +1167,7 @@
     document.querySelectorAll('[data-admin-tab]').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-admin-tab') === tab);
     });
-    ['students', 'payments', 'recordings', 'settings'].forEach(function (t) {
+    ['students', 'payments', 'recordings', 'activities', 'settings'].forEach(function (t) {
       var panel = $('admin-tab-' + t);
       if (panel) panel.classList.toggle('hidden', t !== tab);
     });
@@ -943,6 +1183,20 @@
     $('admin-email-pill').textContent = d.admin.email;
     $('nav-count-students').textContent = c.total_students;
     $('nav-count-recs').textContent = c.total_recordings;
+
+    var subBadge = $('nav-count-subs');
+    if (subBadge) {
+      var pSubs = c.pending_submissions || 0;
+      if (pSubs > 0) {
+        subBadge.textContent = pSubs;
+        subBadge.className = 'nav-count warn';
+      } else if ((c.total_submissions || 0) > 0) {
+        subBadge.textContent = c.total_submissions;
+        subBadge.className = 'nav-count';
+      } else {
+        subBadge.classList.add('hidden');
+      }
+    }
 
     var pendBadge = $('nav-count-pending');
     if (c.pending_month > 0) {
@@ -969,6 +1223,64 @@
     renderAdminStudentsTable();
     renderAdminPaymentsTable();
     renderAdminRecordingsGrid();
+    renderAdminSubmissionsList();
+  }
+
+  function renderAdminSubmissionsList() {
+    var d = state.adminData;
+    var container = $('admin-submissions-list');
+    if (!d || !container) return;
+    var q = ($('sub-search').value || '').trim().toLowerCase();
+    var gf = $('sub-grade-filter').value || 'all';
+    var sf = $('sub-status-filter').value || 'all';
+
+    var list = (d.submissions || []).filter(function (s) {
+      if (gf !== 'all' && s.grade_group !== gf) return false;
+      if (sf !== 'all' && s.status !== sf) return false;
+      if (!q) return true;
+      var hay = (s.student_name + ' ' + s.student_code + ' ' + s.activity_number + ' ' + s.title).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    if (list.length === 0) {
+      container.innerHTML =
+        '<div class="empty-box">' +
+          '<strong>No activity uploads yet</strong>' +
+          '<p>When students upload their completed activities with attachments from their dashboard, they will appear here for review.</p>' +
+        '</div>';
+      return;
+    }
+
+    container.innerHTML = list.map(function (s) {
+      var mLabel = state.lang === 'si' ? (s.month_label_si || s.month_label_en) : s.month_label_en;
+      var attsHtml = (s.attachments || []).map(function (a) {
+        return '<a class="att-chip" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">📎 <span>' + esc(a.name) + '</span></a>';
+      }).join('');
+
+      return (
+        '<article class="sub-card">' +
+          '<div class="sub-card-top">' +
+            '<div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+                '<span class="sub-act-badge">' + esc(s.activity_number) + '</span>' +
+                '<span class="meta-pill ' + gradeTone(s.grade_group) + '">' + esc(gradeLabel(s.grade_group)) + '</span>' +
+                '<span class="meta-pill">' + esc(mLabel) + '</span>' +
+                '<span class="meta-pill ' + (s.status === 'reviewed' ? 'paid' : 'pending') + '">' + (s.status === 'reviewed' ? '✓ Reviewed' : 'Needs Review') + '</span>' +
+              '</div>' +
+              '<h3 class="sub-title">' + esc(s.title) + '</h3>' +
+              '<div class="sub-meta"><strong>' + esc(s.student_name) + '</strong> (' + esc(s.student_code) + ') · ' + esc((s.created_at || '').slice(0, 10)) + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn-mini danger-btn" data-admin-del-sub="' + s.id + '">Delete</button>' +
+          '</div>' +
+          (s.notes ? '<p class="sub-notes">' + esc(s.notes) + '</p>' : '') +
+          '<div class="att-chips">' + attsHtml + '</div>' +
+          '<div class="sub-admin-review">' +
+            '<input type="text" id="sub-fb-' + s.id + '" value="' + esc(s.teacher_feedback || '') + '" placeholder="Write encouraging feedback for student..." />' +
+            '<button type="button" class="btn-mini paid-btn" data-review-sub="' + s.id + '">✓ Save &amp; Mark Reviewed</button>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
   }
 
   function renderAdminStudentsTable() {
@@ -1283,7 +1595,163 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        ['video-modal', 'recording-modal', 'student-modal', 'pay-claim-modal', 'pw-modal'].forEach(closeModal);
+        ['video-modal', 'recording-modal', 'student-modal', 'pay-claim-modal', 'pw-modal', 'submission-modal'].forEach(closeModal);
+      }
+    });
+
+    // Anti-right-click / anti-copy protection on protected video modal
+    ['protected-player-shell', 'video-modal'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    });
+
+    // Custom YouTube Player Controls
+    function toggleYtPlay() {
+      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
+      var st = ytPlayer.getPlayerState();
+      if (st === window.YT.PlayerState.PLAYING) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
+      }
+    }
+
+    $('yt-shield').addEventListener('click', toggleYtPlay);
+    $('yt-big-play').addEventListener('click', toggleYtPlay);
+    $('cp-play').addEventListener('click', toggleYtPlay);
+
+    $('cp-back10').addEventListener('click', function () {
+      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+      ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 10), true);
+    });
+
+    $('cp-fwd10').addEventListener('click', function () {
+      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+      var dur = ytPlayer.getDuration() || 0;
+      ytPlayer.seekTo(Math.min(dur, ytPlayer.getCurrentTime() + 10), true);
+    });
+
+    $('cp-seek').addEventListener('input', function () {
+      if (!ytPlayer || typeof ytPlayer.getDuration !== 'function') return;
+      var dur = ytPlayer.getDuration() || 0;
+      if (dur > 0) ytPlayer.seekTo((Number(this.value) / 100) * dur, true);
+    });
+
+    $('cp-speed').addEventListener('click', function () {
+      if (!ytPlayer || typeof ytPlayer.setPlaybackRate !== 'function') return;
+      ytSpeedIdx = (ytSpeedIdx + 1) % ytSpeeds.length;
+      var rate = ytSpeeds[ytSpeedIdx];
+      ytPlayer.setPlaybackRate(rate);
+      this.textContent = rate + 'x';
+    });
+
+    $('cp-mute').addEventListener('click', function () {
+      if (!ytPlayer || typeof ytPlayer.isMuted !== 'function') return;
+      if (ytPlayer.isMuted()) {
+        ytPlayer.unMute();
+        this.textContent = '🔊';
+      } else {
+        ytPlayer.mute();
+        this.textContent = '🔇';
+      }
+    });
+
+    $('cp-fs').addEventListener('click', function () {
+      var shell = $('protected-player-shell');
+      if (!shell) return;
+      if (!document.fullscreenElement) {
+        if (shell.requestFullscreen) shell.requestFullscreen();
+        else if (shell.webkitRequestFullscreen) shell.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    });
+
+    // Student Activity Upload Modal & Multi-File Picker
+    var pendingUploadFiles = [];
+    function renderSelectedFileChips() {
+      var box = $('sub-file-chips');
+      if (!box) return;
+      box.innerHTML = pendingUploadFiles.map(function (f, idx) {
+        var kb = Math.max(1, Math.round(f.size / 1024));
+        return '<span class="att-chip"><span>' + esc(f.name) + ' (' + kb + ' KB)</span><button type="button" data-rm-file="' + idx + '" aria-label="Remove">×</button></span>';
+      }).join('');
+    }
+
+    $('btn-open-upload-activity').addEventListener('click', function () {
+      $('student-submission-form').reset();
+      pendingUploadFiles = [];
+      renderSelectedFileChips();
+      var mSel = $('sub-month');
+      var months = (state.studentData && state.studentData.payments) || state.months || [];
+      mSel.innerHTML = months.map(function (m) {
+        return '<option value="' + esc(m.month_key) + '">' + esc(monthLabel(m)) + '</option>';
+      }).join('');
+      $('submission-modal').classList.remove('hidden');
+      $('sub-act-no').focus();
+    });
+
+    $('sub-files').addEventListener('change', function () {
+      var chosen = Array.from(this.files || []);
+      chosen.forEach(function (file) {
+        if (pendingUploadFiles.length >= 5) return;
+        if (file.size > 8 * 1024 * 1024) {
+          showToast(file.name + ' is over 8 MB', true);
+          return;
+        }
+        pendingUploadFiles.push(file);
+      });
+      this.value = '';
+      renderSelectedFileChips();
+    });
+
+    $('sub-file-chips').addEventListener('click', function (e) {
+      var rm = e.target.closest('[data-rm-file]');
+      if (!rm) return;
+      pendingUploadFiles.splice(Number(rm.getAttribute('data-rm-file')), 1);
+      renderSelectedFileChips();
+    });
+
+    function fileToBase64(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () { resolve({ name: file.name, type: file.type, data_base64: reader.result }); };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    $('student-submission-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (pendingUploadFiles.length === 0) {
+        showToast('Please attach at least one photo or file.', true);
+        return;
+      }
+      var btn = $('btn-submit-activity');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+      try {
+        var encoded = await Promise.all(pendingUploadFiles.map(fileToBase64));
+        await api('/api/student/submissions', {
+          method: 'POST',
+          body: JSON.stringify({
+            month_key: $('sub-month').value,
+            activity_number: $('sub-act-no').value.trim(),
+            title: $('sub-title').value.trim(),
+            notes: $('sub-notes').value.trim(),
+            files: encoded,
+          }),
+        });
+        closeModal('submission-modal');
+        await loadStudentDashboard();
+        showToast('Activity uploaded successfully!');
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload Activity';
       }
     });
 
@@ -1310,6 +1778,18 @@
       var staticDl = e.target.closest('[data-static-book-dl]');
       if (staticDl) {
         showToast('Protected 41-page PDF downloads work on the live portal server (python3 server.py 8092).');
+        return;
+      }
+      var delSub = e.target.closest('[data-del-sub]');
+      if (delSub) {
+        var sid = Number(delSub.getAttribute('data-del-sub'));
+        if (!confirm('Remove this uploaded activity?')) return;
+        api('/api/submissions/' + sid, { method: 'DELETE' }).then(function () {
+          loadStudentDashboard();
+          showToast('Activity upload removed');
+        }).catch(function (err) {
+          showToast(err.message, true);
+        });
       }
     });
 
@@ -1571,7 +2051,7 @@
         week_label: $('rec-week').value,
         recorded_date: $('rec-date').value,
         description: $('rec-desc').value.trim(),
-        is_free: $('rec-is-free').checked,
+        is_free: false,
       };
       try {
         if (editId) {
@@ -1612,6 +2092,45 @@
           await api('/api/admin/recordings/' + did, { method: 'DELETE' });
           await loadAdminDashboard();
           showToast('Recording deleted');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    });
+
+    // Admin Activities filters & review actions
+    $('sub-search').addEventListener('input', renderAdminSubmissionsList);
+    $('sub-grade-filter').addEventListener('change', renderAdminSubmissionsList);
+    $('sub-status-filter').addEventListener('change', renderAdminSubmissionsList);
+
+    $('admin-submissions-list').addEventListener('click', async function (e) {
+      var revBtn = e.target.closest('[data-review-sub]');
+      if (revBtn) {
+        var sid = Number(revBtn.getAttribute('data-review-sub'));
+        var fb = $('sub-fb-' + sid);
+        try {
+          await api('/api/admin/submissions/' + sid, {
+            method: 'PUT',
+            body: JSON.stringify({
+              status: 'reviewed',
+              teacher_feedback: fb ? fb.value.trim() : '',
+            }),
+          });
+          await loadAdminDashboard();
+          showToast('Marked Reviewed & feedback saved!');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+        return;
+      }
+      var delBtn = e.target.closest('[data-admin-del-sub]');
+      if (delBtn) {
+        var did = Number(delBtn.getAttribute('data-admin-del-sub'));
+        if (!confirm('Delete this student activity submission?')) return;
+        try {
+          await api('/api/submissions/' + did, { method: 'DELETE' });
+          await loadAdminDashboard();
+          showToast('Submission deleted');
         } catch (err) {
           showToast(err.message, true);
         }

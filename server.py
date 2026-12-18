@@ -9,6 +9,7 @@ Zero-dependency Python 3 + SQLite server serving:
   - YouTube Class Recording Management & Embedded Playback
 """
 
+import base64
 import hashlib
 import hmac
 import http.cookies
@@ -28,7 +29,9 @@ from urllib.parse import parse_qs, urlparse
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 BOOKS_DIR = DATA_DIR / "books"
+SUBMISSIONS_DIR = DATA_DIR / "submissions"
 DB_PATH = DATA_DIR / "portal.db"
+ALLOWED_UPLOAD_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf", ".doc", ".docx", ".txt", ".zip", ".ppt", ".pptx"}
 SESSION_COOKIE = "afk_session"
 SESSION_DAYS = 7
 DEFAULT_ADMIN_EMAIL = "aidteducation@gmail.com"
@@ -190,6 +193,20 @@ def init_db() -> None:
                 created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
                 created_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS submissions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                month_key TEXT NOT NULL REFERENCES months(month_key) ON DELETE RESTRICT,
+                activity_number TEXT NOT NULL,
+                title TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                attachments_json TEXT NOT NULL DEFAULT '[]',
+                status TEXT NOT NULL DEFAULT 'submitted' CHECK(status IN ('submitted', 'reviewed')),
+                teacher_feedback TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
             """
         )
 
@@ -287,11 +304,11 @@ class PortalHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _read_json(self) -> dict:
+    def _read_json(self, max_bytes: int = 256 * 1024) -> dict:
         length = int(self.headers.get("Content-Length", "0") or 0)
         if length <= 0:
             return {}
-        if length > 256 * 1024:
+        if length > max_bytes:
             raise ValueError("Payload too large")
         raw = self.rfile.read(length)
         return json.loads(raw.decode("utf-8"))
@@ -460,6 +477,49 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             self.wfile.write(chunk)
                     return
 
+                m_sub_file = re.fullmatch(r"/api/submissions/file/(\d+)/(\d+)", path)
+                if m_sub_file:
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    sub_id = int(m_sub_file.group(1))
+                    file_idx = int(m_sub_file.group(2))
+                    sub = conn.execute("SELECT * FROM submissions WHERE id = ?", (sub_id,)).fetchone()
+                    if not sub:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Submission not found."})
+                        return
+                    if user["role"] != "admin" and sub["student_id"] != user["id"]:
+                        self._send_json(HTTPStatus.FORBIDDEN, {"error": "Access denied."})
+                        return
+                    try:
+                        atts = json.loads(sub["attachments_json"] or "[]")
+                    except Exception:
+                        atts = []
+                    if file_idx < 0 or file_idx >= len(atts):
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Attachment not found."})
+                        return
+                    att = atts[file_idx]
+                    fpath = (SUBMISSIONS_DIR / att["stored_path"]).resolve()
+                    if not str(fpath).startswith(str(SUBMISSIONS_DIR.resolve())) or not fpath.is_file():
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "File missing on server."})
+                        return
+                    ctype = att.get("mime") or mimetypes.guess_type(att["name"])[0] or "application/octet-stream"
+                    disp = "inline" if ctype.startswith("image/") or ctype == "application/pdf" else "attachment"
+                    safe_dl = re.sub(r'[^A-Za-z0-9._ -]', '_', att["name"])
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Disposition", f'{disp}; filename="{safe_dl}"')
+                    self.send_header("Content-Length", str(fpath.stat().st_size))
+                    self.send_header("Cache-Control", "private, no-store")
+                    self.end_headers()
+                    with open(fpath, "rb") as fh:
+                        while True:
+                            chunk = fh.read(65536)
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                    return
+
                 if path == "/api/student/dashboard":
                     user = self._require_auth(conn)
                     if not user:
@@ -507,7 +567,8 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     recordings_out = []
                     for r in rec_rows:
                         p_status = pay_map.get(r["month_key"], {}).get("status", "unpaid")
-                        unlocked = bool(r["is_free"]) or (p_status == "paid") or (user["role"] == "admin")
+                        # Strict paid-only lock: ONLY paid students (or admin) can watch recordings
+                        unlocked = (p_status == "paid") or (user["role"] == "admin")
                         item = {
                             "id": r["id"],
                             "title": r["title"],
@@ -518,12 +579,12 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "month_label_si": r["month_label_si"],
                             "week_label": r["week_label"],
                             "recorded_date": r["recorded_date"],
-                            "is_free": bool(r["is_free"]),
+                            "is_free": False,
                             "payment_status": p_status,
                             "locked": not unlocked,
-                            # Server-side payment gating: never expose YouTube ID/URL when locked
+                            # Server-side payment gating: never expose YouTube ID when locked, never expose external YouTube URL
                             "youtube_id": r["youtube_id"] if unlocked else None,
-                            "youtube_url": r["youtube_url"] if unlocked else None,
+                            "youtube_url": None,
                         }
                         recordings_out.append(item)
 
@@ -552,6 +613,42 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "download_url": f'/api/books/download?month={b["month_key"]}' if unlocked else None,
                         })
 
+                    sub_rows = conn.execute(
+                        """
+                        SELECT s.*, m.label_en AS month_label_en, m.label_si AS month_label_si
+                        FROM submissions s
+                        JOIN months m ON m.month_key = s.month_key
+                        WHERE s.student_id = ?
+                        ORDER BY s.created_at DESC, s.id DESC
+                        """,
+                        (user["id"],),
+                    ).fetchall()
+                    submissions_out = []
+                    for sr in sub_rows:
+                        atts_raw = json.loads(sr["attachments_json"] or "[]")
+                        atts_out = [
+                            {
+                                "name": a["name"],
+                                "mime": a.get("mime", ""),
+                                "size": a.get("size", 0),
+                                "url": f'/api/submissions/file/{sr["id"]}/{idx}',
+                            }
+                            for idx, a in enumerate(atts_raw)
+                        ]
+                        submissions_out.append({
+                            "id": sr["id"],
+                            "month_key": sr["month_key"],
+                            "month_label_en": sr["month_label_en"],
+                            "month_label_si": sr["month_label_si"],
+                            "activity_number": sr["activity_number"],
+                            "title": sr["title"],
+                            "notes": sr["notes"],
+                            "status": sr["status"],
+                            "teacher_feedback": sr["teacher_feedback"],
+                            "attachments": atts_out,
+                            "created_at": sr["created_at"],
+                        })
+
                     self._send_json(
                         HTTPStatus.OK,
                         {
@@ -559,6 +656,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "payments": payments_list,
                             "books": books_out,
                             "recordings": recordings_out,
+                            "submissions": submissions_out,
                         },
                     )
                     return
@@ -645,6 +743,52 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "download_url": f'/api/books/download?month={b["month_key"]}&grade={b["grade_group"]}',
                         })
 
+                    sub_rows_all = conn.execute(
+                        """
+                        SELECT s.*, u.full_name AS student_name, u.student_code, u.grade_group, u.phone AS student_phone,
+                               m.label_en AS month_label_en, m.label_si AS month_label_si
+                        FROM submissions s
+                        JOIN users u ON u.id = s.student_id
+                        JOIN months m ON m.month_key = s.month_key
+                        ORDER BY CASE WHEN s.status = 'submitted' THEN 0 ELSE 1 END, s.created_at DESC, s.id DESC
+                        """
+                    ).fetchall()
+                    submissions_admin = []
+                    pending_subs = 0
+                    for sr in sub_rows_all:
+                        if sr["status"] == "submitted":
+                            pending_subs += 1
+                        atts_raw = json.loads(sr["attachments_json"] or "[]")
+                        atts_out = [
+                            {
+                                "name": a["name"],
+                                "mime": a.get("mime", ""),
+                                "size": a.get("size", 0),
+                                "url": f'/api/submissions/file/{sr["id"]}/{idx}',
+                            }
+                            for idx, a in enumerate(atts_raw)
+                        ]
+                        submissions_admin.append({
+                            "id": sr["id"],
+                            "student_id": sr["student_id"],
+                            "student_name": sr["student_name"],
+                            "student_code": sr["student_code"],
+                            "grade_group": sr["grade_group"],
+                            "student_phone": sr["student_phone"],
+                            "month_key": sr["month_key"],
+                            "month_label_en": sr["month_label_en"],
+                            "month_label_si": sr["month_label_si"],
+                            "activity_number": sr["activity_number"],
+                            "title": sr["title"],
+                            "notes": sr["notes"],
+                            "status": sr["status"],
+                            "teacher_feedback": sr["teacher_feedback"],
+                            "attachments": atts_out,
+                            "created_at": sr["created_at"],
+                        })
+                    counts["pending_submissions"] = pending_subs
+                    counts["total_submissions"] = len(submissions_admin)
+
                     self._send_json(
                         HTTPStatus.OK,
                         {
@@ -655,6 +799,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "books": books_admin,
                             "students": students_out,
                             "recordings": recordings_out,
+                            "submissions": submissions_admin,
                         },
                     )
                     return
@@ -666,9 +811,10 @@ class PortalHandler(SimpleHTTPRequestHandler):
     # ------------------------- API POST -------------------------
     def _handle_api_post(self, path: str):
         try:
-            body = self._read_json()
+            limit = 20 * 1024 * 1024 if path == "/api/student/submissions" else 256 * 1024
+            body = self._read_json(max_bytes=limit)
         except Exception:
-            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body."})
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body or file too large (max 15 MB total)."})
             return
 
         try:
@@ -768,6 +914,31 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     self._send_json(HTTPStatus.OK, {"ok": True})
                     return
 
+                m_sub_del = re.fullmatch(r"/api/submissions/(\d+)", path)
+                if m_sub_del:
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    sub_id = int(m_sub_del.group(1))
+                    row = conn.execute("SELECT * FROM submissions WHERE id = ?", (sub_id,)).fetchone()
+                    if not row:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Submission not found."})
+                        return
+                    if user["role"] != "admin" and row["student_id"] != user["id"]:
+                        self._send_json(HTTPStatus.FORBIDDEN, {"error": "Access denied."})
+                        return
+                    try:
+                        for a in json.loads(row["attachments_json"] or "[]"):
+                            fp = (SUBMISSIONS_DIR / a["stored_path"]).resolve()
+                            if str(fp).startswith(str(SUBMISSIONS_DIR.resolve())) and fp.is_file():
+                                fp.unlink()
+                    except Exception:
+                        pass
+                    conn.execute("DELETE FROM submissions WHERE id = ?", (sub_id,))
+                    conn.commit()
+                    self._send_json(HTTPStatus.OK, {"ok": True})
+                    return
+
                 if path == "/api/student/payment-claim":
                     user = self._require_auth(conn)
                     if not user:
@@ -800,6 +971,78 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     )
                     conn.commit()
                     self._send_json(HTTPStatus.OK, {"ok": True, "status": "pending"})
+                    return
+
+                if path == "/api/student/submissions":
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    month_key = (body.get("month_key") or "month-01").strip()
+                    activity_number = (body.get("activity_number") or "").strip()[:40]
+                    title = (body.get("title") or "").strip()[:140]
+                    notes = (body.get("notes") or "").strip()[:600]
+                    files = body.get("files") or []
+
+                    if not activity_number:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter the Activity Number (e.g. Activity 01)."})
+                        return
+                    if len(title) < 2:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter an Activity Title."})
+                        return
+                    if not conn.execute("SELECT 1 FROM months WHERE month_key = ?", (month_key,)).fetchone():
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid month selected."})
+                        return
+                    if not isinstance(files, list) or len(files) == 0:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Please attach at least one file or photo of your activity."})
+                        return
+                    if len(files) > 5:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "You can upload up to 5 attachments per activity."})
+                        return
+
+                    stu_dir = SUBMISSIONS_DIR / str(user["id"])
+                    stu_dir.mkdir(parents=True, exist_ok=True)
+                    stored_atts = []
+                    for f in files:
+                        orig_name = (f.get("name") or "attachment").strip()
+                        ext = Path(orig_name).suffix.lower()
+                        if ext not in ALLOWED_UPLOAD_EXTS:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"File type '{ext or 'unknown'}' is not allowed. Upload images, PDF, DOC/DOCX, PPT, TXT, or ZIP."})
+                            return
+                        b64 = f.get("data_base64") or ""
+                        if "," in b64:
+                            b64 = b64.split(",", 1)[1]
+                        try:
+                            raw_bytes = base64.b64decode(b64, validate=True)
+                        except Exception:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"Invalid file encoding for {orig_name}."})
+                            return
+                        if len(raw_bytes) > 8 * 1024 * 1024:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"{orig_name} exceeds the 8 MB per-file limit."})
+                            return
+                        safe_stem = re.sub(r"[^A-Za-z0-9._-]", "_", Path(orig_name).stem)[:48] or "file"
+                        disk_name = f"{secrets.token_hex(6)}_{safe_stem}{ext}"
+                        disk_path = stu_dir / disk_name
+                        with open(disk_path, "wb") as out_f:
+                            out_f.write(raw_bytes)
+                        stored_atts.append({
+                            "name": orig_name[:120],
+                            "stored_path": f"{user['id']}/{disk_name}",
+                            "mime": (f.get("type") or mimetypes.guess_type(orig_name)[0] or "application/octet-stream")[:80],
+                            "size": len(raw_bytes),
+                        })
+
+                    now = utc_now()
+                    cur = conn.execute(
+                        """
+                        INSERT INTO submissions (
+                            student_id, month_key, activity_number, title, notes,
+                            attachments_json, status, teacher_feedback, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, 'submitted', '', ?, ?)
+                        """,
+                        (user["id"], month_key, activity_number, title, notes, json.dumps(stored_atts), now, now),
+                    )
+                    conn.commit()
+                    self._send_json(HTTPStatus.CREATED, {"ok": True, "id": cur.lastrowid})
                     return
 
                 if path == "/api/admin/students":
@@ -1078,6 +1321,29 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     self._send_json(HTTPStatus.OK, {"recording": out})
                     return
 
+                m_sub_upd = re.fullmatch(r"/api/admin/submissions/(\d+)", path)
+                if m_sub_upd:
+                    admin = self._require_auth(conn, role="admin")
+                    if not admin:
+                        return
+                    sub_id = int(m_sub_upd.group(1))
+                    row = conn.execute("SELECT * FROM submissions WHERE id = ?", (sub_id,)).fetchone()
+                    if not row:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Submission not found."})
+                        return
+                    status = (body.get("status") or row["status"]).strip()
+                    if status not in ("submitted", "reviewed"):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid status."})
+                        return
+                    feedback = (body.get("teacher_feedback") if "teacher_feedback" in body else row["teacher_feedback"]).strip()[:500]
+                    conn.execute(
+                        "UPDATE submissions SET status = ?, teacher_feedback = ?, updated_at = ? WHERE id = ?",
+                        (status, feedback, utc_now(), sub_id),
+                    )
+                    conn.commit()
+                    self._send_json(HTTPStatus.OK, {"ok": True, "status": status, "teacher_feedback": feedback})
+                    return
+
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "API route not found"})
         except Exception as exc:
             self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
@@ -1100,6 +1366,31 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     self._send_json(HTTPStatus.OK, {"ok": True})
                     return
 
+                m_sub_del = re.fullmatch(r"/api/submissions/(\d+)", path)
+                if m_sub_del:
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    sub_id = int(m_sub_del.group(1))
+                    row = conn.execute("SELECT * FROM submissions WHERE id = ?", (sub_id,)).fetchone()
+                    if not row:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Submission not found."})
+                        return
+                    if user["role"] != "admin" and row["student_id"] != user["id"]:
+                        self._send_json(HTTPStatus.FORBIDDEN, {"error": "Access denied."})
+                        return
+                    try:
+                        for a in json.loads(row["attachments_json"] or "[]"):
+                            fp = (SUBMISSIONS_DIR / a["stored_path"]).resolve()
+                            if str(fp).startswith(str(SUBMISSIONS_DIR.resolve())) and fp.is_file():
+                                fp.unlink()
+                    except Exception:
+                        pass
+                    conn.execute("DELETE FROM submissions WHERE id = ?", (sub_id,))
+                    conn.commit()
+                    self._send_json(HTTPStatus.OK, {"ok": True})
+                    return
+
                 m_rec = re.fullmatch(r"/api/admin/recordings/(\d+)", path)
                 if m_rec:
                     admin = self._require_auth(conn, role="admin")
@@ -1111,6 +1402,31 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     if cur.rowcount == 0:
                         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Recording not found."})
                         return
+                    self._send_json(HTTPStatus.OK, {"ok": True})
+                    return
+
+                m_sub_del = re.fullmatch(r"/api/submissions/(\d+)", path)
+                if m_sub_del:
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    sub_id = int(m_sub_del.group(1))
+                    row = conn.execute("SELECT * FROM submissions WHERE id = ?", (sub_id,)).fetchone()
+                    if not row:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Submission not found."})
+                        return
+                    if user["role"] != "admin" and row["student_id"] != user["id"]:
+                        self._send_json(HTTPStatus.FORBIDDEN, {"error": "Access denied."})
+                        return
+                    try:
+                        for a in json.loads(row["attachments_json"] or "[]"):
+                            fp = (SUBMISSIONS_DIR / a["stored_path"]).resolve()
+                            if str(fp).startswith(str(SUBMISSIONS_DIR.resolve())) and fp.is_file():
+                                fp.unlink()
+                    except Exception:
+                        pass
+                    conn.execute("DELETE FROM submissions WHERE id = ?", (sub_id,))
+                    conn.commit()
                     self._send_json(HTTPStatus.OK, {"ok": True})
                     return
 
