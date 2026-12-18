@@ -590,10 +590,83 @@
   75% { transform: translateX(5px); }
 }
 
-@media (max-width: 600px) {
-  .afk-game-modal { padding: 8px; }
-  .afk-game-shell { border-radius: 20px; max-height: 96vh; }
-  .afk-game-body { padding: 12px; }
-  .afk-hud { padding: 8px 10px; }
-  .train-btns { grid-template-columns: 1fr; }
+@media (max-width: 680px) {
+  .afk-game-modal {
+    padding: 0;
+    align-items: stretch;
+  }
+  .afk-game-shell {
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+  .afk-game-header {
+    padding: 10px 12px 8px;
+    gap: 6px;
+  }
+  .afk-game-title-wrap h3 {
+    font-size: 0.96rem;
+  }
+  .afk-game-tabs {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .afk-game-tab {
+    padding: 5px 11px;
+    font-size: 0.74rem;
+  }
+  .afk-game-body {
+    padding: 8px 10px 12px;
+    gap: 8px;
+    flex: 1;
+  }
+  .afk-hud {
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .afk-stat-pill {
+    padding: 3px 8px;
+    font-size: 0.74rem;
+  }
+  .afk-rule-tip {
+    font-size: 0.76rem;
+    line-height: 1.38;
+  }
+  .afk-canvas-wrap {
+    border-radius: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 54dvh;
+  }
+  .afk-canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    display: block;
+  }
+  .plab-grid .afk-canvas-wrap {
+    min-height: auto;
+    flex: none;
+  }
+  .plab-switches {
+    gap: 6px;
+  }
+  .plab-switch {
+    padding: 9px 11px;
+  }
+  .plab-switch strong {
+    font-size: 0.8rem;
+  }
+  .plab-switch small {
+    font-size: 0.7rem;
+  }
+  .afk-canvas-overlay h4 {
+    font-size: 1.18rem;
+  }
+  .afk-canvas-overlay p {
+    font-size: 0.84rem;
+  }
 }

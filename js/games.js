@@ -144,6 +144,9 @@
      ======================================================================== */
   function mountSafetyShield(stage) {
     const si = isSi();
+    const mobile = window.innerWidth <= 680;
+    const cw = mobile ? 430 : 800;
+    const ch = mobile ? 560 : 440;
     stage.innerHTML = `
       <div class="afk-hud">
         <div class="afk-hud-group">
@@ -155,11 +158,11 @@
       </div>
       <p class="afk-rule-tip">
         ${si
-          ? '🔴 <strong>පුද්ගලික තොරතුරු (Home Address, Password, Phone)</strong> AI එකට යන්න කලින් <strong>Tap/Click කරලා block කරන්න</strong>! 🟢 <strong>ආරක්ෂිත පාඩම් prompts</strong> වලට යන්න දෙන්න!'
-          : '🔴 <strong>Tap/Click RED private info bubbles</strong> (Address, Password, Phone) to zap them before they hit the AI Chat! 🟢 Let <strong>GREEN safe study prompts</strong> pass safely!'}
+          ? '🔴 <strong>පුද්ගලික තොරතුරු</strong> Tap කරලා block කරන්න! 🟢 <strong>ආරක්ෂිත පාඩම් prompts</strong> යන්න දෙන්න!'
+          : '🔴 <strong>Tap RED private info</strong> (Address, Password, Phone) to zap! 🟢 Let <strong>GREEN safe prompts</strong> pass!'}
       </p>
       <div class="afk-canvas-wrap">
-        <canvas id="ss-canvas" width="800" height="440"></canvas>
+        <canvas id="ss-canvas" width="${cw}" height="${ch}"></canvas>
         <div class="afk-canvas-overlay" id="ss-overlay">
           <span class="afk-overlay-badge">${si ? 'රන් ආරක්ෂක නීතිය 01' : 'Golden Safety Rule 01'}</span>
           <h4 id="ss-ov-title">${si ? 'AI Safety Shield ආරම්භ කරන්න!' : 'Protect the AI Chat Portal!'}</h4>
@@ -170,11 +173,20 @@
     `;
 
     const canvas = document.getElementById('ss-canvas');
+    if (mobile && canvas.parentElement) {
+      const r = canvas.parentElement.getBoundingClientRect();
+      if (r.width > 100 && r.height > 200) {
+        canvas.height = Math.round((canvas.width * r.height) / r.width);
+      }
+    }
     const ctx = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
     const CORE_X = W / 2;
-    const CORE_Y = H - 36;
+    const CORE_Y = H - (mobile ? 46 : 36);
+    const pillW = mobile ? 174 : 136;
+    const pillH = mobile ? 54 : 44;
+    const hitR = mobile ? 66 : 58;
 
     const UNSAFE_LABELS = si
       ? ['නිවසේ ලිපිනය', 'Password එක', 'දුරකථන අංකය', 'පවුලේ Photo', 'Bank PIN', 'පාසල් ID අංකය', 'රහස් OTP']
@@ -219,9 +231,10 @@
       const unsafe = Math.random() < 0.56;
       const pool = unsafe ? UNSAFE_LABELS : SAFE_LABELS;
       const label = pool[Math.floor(Math.random() * pool.length)];
-      const speed = 58 + Math.min(95, elapsed * 2.1) + Math.random() * 24;
-      const x = 90 + Math.random() * (W - 180);
-      orbs.push({ x, y: -28, r: 44, label, unsafe, speed, wobble: Math.random() * Math.PI * 2 });
+      const speed = (mobile ? 82 : 58) + Math.min(95, elapsed * 2.1) + Math.random() * 24;
+      const padX = pillW / 2 + 12;
+      const x = padX + Math.random() * Math.max(20, W - padX * 2);
+      orbs.push({ x, y: -32, r: hitR, label, unsafe, speed, wobble: Math.random() * Math.PI * 2 });
     }
 
     function endGame() {
@@ -321,14 +334,14 @@
         // Draw orb pill
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(o.x - 68, o.y - 22, 136, 44, 22);
-        ctx.fillStyle = o.unsafe ? 'rgba(225, 29, 72, 0.92)' : 'rgba(16, 185, 129, 0.92)';
+        ctx.roundRect(o.x - pillW / 2, o.y - pillH / 2, pillW, pillH, pillH / 2);
+        ctx.fillStyle = o.unsafe ? 'rgba(225, 29, 72, 0.94)' : 'rgba(16, 185, 129, 0.94)';
         ctx.fill();
         ctx.strokeStyle = o.unsafe ? '#FDA4AF' : '#A7F3D0';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.stroke();
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '600 12.5px "Noto Sans Sinhala", Poppins, sans-serif';
+        ctx.font = (mobile ? '700 15.5px' : '600 12.5px') + ' "Noto Sans Sinhala", Poppins, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText((o.unsafe ? '🔒 ' : '✨ ') + o.label, o.x, o.y);
@@ -733,6 +746,9 @@
      ======================================================================== */
   function mountPromptCatcher(stage) {
     const si = isSi();
+    const mobile = window.innerWidth <= 680;
+    const cw = mobile ? 430 : 800;
+    const ch = mobile ? 560 : 430;
     stage.innerHTML = `
       <div class="afk-hud">
         <div class="afk-hud-group">
@@ -744,11 +760,11 @@
       </div>
       <p class="afk-rule-tip">
         ${si
-          ? '🖱️ Mouse / Touch drag (හෝ ← → keys) වලින් <strong>Prompt Tray</strong> එක ගෙනිහින් <strong>TASK, CONTEXT, FORMAT</strong> chips අල්ලන්න! 💣 රතු Vague Traps මගහරින්න!'
-          : '🖱️ Slide the <strong>Prompt Tray</strong> (Touch drag, Mouse, or ← → keys) to catch <strong>TASK, CONTEXT & FORMAT</strong> chips! Dodge 💣 red Vague Traps!'}
+          ? '👆 ඇඟිල්ලෙන් / Mouse වලින් <strong>Prompt Tray</strong> එක ගෙනිහින් <strong>TASK, CONTEXT, FORMAT</strong> chips අල්ලන්න! 💣 රතු Traps මගහරින්න!'
+          : '👆 Slide the <strong>Prompt Tray</strong> (Drag / Mouse / ← →) to catch <strong>TASK, CONTEXT & FORMAT</strong>! Dodge 💣 red Traps!'}
       </p>
       <div class="afk-canvas-wrap">
-        <canvas id="pc-canvas" width="800" height="430"></canvas>
+        <canvas id="pc-canvas" width="${cw}" height="${ch}"></canvas>
         <div class="afk-canvas-overlay" id="pc-overlay">
           <span class="afk-overlay-badge">TASK + CONTEXT + FORMAT</span>
           <h4 id="pc-ov-title">${si ? 'Prompt Catcher Arcade!' : 'Catch the Prompt Formula!'}</h4>
@@ -759,9 +775,19 @@
     `;
 
     const canvas = document.getElementById('pc-canvas');
+    if (mobile && canvas.parentElement) {
+      const r = canvas.parentElement.getBoundingClientRect();
+      if (r.width > 100 && r.height > 200) {
+        canvas.height = Math.round((canvas.width * r.height) / r.width);
+      }
+    }
     const ctx = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
+    const chipW = mobile ? 148 : 124;
+    const chipH = mobile ? 44 : 36;
+    const trayH = mobile ? 36 : 28;
+    const trayY = H - (mobile ? 56 : 46);
 
     const GOOD = [
       { tag: 'T', label: 'TASK', color: '#8C52FF' },
@@ -780,7 +806,7 @@
     let score = 0, hearts = 3, fever = 0;
     let gotT = false, gotC = false, gotF = false;
     let trayX = W / 2;
-    const trayW = 134;
+    const trayW = mobile ? 148 : 134;
     let items = [];
     let notes = [];
     const keys = { left: false, right: false };
@@ -841,15 +867,17 @@
       spawnT -= dt;
       if (spawnT <= 0) {
         const isBad = Math.random() < 0.34;
-        const speed = 135 + Math.min(165, elapsed * 3.2) + Math.random() * 45;
+        const speed = (mobile ? 170 : 135) + Math.min(165, elapsed * 3.2) + Math.random() * 45;
+        const padX = chipW / 2 + 10;
+        const sx = padX + Math.random() * Math.max(20, W - padX * 2);
         if (isBad) {
           const b = BAD[Math.floor(Math.random() * BAD.length)];
-          items.push({ x: 75 + Math.random() * (W - 150), y: -24, bad: true, label: b.label, color: '#E11D48', speed });
+          items.push({ x: sx, y: -28, bad: true, label: b.label, color: '#E11D48', speed });
         } else {
           const g = GOOD[Math.floor(Math.random() * GOOD.length)];
-          items.push({ x: 75 + Math.random() * (W - 150), y: -24, bad: false, tag: g.tag, label: g.label, color: g.color, speed });
+          items.push({ x: sx, y: -28, bad: false, tag: g.tag, label: g.label, color: g.color, speed });
         }
-        spawnT = Math.max(0.42, 0.95 - elapsed * 0.012);
+        spawnT = Math.max(0.45, 0.96 - elapsed * 0.012);
       }
 
       ctx.clearRect(0, 0, W, H);
@@ -861,13 +889,14 @@
       // Draw Tray
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(trayX - trayW / 2, H - 46, trayW, 28, 14);
+      ctx.roundRect(trayX - trayW / 2, trayY, trayW, trayH, trayH / 2);
       ctx.fillStyle = fever > 0 ? '#F59E0B' : '#38B4B2';
       ctx.fill();
       ctx.fillStyle = '#170044';
-      ctx.font = '800 12px Poppins, sans-serif';
+      ctx.font = (mobile ? '800 14px' : '800 12px') + ' Poppins, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(fever > 0 ? '🔥 2x PROMPT PRO' : 'PROMPT TRAY', trayX, H - 28);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(fever > 0 ? '🔥 2x PROMPT PRO' : 'PROMPT TRAY', trayX, trayY + trayH / 2);
       ctx.restore();
 
       for (let i = items.length - 1; i >= 0; i--) {
@@ -876,18 +905,18 @@
 
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(it.x - 62, it.y - 18, 124, 36, 18);
+        ctx.roundRect(it.x - chipW / 2, it.y - chipH / 2, chipW, chipH, chipH / 2);
         ctx.fillStyle = it.color;
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '700 12px Poppins, sans-serif';
+        ctx.font = (mobile ? '700 14.5px' : '700 12px') + ' Poppins, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(it.label, it.x, it.y);
         ctx.restore();
 
         // Catch check
-        if (it.y + 18 >= H - 46 && it.y - 18 <= H - 16 && Math.abs(it.x - trayX) <= trayW / 2 + 44) {
+        if (it.y + chipH / 2 >= trayY && it.y - chipH / 2 <= trayY + trayH && Math.abs(it.x - trayX) <= trayW / 2 + chipW * 0.34) {
           if (it.bad) {
             hearts -= 1;
             fever = 0;
