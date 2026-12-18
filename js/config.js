@@ -12,17 +12,17 @@ window.AIFORKIDS_CONFIG = {
 
   // Fill in when ready — leave [[...]] as-is until confirmed
   placeholders: {
-    batchStartDate: '[[to be added]]',
-    classSchedule: '[[to be added]]',
-    courseFees: '[[to be added]]',
-    seminarDateTime: '[[date/time]]',
+    batchStartDate: '6th January',
+    classSchedule: '7:30 PM – 9:30 PM (Weekly Live)',
+    courseFees: 'Rs. 2,500/- per month',
+    seminarDateTime: '26, 27, 28, 29 & 30 · 7:00 PM – 9:00 PM',
     seminarLink: '[[link]]',
     deshanBio: "Bachelor's in Software Engineering (London Metropolitan University) · PGD in Software Engineering (LAUK University) · Diploma in AI Automation (UAE)",
     theekshanaBio: 'HD Top-Up Degree in Computing & Software Engineering (Cardiff Metropolitan University, UK · 2022–2024) · Hons in Physical Science – Mathematics Special (SLIIT) · Diploma in UI/UX & Front-End Development (University of Moratuwa · 2025)',
     laptopRequirement: '[[to be added]]',
     missedClassPolicy: '[[to be added]]',
     samplePagesNote: '[[sample inner pages to be added]]',
-    seminarPosterNote: '[[seminar poster to be added]]',
+    seminarPosterNote: 'Official Live Seminar Poster · 26–30 · 7:00 PM – 9:00 PM',
   },
 
   // Social links — replace '[[links]]' with real URLs when ready

@@ -2873,6 +2873,66 @@ html[lang="si"] .nav-links a {
   color: var(--ink-muted);
 }
 
+.seminar-poster-showcase {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.seminar-poster-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.poster-dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--pastel-lavender);
+  border: 1px solid rgba(140, 82, 255, 0.24);
+  color: var(--brand-purple-dark);
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: background var(--transition), color var(--transition);
+}
+
+.poster-dl-btn:hover {
+  background: var(--brand-navy);
+  color: #FFFFFF;
+}
+
+.seminar-poster-link {
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 0, 68, 0.08);
+  box-shadow: 0 14px 32px rgba(23, 0, 68, 0.09);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.seminar-poster-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 42px rgba(23, 0, 68, 0.14);
+}
+
+.seminar-poster-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .seminar-form-card {
   background: #FFFFFF;
   border: 1px solid var(--border-light);
