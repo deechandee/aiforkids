@@ -27,11 +27,37 @@ from urllib.parse import parse_qs, urlparse
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
+BOOKS_DIR = DATA_DIR / "books"
 DB_PATH = DATA_DIR / "portal.db"
 SESSION_COOKIE = "afk_session"
 SESSION_DAYS = 7
 DEFAULT_ADMIN_EMAIL = "aidteducation@gmail.com"
 DEFAULT_ADMIN_PASS = "Admin@2026"
+
+BOOK_CATALOG = [
+    {
+        "month_key": "month-01",
+        "grade_group": "grade-6-7",
+        "title_en": "Month 01 Activity Book · Prompt Pro (Grade 6–7)",
+        "title_si": "මාසය 01 Activity Book · Prompt Pro (Grade 6–7)",
+        "filename": "month-01-grade-6-7.pdf",
+        "download_name": "AI_with_Deshan_and_Theekshana_Month01_Activity_Book_Grade_6-7.pdf",
+        "cover": "assets/optimized/book-grade-6-7.webp",
+        "pages": 41,
+    },
+    {
+        "month_key": "month-01",
+        "grade_group": "grade-8-9",
+        "title_en": "Month 01 Activity Book · Prompt Pro (Grade 8–9)",
+        "title_si": "මාසය 01 Activity Book · Prompt Pro (Grade 8–9)",
+        "filename": "month-01-grade-8-9.pdf",
+        "download_name": "AI_with_Deshan_and_Theekshana_Month01_Activity_Book_Grade_8-9.pdf",
+        "cover": "assets/optimized/book-grade-8-9.webp",
+        "pages": 41,
+    },
+]
+
+VALID_DELIVERY_STATUSES = {"not_sent", "preparing", "dispatched", "delivered"}
 
 MONTH_SEEDS = [
     ("month-01", "Month 01 · Prompt Pro", "මාසය 01 · Prompt Pro", 1),
@@ -175,6 +201,12 @@ def init_db() -> None:
                 """,
                 (mk, en, si, order),
             )
+
+        # Safe migration: add free printed book delivery_status column to payments if missing
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(payments)").fetchall()}
+        if "delivery_status" not in cols:
+            conn.execute("ALTER TABLE payments ADD COLUMN delivery_status TEXT NOT NULL DEFAULT 'not_sent'")
+            conn.execute("UPDATE payments SET delivery_status = 'preparing' WHERE status = 'paid' AND delivery_status = 'not_sent'")
 
         admin_exists = conn.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1").fetchone()
         if not admin_exists:
@@ -381,13 +413,60 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     )
                     return
 
+                if path == "/api/books/download":
+                    user = self._require_auth(conn)
+                    if not user:
+                        return
+                    month_key = (query.get("month") or ["month-01"])[0].strip()
+                    if user["role"] == "admin":
+                        grade_group = (query.get("grade") or ["grade-6-7"])[0].strip()
+                    else:
+                        grade_group = user["grade_group"]
+                        p_row = conn.execute(
+                            "SELECT status FROM payments WHERE student_id = ? AND month_key = ?",
+                            (user["id"], month_key),
+                        ).fetchone()
+                        if not p_row or p_row["status"] != "paid":
+                            self._send_json(
+                                HTTPStatus.FORBIDDEN,
+                                {"error": "Complete your monthly payment to unlock this Activity Book PDF."},
+                            )
+                            return
+
+                    entry = next(
+                        (b for b in BOOK_CATALOG if b["month_key"] == month_key and b["grade_group"] == grade_group),
+                        None,
+                    )
+                    if not entry:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Activity book not available for this month and grade yet."})
+                        return
+                    file_path = BOOKS_DIR / entry["filename"]
+                    if not file_path.is_file():
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "PDF file not found on server."})
+                        return
+
+                    size = file_path.stat().st_size
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "application/pdf")
+                    self.send_header("Content-Disposition", f'attachment; filename="{entry["download_name"]}"')
+                    self.send_header("Content-Length", str(size))
+                    self.send_header("Cache-Control", "private, no-store")
+                    self.end_headers()
+                    with open(file_path, "rb") as fh:
+                        while True:
+                            chunk = fh.read(65536)
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                    return
+
                 if path == "/api/student/dashboard":
                     user = self._require_auth(conn)
                     if not user:
                         return
                     months = get_months(conn)
                     pay_rows = conn.execute(
-                        "SELECT month_key, status, amount_note, paid_at, updated_at FROM payments WHERE student_id = ?",
+                        "SELECT month_key, status, amount_note, paid_at, delivery_status, updated_at FROM payments WHERE student_id = ?",
                         (user["id"],),
                     ).fetchall()
                     pay_map = {r["month_key"]: dict(r) for r in pay_rows}
@@ -395,7 +474,10 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     payments_list = []
                     for m in months:
                         mk = m["month_key"]
-                        p = pay_map.get(mk, {"month_key": mk, "status": "unpaid", "amount_note": "", "paid_at": "", "updated_at": ""})
+                        p = pay_map.get(
+                            mk,
+                            {"month_key": mk, "status": "unpaid", "amount_note": "", "paid_at": "", "delivery_status": "not_sent", "updated_at": ""},
+                        )
                         payments_list.append({**m, **p})
 
                     grade = user["grade_group"]
@@ -445,11 +527,37 @@ class PortalHandler(SimpleHTTPRequestHandler):
                         }
                         recordings_out.append(item)
 
+                    books_out = []
+                    for b in BOOK_CATALOG:
+                        if grade in ("grade-6-7", "grade-8-9") and b["grade_group"] != grade:
+                            continue
+                        if grade == "unassigned":
+                            continue
+                        p_info = pay_map.get(b["month_key"], {})
+                        p_status = p_info.get("status", "unpaid")
+                        unlocked = (p_status == "paid") or (user["role"] == "admin")
+                        f_path = BOOKS_DIR / b["filename"]
+                        size_mb = round(f_path.stat().st_size / (1024 * 1024), 1) if f_path.is_file() else 0
+                        books_out.append({
+                            "month_key": b["month_key"],
+                            "grade_group": b["grade_group"],
+                            "title_en": b["title_en"],
+                            "title_si": b["title_si"],
+                            "cover": b["cover"],
+                            "pages": b["pages"],
+                            "size_mb": size_mb,
+                            "payment_status": p_status,
+                            "delivery_status": p_info.get("delivery_status", "preparing" if p_status == "paid" else "not_sent"),
+                            "locked": not unlocked,
+                            "download_url": f'/api/books/download?month={b["month_key"]}' if unlocked else None,
+                        })
+
                     self._send_json(
                         HTTPStatus.OK,
                         {
                             "user": serialize_user(user),
                             "payments": payments_list,
+                            "books": books_out,
                             "recordings": recordings_out,
                         },
                     )
@@ -475,6 +583,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "status": p["status"],
                             "amount_note": p["amount_note"],
                             "paid_at": p["paid_at"],
+                            "delivery_status": p["delivery_status"] if "delivery_status" in p.keys() else ("preparing" if p["status"] == "paid" else "not_sent"),
                             "updated_at": p["updated_at"],
                         }
 
@@ -526,6 +635,16 @@ class PortalHandler(SimpleHTTPRequestHandler):
 
                     counts["total_recordings"] = len(recordings_out)
 
+                    books_admin = []
+                    for b in BOOK_CATALOG:
+                        f_path = BOOKS_DIR / b["filename"]
+                        books_admin.append({
+                            **b,
+                            "available": f_path.is_file(),
+                            "size_mb": round(f_path.stat().st_size / (1024 * 1024), 1) if f_path.is_file() else 0,
+                            "download_url": f'/api/books/download?month={b["month_key"]}&grade={b["grade_group"]}',
+                        })
+
                     self._send_json(
                         HTTPStatus.OK,
                         {
@@ -533,6 +652,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "selected_month": selected_month,
                             "counts": counts,
                             "months": months,
+                            "books": books_admin,
                             "students": students_out,
                             "recordings": recordings_out,
                         },
@@ -761,18 +881,32 @@ class PortalHandler(SimpleHTTPRequestHandler):
 
                     now = utc_now()
                     paid_at = now if status == "paid" else ""
+                    req_delivery = (body.get("delivery_status") or "").strip()
+                    existing_p = conn.execute(
+                        "SELECT delivery_status FROM payments WHERE student_id = ? AND month_key = ?",
+                        (student_id, month_key),
+                    ).fetchone()
+                    cur_delivery = existing_p["delivery_status"] if existing_p else "not_sent"
+                    if req_delivery in VALID_DELIVERY_STATUSES:
+                        delivery_status = req_delivery
+                    elif status == "paid":
+                        delivery_status = "preparing" if cur_delivery == "not_sent" else cur_delivery
+                    else:
+                        delivery_status = "not_sent"
+
                     conn.execute(
                         """
-                        INSERT INTO payments (student_id, month_key, status, amount_note, paid_at, updated_by, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        INSERT INTO payments (student_id, month_key, status, amount_note, paid_at, delivery_status, updated_by, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT(student_id, month_key) DO UPDATE SET
                             status = excluded.status,
                             amount_note = excluded.amount_note,
                             paid_at = CASE WHEN excluded.status = 'paid' THEN excluded.paid_at ELSE '' END,
+                            delivery_status = excluded.delivery_status,
                             updated_by = excluded.updated_by,
                             updated_at = excluded.updated_at
                         """,
-                        (student_id, month_key, status, amount_note, paid_at, admin["id"], now),
+                        (student_id, month_key, status, amount_note, paid_at, delivery_status, admin["id"], now),
                     )
                     conn.commit()
                     self._send_json(
@@ -784,6 +918,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "status": status,
                             "amount_note": amount_note,
                             "paid_at": paid_at,
+                            "delivery_status": delivery_status,
                         },
                     )
                     return

@@ -2873,6 +2873,70 @@ html[lang="si"] .nav-links a {
   color: var(--ink-muted);
 }
 
+.inner-pages-preview {
+  margin: 18px 0 20px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #FAF9FD;
+  border: 1px solid var(--border-light);
+}
+
+.inner-pages-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.82rem;
+  color: var(--ink-primary);
+}
+
+.free-delivery-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--pastel-mint);
+  color: var(--brand-teal-dark);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.sample-pages-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.sample-page-thumb {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 0, 68, 0.1);
+  background: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(23, 0, 68, 0.06);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.sample-page-thumb:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(23, 0, 68, 0.11);
+}
+
+.sample-page-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sample-pages-caption {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
 .seminar-poster-showcase {
   margin-top: 18px;
   padding: 14px;

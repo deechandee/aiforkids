@@ -39,7 +39,9 @@
       changePw: 'Change Password',
       waHelp: 'WhatsApp Teachers',
       stuPayTitle: 'Monthly Class Payments',
-      stuPaySub: 'Once your payment for a month is marked Paid, all recordings for that month unlock automatically.',
+      stuPaySub: 'Once your payment for a month is marked Paid, all recordings & your Activity Book PDF unlock automatically.',
+      stuBooksTitle: 'Activity Books (PDF + Free Home Delivery)',
+      stuBooksSub: 'Included FREE with your monthly fee (Rs. 2,500/-). Once Paid, download your digital PDF here — we also post the printed A4 book free of charge.',
       stuRecTitle: 'Class Recordings',
       stuRecSub: 'Watch your assigned class recordings directly inside the portal.',
       adminKicker: 'Admin Panel',
@@ -66,6 +68,7 @@
       noStudentsSub: 'Click "+ Add Student" to register a student or let students register on portal.html.',
       payMgmtSub: 'Tap Paid, Pending, or Unpaid to update status and control video access immediately.',
       colStatus: 'Payment Status',
+      colDelivery: 'Free Book Delivery',
       colReceipt: 'Receipt Note',
       colNotify: 'Notify',
       noPayRows: 'No matching students',
@@ -109,7 +112,9 @@
       changePw: 'Password වෙනස් කරන්න',
       waHelp: 'WhatsApp උදව්',
       stuPayTitle: 'මාසික පන්ති ගෙවීම්',
-      stuPaySub: 'ඔබේ මාසික ගෙවීම Paid ලෙස තහවුරු වූ විගස එම මාසයේ recordings විවෘත වේ.',
+      stuPaySub: 'ඔබේ මාසික ගෙවීම Paid ලෙස තහවුරු වූ විගස එම මාසයේ recordings සහ Activity Book PDF එක ස්වයංක්‍රීයව විවෘත වේ.',
+      stuBooksTitle: 'Activity Books (PDF + නොමිලේ නිවසටම)',
+      stuBooksSub: 'මාසික ගාස්තුව (රු. 2,500/-) තුළම නොමිලේ ඇතුළත් වේ. ගෙවීම තහවුරු වූ පසු PDF එක මෙතැනින් බාගන්න — මුද්‍රිත A4 පොතද නොමිලේ නිවසටම එවනු ලැබේ.',
       stuRecTitle: 'පන්ති පටිගත කිරීම්',
       stuRecSub: 'ඔබේ පන්තියේ YouTube පටිගත කිරීම් මෙතැනින් නරඹන්න.',
       adminKicker: 'Admin පාලන පුවරුව',
@@ -136,6 +141,7 @@
       noStudentsSub: 'නව සිසුවෙකු එකතු කිරීමට "+ සිසුවෙකු එකතු කරන්න" ක්ලික් කරන්න.',
       payMgmtSub: 'Paid, Pending හෝ Unpaid ක්ලික් කර වීඩියෝ ප්‍රවේශය ක්ෂණිකව පාලනය කරන්න.',
       colStatus: 'ගෙවීම් තත්ත්වය',
+      colDelivery: 'නොමිලේ පොත එවීම',
       colReceipt: 'රිසිට් සටහන',
       colNotify: 'දැනුම්දීම',
       noPayRows: 'ගැළපෙන සිසුන් නැත',
@@ -202,6 +208,13 @@
     if (st === 'paid') return state.lang === 'si' ? 'Paid' : 'Paid';
     if (st === 'pending') return state.lang === 'si' ? 'Pending' : 'Pending';
     return state.lang === 'si' ? 'Unpaid' : 'Unpaid';
+  }
+
+  function deliveryLabel(st) {
+    if (st === 'delivered') return state.lang === 'si' ? 'නිවසට ලබා දුන්නා (Delivered)' : 'Printed Book Delivered';
+    if (st === 'dispatched') return state.lang === 'si' ? 'තැපැල් කළා (Dispatched)' : 'Printed Book Dispatched';
+    if (st === 'preparing') return state.lang === 'si' ? 'නොමිලේ එවීමට සූදානම් වෙමින්' : 'Free Delivery: Preparing';
+    return state.lang === 'si' ? 'ගෙවීමෙන් පසු නොමිලේ එවයි' : 'Free Delivery After Payment';
   }
 
   function monthLabel(m) {
@@ -276,10 +289,14 @@
         { id: 4, student_code: 'AFK-2026-003', role: 'student', full_name: 'Dineth Silva (Test)', parent_name: 'Chaminda Silva', email: 'pending@aiforkids.lk', phone: '0717778899', grade_group: 'grade-6-7', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, created_at: now },
       ],
       payments: {
-        '2:month-01': { status: 'paid', amount_note: 'Verified test receipt', paid_at: now, updated_at: now },
-        '3:month-01': { status: 'unpaid', amount_note: '', paid_at: '', updated_at: now },
-        '4:month-01': { status: 'pending', amount_note: 'Slip sent via WhatsApp', paid_at: '', updated_at: now },
+        '2:month-01': { status: 'paid', amount_note: 'Verified test receipt', paid_at: now, delivery_status: 'preparing', updated_at: now },
+        '3:month-01': { status: 'unpaid', amount_note: '', paid_at: '', delivery_status: 'not_sent', updated_at: now },
+        '4:month-01': { status: 'pending', amount_note: 'Slip sent via WhatsApp', paid_at: '', delivery_status: 'not_sent', updated_at: now },
       },
+      books: [
+        { month_key: 'month-01', grade_group: 'grade-6-7', title_en: 'Month 01 Activity Book · Prompt Pro (Grade 6–7)', title_si: 'මාසය 01 Activity Book · Prompt Pro (Grade 6–7)', cover: 'assets/optimized/book-grade-6-7.webp', pages: 41, size_mb: 19.0 },
+        { month_key: 'month-01', grade_group: 'grade-8-9', title_en: 'Month 01 Activity Book · Prompt Pro (Grade 8–9)', title_si: 'මාසය 01 Activity Book · Prompt Pro (Grade 8–9)', cover: 'assets/optimized/book-grade-8-9.webp', pages: 41, size_mb: 21.0 },
+      ],
       recordings: [
         { id: 1, title: 'Month 01 · Week 01 — What is AI? (Grade 6–7)', description: 'Sample class recording: Data -> Learn -> Answer, recognizing vs generative AI, and the 3 Golden Safety Rules.', youtube_url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE', youtube_id: 'M7lc1UVf-VE', grade_group: 'grade-6-7', month_key: 'month-01', week_label: 'Week 01', recorded_date: '2026-05-03', is_free: false, created_at: now },
         { id: 2, title: 'Month 01 · Week 01 — What is AI? (Grade 8–9)', description: 'Sample class recording for Grade 8–9 students (unpaid students see this locked until marked Paid).', youtube_url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE', youtube_id: 'M7lc1UVf-VE', grade_group: 'grade-8-9', month_key: 'month-01', week_label: 'Week 01', recorded_date: '2026-05-03', is_free: false, created_at: now },
@@ -379,7 +396,19 @@
           youtube_url: unlocked ? r.youtube_url : null,
         });
       });
-      return { user: safeUser(curUser), payments: pays, recordings: recs };
+      var stuBooks = (db.books || getStaticSeed().books).filter(function (b) {
+        return curUser.grade_group !== 'unassigned' && b.grade_group === curUser.grade_group;
+      }).map(function (b) {
+        var pi = db.payments[curUser.id + ':' + b.month_key] || { status: 'unpaid', delivery_status: 'not_sent' };
+        var unlocked = pi.status === 'paid' || curUser.role === 'admin';
+        return Object.assign({}, b, {
+          payment_status: pi.status || 'unpaid',
+          delivery_status: pi.delivery_status || (pi.status === 'paid' ? 'preparing' : 'not_sent'),
+          locked: !unlocked,
+          download_url: unlocked ? '#static-pdf' : null,
+        });
+      });
+      return { user: safeUser(curUser), payments: pays, books: stuBooks, recordings: recs };
     }
     if (path === '/api/student/payment-claim' && method === 'POST') {
       if (!curUser) throw new Error('Please sign in first.');
@@ -413,7 +442,7 @@
         var mo = monthMap[r.month_key] || {};
         return Object.assign({}, r, { month_label_en: mo.label_en || r.month_key, month_label_si: mo.label_si || r.month_key });
       });
-      return { admin: safeUser(curUser), selected_month: selM, counts: counts, months: db.months, students: stuOut, recordings: recsOut };
+      return { admin: safeUser(curUser), selected_month: selM, counts: counts, months: db.months, books: db.books || getStaticSeed().books, students: stuOut, recordings: recsOut };
     }
     if (path === '/api/admin/students' && method === 'POST') {
       var sem = (body.email || '').trim().toLowerCase();
@@ -452,7 +481,9 @@
     }
     if (path === '/api/admin/payments' && method === 'POST') {
       var pk = body.student_id + ':' + body.month_key;
-      db.payments[pk] = { status: body.status, amount_note: (body.amount_note || '').trim(), paid_at: body.status === 'paid' ? now : '', updated_at: now };
+      var prev = db.payments[pk] || {};
+      var delSt = body.delivery_status || (body.status === 'paid' ? (prev.delivery_status && prev.delivery_status !== 'not_sent' ? prev.delivery_status : 'preparing') : 'not_sent');
+      db.payments[pk] = { status: body.status, amount_note: (body.amount_note || '').trim(), paid_at: body.status === 'paid' ? now : '', delivery_status: delSt, updated_at: now };
       saveStaticDB(db);
       return { ok: true };
     }
@@ -702,6 +733,65 @@
     var recs = d.recordings.filter(function (r) {
       return state.studentMonthFilter === 'all' || r.month_key === state.studentMonthFilter;
     });
+
+    var bGrid = $('stu-books-grid');
+    if (bGrid) {
+      var books = d.books || [];
+      if (books.length === 0) {
+        bGrid.innerHTML =
+          '<div class="empty-box" style="grid-column:1/-1;">' +
+            '<strong>' + (state.lang === 'si' ? 'Activity Book එක ඉක්මනින් ලැබේ' : 'Activity Book available once class is assigned') + '</strong>' +
+            '<p>' + (state.lang === 'si' ? 'ඔබව Grade 6–7 හෝ Grade 8–9 පන්තියට වෙන් කළ පසු මෙහි දිස්වේ.' : 'Your Grade 6–7 or Grade 8–9 bilingual A4 Activity Book will appear here.') + '</p>' +
+          '</div>';
+      } else {
+        bGrid.innerHTML = books.map(function (b) {
+          var title = state.lang === 'si' ? (b.title_si || b.title_en) : b.title_en;
+          var metaTxt = b.pages + (state.lang === 'si' ? ' පිටු · A4 දෙභාෂා PDF' : ' pages · A4 Bilingual PDF') + (b.size_mb ? ' · ' + b.size_mb + ' MB' : '');
+          if (b.locked) {
+            return (
+              '<article class="book-portal-card locked">' +
+                '<div class="book-portal-cover">' +
+                  '<img src="' + esc(b.cover) + '" alt="' + esc(title) + '" loading="lazy" />' +
+                  '<div class="book-lock-badge" aria-hidden="true">' +
+                    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="book-portal-info">' +
+                  '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(gradeLabel(b.grade_group)) + '</span>' +
+                  '<h3>' + esc(title) + '</h3>' +
+                  '<div class="book-portal-meta">' + esc(metaTxt) + '</div>' +
+                  '<div class="book-delivery-pill locked">' + (state.lang === 'si' ? 'ගෙවීමෙන් පසු PDF බාගත කිරීම + නොමිලේ නිවසට එවයි' : 'Unlocks after payment · PDF + Free Home Delivery') + '</div>' +
+                  '<div class="book-portal-actions">' +
+                    '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="' + esc(b.month_key) + '">' +
+                      (state.lang === 'si' ? 'ගෙවීම තහවුරු කර විවෘත කරන්න' : 'Confirm Payment to Unlock') +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</article>'
+            );
+          }
+
+          var dlAction = useStaticMode
+            ? '<button type="button" class="btn btn-navy btn-sm" data-static-book-dl="1">' + (state.lang === 'si' ? 'PDF බාගන්න ↓' : 'Download PDF ↓') + '</button>'
+            : '<a class="btn btn-navy btn-sm" href="' + esc(b.download_url) + '">' + (state.lang === 'si' ? 'PDF බාගන්න ↓' : 'Download PDF ↓') + '</a>';
+
+          return (
+            '<article class="book-portal-card">' +
+              '<div class="book-portal-cover">' +
+                '<img src="' + esc(b.cover) + '" alt="' + esc(title) + '" loading="lazy" />' +
+              '</div>' +
+              '<div class="book-portal-info">' +
+                '<span class="meta-pill paid">' + (state.lang === 'si' ? '✓ විවෘතයි · නොමිලේ' : '✓ Unlocked · Free of Charge') + '</span>' +
+                '<h3>' + esc(title) + '</h3>' +
+                '<div class="book-portal-meta">' + esc(metaTxt) + '</div>' +
+                '<div class="book-delivery-pill">' + esc(deliveryLabel(b.delivery_status)) + '</div>' +
+                '<div class="book-portal-actions">' + dlAction + '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+    }
 
     var rGrid = $('stu-recordings-grid');
     if (recs.length === 0) {
@@ -979,12 +1069,13 @@
     empty.classList.add('hidden');
 
     tbody.innerHTML = list.map(function (s) {
-      var pObj = (s.payments && s.payments[state.adminMonth]) || { status: 'unpaid', amount_note: '', paid_at: '' };
+      var pObj = (s.payments && s.payments[state.adminMonth]) || { status: 'unpaid', amount_note: '', paid_at: '', delivery_status: 'not_sent' };
       var st = pObj.status || 'unpaid';
+      var delSt = pObj.delivery_status || (st === 'paid' ? 'preparing' : 'not_sent');
       var cleanPhone = formatWaPhone(s.phone);
       var waMsg = st === 'paid'
-        ? 'Hi! Payment for ' + s.full_name + ' (' + mLabel + ') is verified. Class recordings are now unlocked on aiforkids.lk!'
-        : 'Hi! Friendly reminder from AI with Deshan & Theekshana: ' + mLabel + ' payment for ' + s.full_name + ' (' + s.student_code + ') is pending. Please share your slip here once paid.';
+        ? 'Hi! Payment for ' + s.full_name + ' (' + mLabel + ') is verified. Your Activity Book PDF & class recordings are now unlocked on aiforkids.lk, and we will deliver your printed book free of charge!'
+        : 'Hi! Friendly reminder from AI with Deshan & Theekshana: ' + mLabel + ' fee (Rs. 2,500/-) for ' + s.full_name + ' (' + s.student_code + ') is pending. Once paid, your PDF book & recordings unlock and we deliver the printed book free of charge.';
 
       return (
         '<tr>' +
@@ -1001,6 +1092,14 @@
             '</div>' +
           '</td>' +
           '<td>' +
+            '<select class="select-delivery ' + esc(delSt) + '" data-delivery-student="' + s.id + '" data-delivery-paystatus="' + esc(st) + '"' + (st !== 'paid' ? ' disabled title="Mark Paid first to enable free delivery"' : '') + '>' +
+              '<option value="not_sent"' + (delSt === 'not_sent' ? ' selected' : '') + '>Not Sent</option>' +
+              '<option value="preparing"' + (delSt === 'preparing' ? ' selected' : '') + '>Preparing</option>' +
+              '<option value="dispatched"' + (delSt === 'dispatched' ? ' selected' : '') + '>Dispatched</option>' +
+              '<option value="delivered"' + (delSt === 'delivered' ? ' selected' : '') + '>Delivered ✓</option>' +
+            '</select>' +
+          '</td>' +
+          '<td>' +
             '<input type="text" class="note-input" id="pay-note-' + s.id + '" data-note-student="' + s.id + '" data-note-status="' + esc(st) + '" value="' + esc(pObj.amount_note || '') + '" placeholder="Slip / bank ref" />' +
           '</td>' +
           '<td>' +
@@ -1011,6 +1110,24 @@
         '</tr>'
       );
     }).join('');
+
+    var booksBar = $('admin-books-bar');
+    if (booksBar && d.books) {
+      var monthBooks = d.books.filter(function (b) { return b.month_key === state.adminMonth; });
+      if (monthBooks.length > 0) {
+        booksBar.innerHTML =
+          '<span><strong>Protected PDFs (' + esc(mLabel) + '):</strong> Auto-unlocked for Paid students + delivered home free of charge.</span>' +
+          '<div class="admin-books-links">' +
+          monthBooks.map(function (b) {
+            return useStaticMode
+              ? '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(gradeLabel(b.grade_group)) + ' · ' + b.pages + 'p PDF</span>'
+              : '<a class="btn-mini" href="' + esc(b.download_url) + '">↓ ' + esc(gradeLabel(b.grade_group)) + ' PDF (' + b.size_mb + ' MB)</a>';
+          }).join('') +
+          '</div>';
+      } else {
+        booksBar.innerHTML = '<span>No PDF uploaded yet for ' + esc(mLabel) + '.</span>';
+      }
+    }
   }
 
   function renderAdminRecordingsGrid() {
@@ -1186,7 +1303,14 @@
         return;
       }
       var claimBtn = e.target.closest('[data-open-pay-claim]');
-      if (claimBtn) openPayClaimModal(claimBtn.getAttribute('data-open-pay-claim'));
+      if (claimBtn) {
+        openPayClaimModal(claimBtn.getAttribute('data-open-pay-claim'));
+        return;
+      }
+      var staticDl = e.target.closest('[data-static-book-dl]');
+      if (staticDl) {
+        showToast('Protected 41-page PDF downloads work on the live portal server (python3 server.py 8092).');
+      }
     });
 
     $('btn-stu-pw').addEventListener('click', function () {
@@ -1391,6 +1515,30 @@
     });
 
     $('admin-payments-tbody').addEventListener('change', async function (e) {
+      var delSel = e.target.closest('[data-delivery-student]');
+      if (delSel) {
+        var dsid = Number(delSel.getAttribute('data-delivery-student'));
+        var dst = delSel.getAttribute('data-delivery-paystatus') || 'paid';
+        var noteEl = $('pay-note-' + dsid);
+        try {
+          await api('/api/admin/payments', {
+            method: 'POST',
+            body: JSON.stringify({
+              student_id: dsid,
+              month_key: state.adminMonth,
+              status: dst,
+              delivery_status: delSel.value,
+              amount_note: noteEl ? noteEl.value.trim() : '',
+            }),
+          });
+          await loadAdminDashboard();
+          showToast('Book delivery updated: ' + delSel.value);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+        return;
+      }
+
       var inp = e.target.closest('[data-note-student]');
       if (!inp) return;
       var sid = Number(inp.getAttribute('data-note-student'));
