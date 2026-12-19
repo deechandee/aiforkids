@@ -1,0 +1,1369 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * AI for Kids (aiforkids.lk) — Hostinger Native PHP 8 + SQLite LMS Backend
+ * 100% API parity with server.py for zero-extra-cost deployment on Hostinger Shared/WordPress Hosting.
+ */
+
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
+
+const ROOT_DIR = __DIR__;
+const DATA_DIR = __DIR__ . '/data';
+const DB_PATH = __DIR__ . '/data/portal.db';
+const BOOKS_DIR = __DIR__ . '/data/books';
+const SUBMISSIONS_DIR = __DIR__ . '/data/submissions';
+const SLIPS_DIR = __DIR__ . '/data/slips';
+const SESSION_COOKIE = 'afk_session';
+const SESSION_DAYS = 14;
+
+const VALID_GRADES = ['grade-6-7', 'grade-8-9', 'unassigned'];
+const VALID_RECORDING_GRADES = ['grade-6-7', 'grade-8-9', 'all'];
+const VALID_PAYMENT_STATUSES = ['unpaid', 'pending', 'paid'];
+const VALID_DELIVERY_STATUSES = ['not_sent', 'preparing', 'dispatched', 'delivered'];
+const ALLOWED_UPLOAD_EXTS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.doc', '.docx', '.txt', '.zip', '.ppt', '.pptx'];
+const ALLOWED_SLIP_EXTS = ['.png', '.jpg', '.jpeg', '.webp', '.pdf'];
+
+const DEFAULT_MONTHS = [
+    ['month-01', 'Month 01 · Prompt Pro', 'මාසය 01 · Prompt Pro', 1],
+    ['month-02', 'Month 02 · Content Creation', 'මාසය 02 · Content Creation', 2],
+    ['month-03', 'Month 03 · Games & Logic', 'මාසය 03 · Games & Logic', 3],
+    ['month-04', 'Month 04 · Websites with AI', 'මාසය 04 · AI වෙබ් අඩවි', 4],
+    ['month-05', 'Month 05 · Smart Automation', 'මාසය 05 · Automation', 5],
+    ['month-06', 'Month 06 · Prompt Engineering', 'මාසය 06 · Prompt Engineering', 6],
+];
+
+const ACTIVITY_BOOKS = [
+    [
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-6-7',
+        'title_en' => 'Month 01 Activity Book · Prompt Pro (Grade 6–7)',
+        'title_si' => 'මාසය 01 Activity Book · Prompt Pro (Grade 6–7)',
+        'cover' => 'assets/optimized/book-grade-6-7.webp',
+        'filename' => 'month-01-grade-6-7.pdf',
+        'download_name' => 'AI_for_Kids_Month01_Activity_Book_Grade_6-7.pdf',
+        'pages' => 41,
+    ],
+    [
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-8-9',
+        'title_en' => 'Month 01 Activity Book · Prompt Pro (Grade 8–9)',
+        'title_si' => 'මාසය 01 Activity Book · Prompt Pro (Grade 8–9)',
+        'cover' => 'assets/optimized/book-grade-8-9.webp',
+        'filename' => 'month-01-grade-8-9.pdf',
+        'download_name' => 'AI_for_Kids_Month01_Activity_Book_Grade_8-9.pdf',
+        'pages' => 41,
+    ],
+];
+
+function utc_now(): string {
+    return gmdate('Y-m-d\TH:i:s\Z');
+}
+
+function send_json(int $status, array $payload): never {
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function is_https(): bool {
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') return true;
+    if (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') return true;
+    return false;
+}
+
+function set_session_cookie(string $token, int $maxAge): void {
+    setcookie(SESSION_COOKIE, $token, [
+        'expires' => $maxAge > 0 ? time() + $maxAge : time() - 3600,
+        'path' => '/',
+        'secure' => is_https(),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+function hash_pw(string $password): string {
+    return password_hash($password, PASSWORD_DEFAULT);
+}
+
+function verify_pw(string $password, string $stored): bool {
+    if (str_starts_with($stored, 'pbkdf2_sha256$')) {
+        $parts = explode('$', $stored);
+        if (count($parts) !== 4) return false;
+        [, $iters, $salt, $hex] = $parts;
+        $calc = hash_pbkdf2('sha256', $password, $salt, (int)$iters, 0, false);
+        return hash_equals($hex, $calc);
+    }
+    return password_verify($password, $stored);
+}
+
+function extract_youtube_id(string $raw): ?string {
+    $s = trim($raw);
+    if ($s === '') return null;
+    if (preg_match('/^[A-Za-z0-9_-]{11}$/', $s)) return $s;
+    $patterns = [
+        '/(?:youtube\.com\/watch\?(?:[^#]*&)?v=)([A-Za-z0-9_-]{11})/',
+        '/(?:youtu\.be\/)([A-Za-z0-9_-]{11})/',
+        '/(?:youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/',
+        '/(?:youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/',
+        '/(?:youtube\.com\/live\/)([A-Za-z0-9_-]{11})/',
+        '/(?:youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/',
+    ];
+    foreach ($patterns as $pat) {
+        if (preg_match($pat, $s, $m)) return $m[1];
+    }
+    return null;
+}
+
+function read_json_body(int $maxBytes = 262144): array {
+    $cl = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+    if ($cl > $maxBytes) {
+        send_json(400, ['error' => 'Request payload too large.']);
+    }
+    $raw = file_get_contents('php://input');
+    if ($raw === false || $raw === '') return [];
+    if (strlen($raw) > $maxBytes) {
+        send_json(400, ['error' => 'Request payload too large.']);
+    }
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) {
+        send_json(400, ['error' => 'Invalid JSON body.']);
+    }
+    return $decoded;
+}
+
+function ensure_private_dirs(): void {
+    foreach ([DATA_DIR, BOOKS_DIR, SUBMISSIONS_DIR, SLIPS_DIR] as $d) {
+        if (!is_dir($d)) {
+            @mkdir($d, 0750, true);
+        }
+    }
+    $hta = DATA_DIR . '/.htaccess';
+    if (!file_exists($hta)) {
+        @file_put_contents($hta, "<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
+    }
+}
+
+function get_db(): PDO {
+    ensure_private_dirs();
+    $pdo = new PDO('sqlite:' . DB_PATH, null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+    $pdo->exec('PRAGMA foreign_keys = ON;');
+    $pdo->exec('PRAGMA journal_mode = WAL;');
+    init_db($pdo);
+    return $pdo;
+}
+
+function init_db(PDO $pdo): void {
+    static $initialized = false;
+    if ($initialized) return;
+    $initialized = true;
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_code TEXT UNIQUE NOT NULL,
+            role TEXT NOT NULL CHECK(role IN ('admin', 'student')),
+            full_name TEXT NOT NULL,
+            parent_name TEXT DEFAULT '',
+            email TEXT UNIQUE NOT NULL,
+            phone TEXT DEFAULT '',
+            address TEXT DEFAULT '',
+            district TEXT DEFAULT '',
+            grade_group TEXT NOT NULL DEFAULT 'unassigned'
+                CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'unassigned')),
+            batch_label TEXT DEFAULT '2026 Batch 01',
+            password_hash TEXT NOT NULL,
+            is_active INTEGER NOT NULL DEFAULT 1,
+            certificate_term TEXT DEFAULT '',
+            certificate_code TEXT DEFAULT '',
+            certificate_issued_at TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS sessions (
+            token TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            expires_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS months (
+            month_key TEXT PRIMARY KEY,
+            label_en TEXT NOT NULL,
+            label_si TEXT NOT NULL,
+            sort_order INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            month_key TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'unpaid'
+                CHECK(status IN ('unpaid', 'pending', 'paid')),
+            amount_note TEXT DEFAULT '',
+            paid_at TEXT DEFAULT '',
+            delivery_status TEXT NOT NULL DEFAULT 'not_sent',
+            slip_path TEXT DEFAULT '',
+            slip_name TEXT DEFAULT '',
+            updated_by INTEGER,
+            updated_at TEXT NOT NULL,
+            UNIQUE(student_id, month_key),
+            FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (month_key) REFERENCES months(month_key) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS recordings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            description TEXT DEFAULT '',
+            youtube_url TEXT NOT NULL,
+            youtube_id TEXT NOT NULL,
+            grade_group TEXT NOT NULL
+                CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'all')),
+            month_key TEXT NOT NULL,
+            week_label TEXT DEFAULT 'Week 01',
+            recorded_date TEXT DEFAULT '',
+            is_free INTEGER NOT NULL DEFAULT 0,
+            created_by INTEGER,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (month_key) REFERENCES months(month_key) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS submissions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            month_key TEXT NOT NULL DEFAULT 'month-01',
+            activity_number TEXT NOT NULL,
+            title TEXT NOT NULL,
+            notes TEXT DEFAULT '',
+            attachments_json TEXT NOT NULL DEFAULT '[]',
+            status TEXT NOT NULL DEFAULT 'submitted'
+                CHECK(status IN ('submitted', 'reviewed')),
+            teacher_feedback TEXT DEFAULT '',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS live_links (
+            grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9')),
+            meeting_url TEXT DEFAULT '',
+            session_label TEXT DEFAULT 'Weekly Live Online Class',
+            schedule_note TEXT DEFAULT '7:30 PM – 9:30 PM (SLST)',
+            updated_at TEXT NOT NULL
+        );
+    ");
+
+    // Safe column migrations for older DBs
+    $payCols = array_column($pdo->query('PRAGMA table_info(payments)')->fetchAll(), 'name');
+    if (!in_array('delivery_status', $payCols, true)) {
+        $pdo->exec("ALTER TABLE payments ADD COLUMN delivery_status TEXT NOT NULL DEFAULT 'not_sent'");
+    }
+    if (!in_array('slip_path', $payCols, true)) {
+        $pdo->exec("ALTER TABLE payments ADD COLUMN slip_path TEXT DEFAULT ''");
+    }
+    if (!in_array('slip_name', $payCols, true)) {
+        $pdo->exec("ALTER TABLE payments ADD COLUMN slip_name TEXT DEFAULT ''");
+    }
+
+    $userCols = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
+    foreach (['address', 'district', 'certificate_term', 'certificate_code', 'certificate_issued_at'] as $col) {
+        if (!in_array($col, $userCols, true)) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN {$col} TEXT DEFAULT ''");
+        }
+    }
+
+    $now = utc_now();
+    $mStmt = $pdo->prepare('INSERT OR IGNORE INTO months (month_key, label_en, label_si, sort_order) VALUES (?, ?, ?, ?)');
+    foreach (DEFAULT_MONTHS as $m) {
+        $mStmt->execute($m);
+    }
+
+    $llStmt = $pdo->prepare('INSERT OR IGNORE INTO live_links (grade_group, meeting_url, session_label, schedule_note, updated_at) VALUES (?, ?, ?, ?, ?)');
+    $llStmt->execute(['grade-6-7', '', 'Weekly Live Class — Grade 6–7', '7:30 PM – 9:30 PM (SLST)', $now]);
+    $llStmt->execute(['grade-8-9', '', 'Weekly Live Class — Grade 8–9', '7:30 PM – 9:30 PM (SLST)', $now]);
+
+    // Seed initial Admin + sample accounts on fresh DB
+    $adminExists = $pdo->query("SELECT id FROM users WHERE role = 'admin' LIMIT 1")->fetch();
+    if (!$adminExists) {
+        $adminEmail = getenv('AFK_ADMIN_EMAIL') ?: 'aidteducation@gmail.com';
+        $adminPass = getenv('AFK_ADMIN_PASSWORD') ?: 'Admin@2026';
+        $pdo->prepare("
+            INSERT INTO users (student_code, role, full_name, parent_name, email, phone, grade_group, batch_label, password_hash, is_active, created_at)
+            VALUES ('ADMIN-01', 'admin', 'Deshan & Theekshana', '', ?, '+94 76 141 6114', 'unassigned', 'Admin', ?, 1, ?)
+        ")->execute([strtolower($adminEmail), hash_pw($adminPass), $now]);
+        $adminId = (int)$pdo->lastInsertId();
+
+        // Seed 3 helpful test student accounts (Admin can delete anytime)
+        $stuStmt = $pdo->prepare("
+            INSERT OR IGNORE INTO users (student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, created_at)
+            VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, '2026 Batch 01', ?, 1, ?)
+        ");
+        $payStmt = $pdo->prepare("
+            INSERT OR IGNORE INTO payments (student_id, month_key, status, amount_note, paid_at, delivery_status, updated_by, updated_at)
+            VALUES (?, 'month-01', ?, ?, ?, ?, ?, ?)
+        ");
+        $samples = [
+            ['AFK-2026-001', 'Kavindu Perera (Test)', 'Nimal Perera', 'student67@aiforkids.lk', '0771112233', 'No. 42, High Level Road, Maharagama', 'Colombo', 'grade-6-7', 'paid', 'Verified test receipt', $now, 'preparing'],
+            ['AFK-2026-002', 'Senuli Fernando (Test)', 'Ruwan Fernando', 'student89@aiforkids.lk', '0774445566', 'No. 18, Peradeniya Road, Kandy', 'Kandy', 'grade-8-9', 'unpaid', '', '', 'not_sent'],
+            ['AFK-2026-003', 'Dineth Silva (Test)', 'Chaminda Silva', 'pending@aiforkids.lk', '0717778899', 'No. 7, Wakwella Road, Galle', 'Galle', 'grade-6-7', 'pending', 'Slip sent via WhatsApp', '', 'not_sent'],
+        ];
+        foreach ($samples as $s) {
+            $stuStmt->execute([$s[0], $s[1], $s[2], $s[3], $s[4], $s[5], $s[6], $s[7], hash_pw('Student@123'), $now]);
+            $sid = (int)$pdo->query("SELECT id FROM users WHERE email = " . $pdo->quote($s[3]))->fetchColumn();
+            if ($sid > 0) {
+                $payStmt->execute([$sid, $s[8], $s[9], $s[10], $s[11], $adminId, $now]);
+            }
+        }
+    }
+}
+
+function serialize_user(array $r): array {
+    return [
+        'id' => (int)$r['id'],
+        'student_code' => $r['student_code'],
+        'role' => $r['role'],
+        'full_name' => $r['full_name'],
+        'parent_name' => $r['parent_name'] ?? '',
+        'email' => $r['email'],
+        'phone' => $r['phone'] ?? '',
+        'address' => $r['address'] ?? '',
+        'district' => $r['district'] ?? '',
+        'grade_group' => $r['grade_group'],
+        'batch_label' => $r['batch_label'] ?? '2026 Batch 01',
+        'is_active' => (bool)$r['is_active'],
+        'certificate_term' => $r['certificate_term'] ?? '',
+        'certificate_code' => $r['certificate_code'] ?? '',
+        'certificate_issued_at' => $r['certificate_issued_at'] ?? '',
+        'created_at' => $r['created_at'],
+    ];
+}
+
+function generate_student_code(PDO $pdo): string {
+    $year = gmdate('Y');
+    $cnt = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'student'")->fetchColumn();
+    for ($n = $cnt + 1; $n < $cnt + 500; $n++) {
+        $code = sprintf('AFK-%s-%03d', $year, $n);
+        $stmt = $pdo->prepare('SELECT 1 FROM users WHERE student_code = ?');
+        $stmt->execute([$code]);
+        if (!$stmt->fetch()) return $code;
+    }
+    return 'AFK-' . $year . '-' . strtoupper(bin2hex(random_bytes(3)));
+}
+
+function get_months(PDO $pdo): array {
+    return $pdo->query('SELECT month_key, label_en, label_si, sort_order FROM months ORDER BY sort_order ASC')->fetchAll();
+}
+
+function current_user(PDO $pdo): ?array {
+    $token = $_COOKIE[SESSION_COOKIE] ?? '';
+    if ($token === '') return null;
+    $stmt = $pdo->prepare('
+        SELECT u.*, s.expires_at
+        FROM sessions s
+        JOIN users u ON u.id = s.user_id
+        WHERE s.token = ?
+    ');
+    $stmt->execute([$token]);
+    $row = $stmt->fetch();
+    if (!$row) return null;
+    if (($row['expires_at'] ?? '') < utc_now()) {
+        $pdo->prepare('DELETE FROM sessions WHERE token = ?')->execute([$token]);
+        return null;
+    }
+    if (!$row['is_active']) return null;
+    return $row;
+}
+
+function require_auth(PDO $pdo, ?string $role = null): array {
+    $u = current_user($pdo);
+    if (!$u) send_json(401, ['error' => 'Please sign in first.']);
+    if ($role !== null && $u['role'] !== $role) send_json(403, ['error' => 'Access denied.']);
+    return $u;
+}
+
+function create_session(PDO $pdo, int $userId): void {
+    $token = bin2hex(random_bytes(32));
+    $expires = gmdate('Y-m-d\TH:i:s\Z', time() + SESSION_DAYS * 86400);
+    $pdo->prepare('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)')
+        ->execute([$token, $userId, $expires]);
+    set_session_cookie($token, SESSION_DAYS * 86400);
+}
+
+function guess_mime(string $filename): string {
+    $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    return match ($ext) {
+        'png' => 'image/png',
+        'jpg', 'jpeg' => 'image/jpeg',
+        'webp' => 'image/webp',
+        'gif' => 'image/gif',
+        'pdf' => 'application/pdf',
+        'txt' => 'text/plain',
+        'zip' => 'application/zip',
+        'doc' => 'application/msword',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'ppt' => 'application/vnd.ms-powerpoint',
+        'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        default => 'application/octet-stream',
+    };
+}
+
+function stream_private_file(string $absPath, string $downloadName, bool $asAttachment = false): never {
+    if (!is_file($absPath)) send_json(404, ['error' => 'File not found on server.']);
+    $mime = guess_mime($downloadName);
+    $disp = $asAttachment ? 'attachment' : 'inline';
+    $safeName = preg_replace('/[^A-Za-z0-9._ -]/', '_', $downloadName);
+    http_response_code(200);
+    header('Content-Type: ' . $mime);
+    header('Content-Length: ' . (string)filesize($absPath));
+    header("Content-Disposition: {$disp}; filename=\"{$safeName}\"");
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    readfile($absPath);
+    exit;
+}
+
+function resolve_safe_path(string $baseDir, string $relPath): ?string {
+    $baseReal = realpath($baseDir);
+    $targetReal = realpath($baseDir . '/' . ltrim($relPath, '/'));
+    if ($baseReal === false || $targetReal === false) return null;
+    if (!str_starts_with($targetReal, $baseReal . DIRECTORY_SEPARATOR)) return null;
+    return $targetReal;
+}
+
+// ============================================================================
+// ROUTER
+// ============================================================================
+$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+$uri = $_SERVER['REQUEST_URI'] ?? '/';
+$path = rawurldecode(parse_url($uri, PHP_URL_PATH) ?: '/');
+$path = rtrim($path, '/') ?: '/';
+
+try {
+    $pdo = get_db();
+
+    // ---------------------- GET ROUTES ----------------------
+    if ($method === 'GET') {
+        if ($path === '/api/me') {
+            $u = current_user($pdo);
+            send_json(200, [
+                'user' => $u ? serialize_user($u) : null,
+                'months' => get_months($pdo),
+            ]);
+        }
+
+        if ($path === '/api/books/download') {
+            $u = require_auth($pdo);
+            $monthKey = trim((string)($_GET['month'] ?? 'month-01'));
+            $reqGrade = trim((string)($_GET['grade'] ?? ''));
+            $grade = $u['role'] === 'admin' ? ($reqGrade ?: 'grade-6-7') : $u['grade_group'];
+
+            $book = null;
+            foreach (ACTIVITY_BOOKS as $b) {
+                if ($b['month_key'] === $monthKey && $b['grade_group'] === $grade) {
+                    $book = $b;
+                    break;
+                }
+            }
+            if (!$book) send_json(404, ['error' => 'Activity book not found for this grade and month.']);
+
+            if ($u['role'] !== 'admin') {
+                $stmt = $pdo->prepare('SELECT status FROM payments WHERE student_id = ? AND month_key = ?');
+                $stmt->execute([$u['id'], $monthKey]);
+                $st = $stmt->fetchColumn() ?: 'unpaid';
+                if ($st !== 'paid') {
+                    send_json(403, ['error' => 'Please complete your monthly fee payment to unlock the Activity Book PDF.']);
+                }
+            }
+
+            $fp = BOOKS_DIR . '/' . $book['filename'];
+            if (!is_file($fp)) {
+                send_json(404, ['error' => 'Activity book PDF has not been uploaded to data/books/ on the server yet.']);
+            }
+            stream_private_file($fp, $book['download_name'], true);
+        }
+
+        if (preg_match('#^/api/payments/slip/(\d+)/([A-Za-z0-9_-]+)$#', $path, $m)) {
+            $u = require_auth($pdo);
+            $sid = (int)$m[1];
+            $mkey = $m[2];
+            if ($u['role'] !== 'admin' && (int)$u['id'] !== $sid) {
+                send_json(403, ['error' => 'Access denied.']);
+            }
+            $stmt = $pdo->prepare('SELECT slip_path, slip_name FROM payments WHERE student_id = ? AND month_key = ?');
+            $stmt->execute([$sid, $mkey]);
+            $row = $stmt->fetch();
+            if (!$row || empty($row['slip_path'])) {
+                send_json(404, ['error' => 'Bank slip not found.']);
+            }
+            $fp = resolve_safe_path(SLIPS_DIR, $row['slip_path']);
+            if (!$fp) send_json(404, ['error' => 'Bank slip file missing.']);
+            stream_private_file($fp, $row['slip_name'] ?: basename($fp), false);
+        }
+
+        if (preg_match('#^/api/submissions/file/(\d+)/(\d+)$#', $path, $m)) {
+            $u = require_auth($pdo);
+            $subId = (int)$m[1];
+            $attIdx = (int)$m[2];
+            $stmt = $pdo->prepare('SELECT student_id, attachments_json FROM submissions WHERE id = ?');
+            $stmt->execute([$subId]);
+            $row = $stmt->fetch();
+            if (!$row) send_json(404, ['error' => 'Submission not found.']);
+            if ($u['role'] !== 'admin' && (int)$row['student_id'] !== (int)$u['id']) {
+                send_json(403, ['error' => 'Access denied.']);
+            }
+            $atts = json_decode($row['attachments_json'] ?: '[]', true) ?: [];
+            if (!isset($atts[$attIdx])) send_json(404, ['error' => 'Attachment not found.']);
+            $att = $atts[$attIdx];
+            $fp = resolve_safe_path(SUBMISSIONS_DIR, $att['stored_path'] ?? '');
+            if (!$fp) send_json(404, ['error' => 'Attachment file missing.']);
+            stream_private_file($fp, $att['name'] ?? basename($fp), false);
+        }
+
+        if ($path === '/api/admin/courier-csv') {
+            require_auth($pdo, 'admin');
+            $monthKey = trim((string)($_GET['month'] ?? 'month-01'));
+            $stmt = $pdo->prepare("
+                SELECT u.student_code, u.full_name, u.parent_name, u.phone, u.grade_group,
+                       u.address, u.district, p.delivery_status, p.paid_at
+                FROM payments p
+                JOIN users u ON u.id = p.student_id
+                WHERE p.month_key = ? AND p.status = 'paid' AND u.role = 'student'
+                ORDER BY u.grade_group ASC, u.student_code ASC
+            ");
+            $stmt->execute([$monthKey]);
+            $rows = $stmt->fetchAll();
+
+            $safeMonth = preg_replace('/[^A-Za-z0-9_-]/', '', $monthKey) ?: 'month-01';
+            http_response_code(200);
+            header('Content-Type: text/csv; charset=utf-8');
+            header("Content-Disposition: attachment; filename=\"AI_for_Kids_Courier_{$safeMonth}.csv\"");
+            header('Cache-Control: no-store');
+
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Student ID', 'Student Name', 'Parent Name', 'Phone / WhatsApp', 'Book Edition', 'Postal Address', 'District', 'Delivery Status', 'Paid Date']);
+            foreach ($rows as $r) {
+                $edition = $r['grade_group'] === 'grade-6-7' ? 'Grade 6-7 (Teal)' : ($r['grade_group'] === 'grade-8-9' ? 'Grade 8-9 (Purple)' : 'Unassigned');
+                fputcsv($out, [
+                    $r['student_code'],
+                    $r['full_name'],
+                    $r['parent_name'] ?? '',
+                    $r['phone'] ?? '',
+                    $edition,
+                    $r['address'] ?? '',
+                    $r['district'] ?? '',
+                    $r['delivery_status'] ?: 'preparing',
+                    substr((string)($r['paid_at'] ?? ''), 0, 10),
+                ]);
+            }
+            fclose($out);
+            exit;
+        }
+
+        if ($path === '/api/student/dashboard') {
+            $u = require_auth($pdo);
+            $months = get_months($pdo);
+            $pStmt = $pdo->prepare('SELECT * FROM payments WHERE student_id = ?');
+            $pStmt->execute([$u['id']]);
+            $payMap = [];
+            foreach ($pStmt->fetchAll() as $p) {
+                $payMap[$p['month_key']] = $p;
+            }
+
+            $paymentsList = [];
+            foreach ($months as $m) {
+                $mk = $m['month_key'];
+                $pi = $payMap[$mk] ?? null;
+                $st = $pi['status'] ?? 'unpaid';
+                $hasSlip = !empty($pi['slip_path']);
+                $paymentsList[] = [
+                    'month_key' => $mk,
+                    'label_en' => $m['label_en'],
+                    'label_si' => $m['label_si'],
+                    'status' => $st,
+                    'amount_note' => $pi['amount_note'] ?? '',
+                    'paid_at' => $pi['paid_at'] ?? '',
+                    'delivery_status' => $pi['delivery_status'] ?? ($st === 'paid' ? 'preparing' : 'not_sent'),
+                    'has_slip' => $hasSlip,
+                    'slip_name' => $pi['slip_name'] ?? '',
+                    'slip_url' => $hasSlip ? "/api/payments/slip/{$u['id']}/{$mk}" : null,
+                    'updated_at' => $pi['updated_at'] ?? '',
+                ];
+            }
+
+            $grade = $u['grade_group'];
+            $recStmt = $pdo->prepare("
+                SELECT r.*, m.label_en AS month_label_en, m.label_si AS month_label_si, m.sort_order
+                FROM recordings r
+                JOIN months m ON m.month_key = r.month_key
+                WHERE r.grade_group = 'all' OR (? != 'unassigned' AND r.grade_group = ?)
+                ORDER BY m.sort_order ASC, r.recorded_date DESC, r.id DESC
+            ");
+            $recStmt->execute([$grade, $grade]);
+            $recordingsOut = [];
+            foreach ($recStmt->fetchAll() as $r) {
+                $pSt = $payMap[$r['month_key']]['status'] ?? 'unpaid';
+                $unlocked = ($pSt === 'paid') || ($u['role'] === 'admin');
+                $recordingsOut[] = [
+                    'id' => (int)$r['id'],
+                    'title' => $r['title'],
+                    'description' => $r['description'],
+                    'grade_group' => $r['grade_group'],
+                    'month_key' => $r['month_key'],
+                    'month_label_en' => $r['month_label_en'],
+                    'month_label_si' => $r['month_label_si'],
+                    'week_label' => $r['week_label'],
+                    'recorded_date' => $r['recorded_date'],
+                    'is_free' => false,
+                    'payment_status' => $pSt,
+                    'locked' => !$unlocked,
+                    'youtube_id' => $unlocked ? $r['youtube_id'] : null,
+                    'youtube_url' => null,
+                ];
+            }
+
+            $booksOut = [];
+            foreach (ACTIVITY_BOOKS as $b) {
+                if ($grade !== 'unassigned' && $b['grade_group'] !== $grade && $u['role'] !== 'admin') continue;
+                $pi = $payMap[$b['month_key']] ?? null;
+                $pSt = $pi['status'] ?? 'unpaid';
+                $unlocked = ($pSt === 'paid') || ($u['role'] === 'admin');
+                $fp = BOOKS_DIR . '/' . $b['filename'];
+                $sizeMb = is_file($fp) ? round(filesize($fp) / (1024 * 1024), 1) : 19.0;
+                $booksOut[] = [
+                    'month_key' => $b['month_key'],
+                    'grade_group' => $b['grade_group'],
+                    'title_en' => $b['title_en'],
+                    'title_si' => $b['title_si'],
+                    'cover' => $b['cover'],
+                    'pages' => $b['pages'],
+                    'size_mb' => $sizeMb,
+                    'payment_status' => $pSt,
+                    'delivery_status' => $pi['delivery_status'] ?? ($pSt === 'paid' ? 'preparing' : 'not_sent'),
+                    'locked' => !$unlocked,
+                    'download_url' => $unlocked ? "/api/books/download?month={$b['month_key']}&grade={$b['grade_group']}" : null,
+                ];
+            }
+
+            $subStmt = $pdo->prepare('
+                SELECT s.*, m.label_en AS month_label_en, m.label_si AS month_label_si
+                FROM submissions s
+                LEFT JOIN months m ON m.month_key = s.month_key
+                WHERE s.student_id = ?
+                ORDER BY s.created_at DESC, s.id DESC
+            ');
+            $subStmt->execute([$u['id']]);
+            $submissionsOut = [];
+            foreach ($subStmt->fetchAll() as $sr) {
+                $atts = json_decode($sr['attachments_json'] ?: '[]', true) ?: [];
+                $attsOut = [];
+                foreach ($atts as $idx => $a) {
+                    $attsOut[] = [
+                        'name' => $a['name'] ?? 'file',
+                        'mime' => $a['mime'] ?? '',
+                        'size' => (int)($a['size'] ?? 0),
+                        'url' => "/api/submissions/file/{$sr['id']}/{$idx}",
+                    ];
+                }
+                $submissionsOut[] = [
+                    'id' => (int)$sr['id'],
+                    'month_key' => $sr['month_key'],
+                    'month_label_en' => $sr['month_label_en'] ?: $sr['month_key'],
+                    'month_label_si' => $sr['month_label_si'] ?: $sr['month_key'],
+                    'activity_number' => $sr['activity_number'],
+                    'title' => $sr['title'],
+                    'notes' => $sr['notes'],
+                    'status' => $sr['status'],
+                    'teacher_feedback' => $sr['teacher_feedback'],
+                    'attachments' => $attsOut,
+                    'created_at' => $sr['created_at'],
+                ];
+            }
+
+            $liveClass = null;
+            if (in_array($grade, ['grade-6-7', 'grade-8-9'], true)) {
+                $llStmt = $pdo->prepare('SELECT * FROM live_links WHERE grade_group = ?');
+                $llStmt->execute([$grade]);
+                $lrow = $llStmt->fetch();
+                if ($lrow) {
+                    $hasPaidAny = false;
+                    foreach ($payMap as $pv) {
+                        if (($pv['status'] ?? '') === 'paid') { $hasPaidAny = true; break; }
+                    }
+                    $isUnlocked = $hasPaidAny || ($u['role'] === 'admin');
+                    $liveClass = [
+                        'grade_group' => $grade,
+                        'session_label' => $lrow['session_label'],
+                        'schedule_note' => $lrow['schedule_note'],
+                        'has_link' => !empty($lrow['meeting_url']),
+                        'unlocked' => $isUnlocked,
+                        'locked' => !$isUnlocked,
+                        'meeting_url' => $isUnlocked ? ($lrow['meeting_url'] ?: null) : null,
+                        'updated_at' => $lrow['updated_at'],
+                    ];
+                }
+            }
+
+            send_json(200, [
+                'user' => serialize_user($u),
+                'payments' => $paymentsList,
+                'books' => $booksOut,
+                'recordings' => $recordingsOut,
+                'submissions' => $submissionsOut,
+                'live_class' => $liveClass,
+            ]);
+        }
+
+        if ($path === '/api/admin/overview') {
+            $admin = require_auth($pdo, 'admin');
+            $selectedMonth = trim((string)($_GET['month'] ?? 'month-01'));
+            $months = get_months($pdo);
+            $validKeys = array_column($months, 'month_key');
+            if (!in_array($selectedMonth, $validKeys, true)) $selectedMonth = 'month-01';
+
+            $students = $pdo->query("SELECT * FROM users WHERE role = 'student' ORDER BY created_at DESC, id DESC")->fetchAll();
+            $payByStu = [];
+            foreach ($pdo->query('SELECT * FROM payments')->fetchAll() as $p) {
+                $hasSlip = !empty($p['slip_path']);
+                $payByStu[(int)$p['student_id']][$p['month_key']] = [
+                    'status' => $p['status'],
+                    'amount_note' => $p['amount_note'] ?? '',
+                    'paid_at' => $p['paid_at'] ?? '',
+                    'delivery_status' => $p['delivery_status'] ?: ($p['status'] === 'paid' ? 'preparing' : 'not_sent'),
+                    'has_slip' => $hasSlip,
+                    'slip_name' => $p['slip_name'] ?? '',
+                    'slip_url' => $hasSlip ? "/api/payments/slip/{$p['student_id']}/{$p['month_key']}" : null,
+                    'updated_at' => $p['updated_at'] ?? '',
+                ];
+            }
+
+            $counts = [
+                'total_students' => count($students),
+                'grade_6_7' => 0,
+                'grade_8_9' => 0,
+                'unassigned' => 0,
+                'paid_month' => 0,
+                'pending_month' => 0,
+                'unpaid_month' => 0,
+            ];
+            $studentsOut = [];
+            foreach ($students as $s) {
+                $sd = serialize_user($s);
+                $sp = $payByStu[(int)$s['id']] ?? [];
+                $sd['payments'] = (object)$sp;
+                $studentsOut[] = $sd;
+                if ($s['grade_group'] === 'grade-6-7') $counts['grade_6_7']++;
+                elseif ($s['grade_group'] === 'grade-8-9') $counts['grade_8_9']++;
+                else $counts['unassigned']++;
+                $st = $sp[$selectedMonth]['status'] ?? 'unpaid';
+                if ($st === 'paid') $counts['paid_month']++;
+                elseif ($st === 'pending') $counts['pending_month']++;
+                else $counts['unpaid_month']++;
+            }
+
+            $recs = $pdo->query('
+                SELECT r.*, m.label_en AS month_label_en, m.label_si AS month_label_si
+                FROM recordings r
+                JOIN months m ON m.month_key = r.month_key
+                ORDER BY m.sort_order ASC, r.recorded_date DESC, r.id DESC
+            ')->fetchAll();
+            foreach ($recs as &$r) {
+                $r['id'] = (int)$r['id'];
+                $r['is_free'] = (bool)$r['is_free'];
+            }
+            unset($r);
+            $counts['total_recordings'] = count($recs);
+
+            $subsRaw = $pdo->query('
+                SELECT s.*, u.full_name AS student_name, u.student_code, u.grade_group,
+                       m.label_en AS month_label_en, m.label_si AS month_label_si
+                FROM submissions s
+                JOIN users u ON u.id = s.student_id
+                LEFT JOIN months m ON m.month_key = s.month_key
+                ORDER BY CASE WHEN s.status = \'submitted\' THEN 0 ELSE 1 END, s.created_at DESC, s.id DESC
+            ')->fetchAll();
+            $subsOut = [];
+            $pendingSubs = 0;
+            foreach ($subsRaw as $sr) {
+                if ($sr['status'] === 'submitted') $pendingSubs++;
+                $atts = json_decode($sr['attachments_json'] ?: '[]', true) ?: [];
+                $attsOut = [];
+                foreach ($atts as $idx => $a) {
+                    $attsOut[] = [
+                        'name' => $a['name'] ?? 'file',
+                        'mime' => $a['mime'] ?? '',
+                        'size' => (int)($a['size'] ?? 0),
+                        'url' => "/api/submissions/file/{$sr['id']}/{$idx}",
+                    ];
+                }
+                $subsOut[] = [
+                    'id' => (int)$sr['id'],
+                    'student_id' => (int)$sr['student_id'],
+                    'student_name' => $sr['student_name'],
+                    'student_code' => $sr['student_code'],
+                    'grade_group' => $sr['grade_group'],
+                    'month_key' => $sr['month_key'],
+                    'month_label_en' => $sr['month_label_en'] ?: $sr['month_key'],
+                    'month_label_si' => $sr['month_label_si'] ?: $sr['month_key'],
+                    'activity_number' => $sr['activity_number'],
+                    'title' => $sr['title'],
+                    'notes' => $sr['notes'],
+                    'status' => $sr['status'],
+                    'teacher_feedback' => $sr['teacher_feedback'],
+                    'attachments' => $attsOut,
+                    'created_at' => $sr['created_at'],
+                ];
+            }
+            $counts['pending_submissions'] = $pendingSubs;
+            $counts['total_submissions'] = count($subsOut);
+
+            $booksAdmin = [];
+            foreach (ACTIVITY_BOOKS as $b) {
+                $fp = BOOKS_DIR . '/' . $b['filename'];
+                $booksAdmin[] = [
+                    'month_key' => $b['month_key'],
+                    'grade_group' => $b['grade_group'],
+                    'title_en' => $b['title_en'],
+                    'pages' => $b['pages'],
+                    'size_mb' => is_file($fp) ? round(filesize($fp) / (1024 * 1024), 1) : 0,
+                    'download_url' => "/api/books/download?month={$b['month_key']}&grade={$b['grade_group']}",
+                ];
+            }
+
+            $liveLinks = $pdo->query('SELECT * FROM live_links ORDER BY grade_group ASC')->fetchAll();
+
+            send_json(200, [
+                'admin' => serialize_user($admin),
+                'selected_month' => $selectedMonth,
+                'counts' => $counts,
+                'months' => $months,
+                'books' => $booksAdmin,
+                'students' => $studentsOut,
+                'recordings' => $recs,
+                'submissions' => $subsOut,
+                'live_links' => $liveLinks,
+            ]);
+        }
+
+        send_json(404, ['error' => 'API route not found']);
+    }
+
+    // ---------------------- POST ROUTES ----------------------
+    if ($method === 'POST') {
+        $maxBytes = match ($path) {
+            '/api/student/submissions' => 20 * 1024 * 1024,
+            '/api/student/payment-claim' => 9 * 1024 * 1024,
+            default => 262144,
+        };
+        $body = read_json_body($maxBytes);
+
+        if ($path === '/api/auth/register') {
+            $fullName = trim((string)($body['full_name'] ?? ''));
+            $parentName = trim((string)($body['parent_name'] ?? ''));
+            $email = strtolower(trim((string)($body['email'] ?? '')));
+            $phone = trim((string)($body['phone'] ?? ''));
+            $address = mb_substr(trim((string)($body['address'] ?? '')), 0, 240);
+            $district = mb_substr(trim((string)($body['district'] ?? '')), 0, 60);
+            $grade = trim((string)($body['grade_group'] ?? 'unassigned'));
+            $password = (string)($body['password'] ?? '');
+
+            if (mb_strlen($fullName) < 2) send_json(400, ['error' => "Please enter the student's full name."]);
+            if ($email === '' || !str_contains($email, '@')) send_json(400, ['error' => 'Please enter a valid email address.']);
+            if (strlen($phone) < 7) send_json(400, ['error' => 'Please enter a valid WhatsApp / phone number.']);
+            if (strlen($password) < 6) send_json(400, ['error' => 'Password must be at least 6 characters.']);
+            if (!in_array($grade, VALID_GRADES, true)) $grade = 'unassigned';
+
+            $chk = $pdo->prepare('SELECT id FROM users WHERE email = ?');
+            $chk->execute([$email]);
+            if ($chk->fetch()) send_json(409, ['error' => 'An account with this email already exists. Please sign in.']);
+
+            $code = generate_student_code($pdo);
+            $now = utc_now();
+            $pdo->prepare("
+                INSERT INTO users (student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, created_at)
+                VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, '2026 Batch 01', ?, 1, ?)
+            ")->execute([$code, $fullName, $parentName, $email, $phone, $address, $district, $grade, hash_pw($password), $now]);
+            $uid = (int)$pdo->lastInsertId();
+            $pdo->prepare("INSERT OR IGNORE INTO payments (student_id, month_key, status, amount_note, paid_at, updated_at) VALUES (?, 'month-01', 'unpaid', '', '', ?)")
+                ->execute([$uid, $now]);
+
+            create_session($pdo, $uid);
+            $u = $pdo->query("SELECT * FROM users WHERE id = {$uid}")->fetch();
+            send_json(201, ['user' => serialize_user($u)]);
+        }
+
+        if ($path === '/api/auth/login') {
+            $email = strtolower(trim((string)($body['email'] ?? '')));
+            $password = (string)($body['password'] ?? '');
+            if ($email === '' || $password === '') send_json(400, ['error' => 'Email and password are required.']);
+            $stmt = $pdo->prepare('SELECT * FROM users WHERE email = ?');
+            $stmt->execute([$email]);
+            $u = $stmt->fetch();
+            if (!$u || !verify_pw($password, $u['password_hash'])) {
+                send_json(401, ['error' => 'Invalid email or password.']);
+            }
+            if (!$u['is_active']) {
+                send_json(403, ['error' => 'This account is currently paused. Please contact +94 76 141 6114.']);
+            }
+            create_session($pdo, (int)$u['id']);
+            send_json(200, ['user' => serialize_user($u)]);
+        }
+
+        if ($path === '/api/auth/logout') {
+            $token = $_COOKIE[SESSION_COOKIE] ?? '';
+            if ($token !== '') {
+                $pdo->prepare('DELETE FROM sessions WHERE token = ?')->execute([$token]);
+            }
+            set_session_cookie('', 0);
+            send_json(200, ['ok' => true]);
+        }
+
+        if ($path === '/api/auth/change-password') {
+            $u = require_auth($pdo);
+            $curPw = (string)($body['current_password'] ?? '');
+            $newPw = (string)($body['new_password'] ?? '');
+            if (!verify_pw($curPw, $u['password_hash'])) send_json(400, ['error' => 'Current password is incorrect.']);
+            if (strlen($newPw) < 6) send_json(400, ['error' => 'New password must be at least 6 characters.']);
+            $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([hash_pw($newPw), $u['id']]);
+            send_json(200, ['ok' => true]);
+        }
+
+        if ($path === '/api/student/payment-claim') {
+            $u = require_auth($pdo);
+            $monthKey = trim((string)($body['month_key'] ?? ''));
+            $note = mb_substr(trim((string)($body['amount_note'] ?? '')), 0, 120);
+            $slipFile = $body['slip_file'] ?? null;
+
+            $mChk = $pdo->prepare('SELECT 1 FROM months WHERE month_key = ?');
+            $mChk->execute([$monthKey]);
+            if (!$mChk->fetch()) send_json(400, ['error' => 'Invalid month selected.']);
+
+            $pChk = $pdo->prepare('SELECT status, slip_path, slip_name FROM payments WHERE student_id = ? AND month_key = ?');
+            $pChk->execute([$u['id'], $monthKey]);
+            $existingP = $pChk->fetch();
+            if ($existingP && $existingP['status'] === 'paid') {
+                send_json(200, ['status' => 'paid']);
+            }
+
+            $slipPath = $existingP['slip_path'] ?? '';
+            $slipName = $existingP['slip_name'] ?? '';
+
+            if (is_array($slipFile) && !empty($slipFile['data_base64'])) {
+                $origName = trim((string)($slipFile['name'] ?? 'bank-slip.jpg'));
+                $ext = '.' . strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+                if (!in_array($ext, ALLOWED_SLIP_EXTS, true)) {
+                    send_json(400, ['error' => 'Bank slip must be a PNG, JPG, WEBP image or PDF file.']);
+                }
+                $b64 = (string)$slipFile['data_base64'];
+                if (str_contains($b64, ',')) $b64 = explode(',', $b64, 2)[1];
+                $raw = base64_decode($b64, true);
+                if ($raw === false) send_json(400, ['error' => 'Invalid bank slip file encoding.']);
+                if (strlen($raw) > 6 * 1024 * 1024) send_json(400, ['error' => 'Bank slip file must be under 6 MB.']);
+
+                $stuDir = SLIPS_DIR . '/' . $u['id'];
+                if (!is_dir($stuDir)) @mkdir($stuDir, 0750, true);
+                if ($slipPath !== '') {
+                    $oldFp = resolve_safe_path(SLIPS_DIR, $slipPath);
+                    if ($oldFp && is_file($oldFp)) @unlink($oldFp);
+                }
+                $stem = preg_replace('/[^A-Za-z0-9._-]/', '_', pathinfo($origName, PATHINFO_FILENAME));
+                $stem = substr($stem ?: 'slip', 0, 40);
+                $diskName = $monthKey . '_' . bin2hex(random_bytes(5)) . '_' . $stem . $ext;
+                file_put_contents($stuDir . '/' . $diskName, $raw);
+                $slipPath = $u['id'] . '/' . $diskName;
+                $slipName = mb_substr($origName, 0, 120);
+            }
+
+            $now = utc_now();
+            $defaultNote = $slipPath !== '' ? 'Bank slip uploaded in portal' : 'Payment slip sent via WhatsApp';
+            $pdo->prepare("
+                INSERT INTO payments (student_id, month_key, status, amount_note, paid_at, slip_path, slip_name, updated_by, updated_at)
+                VALUES (?, ?, 'pending', ?, '', ?, ?, ?, ?)
+                ON CONFLICT(student_id, month_key) DO UPDATE SET
+                    status = 'pending',
+                    amount_note = excluded.amount_note,
+                    slip_path = CASE WHEN excluded.slip_path != '' THEN excluded.slip_path ELSE payments.slip_path END,
+                    slip_name = CASE WHEN excluded.slip_name != '' THEN excluded.slip_name ELSE payments.slip_name END,
+                    updated_by = excluded.updated_by,
+                    updated_at = excluded.updated_at
+            ")->execute([$u['id'], $monthKey, $note ?: $defaultNote, $slipPath, $slipName, $u['id'], $now]);
+
+            send_json(200, [
+                'ok' => true,
+                'status' => 'pending',
+                'has_slip' => $slipPath !== '',
+                'slip_url' => $slipPath !== '' ? "/api/payments/slip/{$u['id']}/{$monthKey}" : null,
+            ]);
+        }
+
+        if ($path === '/api/student/submissions') {
+            $u = require_auth($pdo);
+            $monthKey = trim((string)($body['month_key'] ?? 'month-01'));
+            $actNo = mb_substr(trim((string)($body['activity_number'] ?? '')), 0, 40);
+            $title = mb_substr(trim((string)($body['title'] ?? '')), 0, 140);
+            $notes = mb_substr(trim((string)($body['notes'] ?? '')), 0, 600);
+            $files = $body['files'] ?? [];
+
+            if ($actNo === '') send_json(400, ['error' => 'Please enter the Activity Number (e.g. Activity 01).']);
+            if (mb_strlen($title) < 2) send_json(400, ['error' => 'Please enter an Activity Title.']);
+            $mChk = $pdo->prepare('SELECT 1 FROM months WHERE month_key = ?');
+            $mChk->execute([$monthKey]);
+            if (!$mChk->fetch()) send_json(400, ['error' => 'Invalid month selected.']);
+            if (!is_array($files) || count($files) === 0) send_json(400, ['error' => 'Please attach at least one file or photo of your activity.']);
+            if (count($files) > 5) send_json(400, ['error' => 'You can upload up to 5 attachments per activity.']);
+
+            $stuDir = SUBMISSIONS_DIR . '/' . $u['id'];
+            if (!is_dir($stuDir)) @mkdir($stuDir, 0750, true);
+            $storedAtts = [];
+
+            foreach ($files as $f) {
+                $origName = trim((string)($f['name'] ?? 'attachment'));
+                $ext = '.' . strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+                if (!in_array($ext, ALLOWED_UPLOAD_EXTS, true)) {
+                    send_json(400, ['error' => "File type '{$ext}' is not allowed."]);
+                }
+                $b64 = (string)($f['data_base64'] ?? '');
+                if (str_contains($b64, ',')) $b64 = explode(',', $b64, 2)[1];
+                $raw = base64_decode($b64, true);
+                if ($raw === false) send_json(400, ['error' => "Invalid file encoding for {$origName}."]);
+                if (strlen($raw) > 8 * 1024 * 1024) send_json(400, ['error' => "{$origName} exceeds the 8 MB per-file limit."]);
+
+                $stem = preg_replace('/[^A-Za-z0-9._-]/', '_', pathinfo($origName, PATHINFO_FILENAME));
+                $stem = substr($stem ?: 'file', 0, 48);
+                $diskName = bin2hex(random_bytes(6)) . '_' . $stem . $ext;
+                file_put_contents($stuDir . '/' . $diskName, $raw);
+                $storedAtts[] = [
+                    'name' => mb_substr($origName, 0, 120),
+                    'stored_path' => $u['id'] . '/' . $diskName,
+                    'mime' => mb_substr((string)($f['type'] ?? guess_mime($origName)), 0, 80),
+                    'size' => strlen($raw),
+                ];
+            }
+
+            $now = utc_now();
+            $pdo->prepare("
+                INSERT INTO submissions (student_id, month_key, activity_number, title, notes, attachments_json, status, teacher_feedback, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, 'submitted', '', ?, ?)
+            ")->execute([$u['id'], $monthKey, $actNo, $title, $notes, json_encode($storedAtts, JSON_UNESCAPED_UNICODE), $now, $now]);
+            send_json(201, ['ok' => true, 'id' => (int)$pdo->lastInsertId()]);
+        }
+
+        if ($path === '/api/admin/students') {
+            $admin = require_auth($pdo, 'admin');
+            $fullName = trim((string)($body['full_name'] ?? ''));
+            $parentName = trim((string)($body['parent_name'] ?? ''));
+            $email = strtolower(trim((string)($body['email'] ?? '')));
+            $phone = trim((string)($body['phone'] ?? ''));
+            $address = mb_substr(trim((string)($body['address'] ?? '')), 0, 240);
+            $district = mb_substr(trim((string)($body['district'] ?? '')), 0, 60);
+            $grade = trim((string)($body['grade_group'] ?? 'unassigned'));
+            $batch = mb_substr(trim((string)($body['batch_label'] ?? '2026 Batch 01')), 0, 60) ?: '2026 Batch 01';
+            $password = (string)($body['password'] ?? '');
+            $initMonth = trim((string)($body['initial_month'] ?? 'month-01'));
+            $initPay = trim((string)($body['initial_payment'] ?? 'unpaid'));
+
+            if (mb_strlen($fullName) < 2) send_json(400, ['error' => 'Student name is required.']);
+            if ($email === '' || !str_contains($email, '@')) send_json(400, ['error' => 'Valid email is required.']);
+            if (strlen($password) < 6) send_json(400, ['error' => 'Password must be at least 6 characters.']);
+            if (!in_array($grade, VALID_GRADES, true)) $grade = 'unassigned';
+            if (!in_array($initPay, VALID_PAYMENT_STATUSES, true)) $initPay = 'unpaid';
+
+            $chk = $pdo->prepare('SELECT 1 FROM users WHERE email = ?');
+            $chk->execute([$email]);
+            if ($chk->fetch()) send_json(409, ['error' => 'A user with this email already exists.']);
+
+            $code = generate_student_code($pdo);
+            $now = utc_now();
+            $pdo->prepare("
+                INSERT INTO users (student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, created_at)
+                VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+            ")->execute([$code, $fullName, $parentName, $email, $phone, $address, $district, $grade, $batch, hash_pw($password), $now]);
+            $sid = (int)$pdo->lastInsertId();
+
+            $mChk = $pdo->prepare('SELECT 1 FROM months WHERE month_key = ?');
+            $mChk->execute([$initMonth]);
+            if ($mChk->fetch()) {
+                $paidAt = $initPay === 'paid' ? $now : '';
+                $deliv = $initPay === 'paid' ? 'preparing' : 'not_sent';
+                $pdo->prepare("INSERT OR IGNORE INTO payments (student_id, month_key, status, amount_note, paid_at, delivery_status, updated_by, updated_at) VALUES (?, ?, ?, '', ?, ?, ?, ?)")
+                    ->execute([$sid, $initMonth, $initPay, $paidAt, $deliv, $admin['id'], $now]);
+            }
+
+            $row = $pdo->query("SELECT * FROM users WHERE id = {$sid}")->fetch();
+            send_json(201, ['student' => serialize_user($row)]);
+        }
+
+        if ($path === '/api/admin/payments') {
+            $admin = require_auth($pdo, 'admin');
+            $sid = (int)($body['student_id'] ?? 0);
+            $monthKey = trim((string)($body['month_key'] ?? ''));
+            $status = trim((string)($body['status'] ?? ''));
+            $note = mb_substr(trim((string)($body['amount_note'] ?? '')), 0, 120);
+            $reqDeliv = trim((string)($body['delivery_status'] ?? ''));
+
+            if (!in_array($status, VALID_PAYMENT_STATUSES, true)) send_json(400, ['error' => 'Invalid payment status.']);
+            $sChk = $pdo->prepare("SELECT 1 FROM users WHERE id = ? AND role = 'student'");
+            $sChk->execute([$sid]);
+            if (!$sChk->fetch()) send_json(404, ['error' => 'Student not found.']);
+            $mChk = $pdo->prepare('SELECT 1 FROM months WHERE month_key = ?');
+            $mChk->execute([$monthKey]);
+            if (!$mChk->fetch()) send_json(400, ['error' => 'Invalid month.']);
+
+            $now = utc_now();
+            $paidAt = $status === 'paid' ? $now : '';
+            $pChk = $pdo->prepare('SELECT delivery_status FROM payments WHERE student_id = ? AND month_key = ?');
+            $pChk->execute([$sid, $monthKey]);
+            $curDeliv = $pChk->fetchColumn() ?: 'not_sent';
+            if (in_array($reqDeliv, VALID_DELIVERY_STATUSES, true)) {
+                $deliv = $reqDeliv;
+            } elseif ($status === 'paid') {
+                $deliv = $curDeliv === 'not_sent' ? 'preparing' : $curDeliv;
+            } else {
+                $deliv = 'not_sent';
+            }
+
+            $pdo->prepare("
+                INSERT INTO payments (student_id, month_key, status, amount_note, paid_at, delivery_status, updated_by, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(student_id, month_key) DO UPDATE SET
+                    status = excluded.status,
+                    amount_note = excluded.amount_note,
+                    paid_at = CASE WHEN excluded.status = 'paid' THEN excluded.paid_at ELSE '' END,
+                    delivery_status = excluded.delivery_status,
+                    updated_by = excluded.updated_by,
+                    updated_at = excluded.updated_at
+            ")->execute([$sid, $monthKey, $status, $note, $paidAt, $deliv, $admin['id'], $now]);
+
+            send_json(200, [
+                'ok' => true,
+                'student_id' => $sid,
+                'month_key' => $monthKey,
+                'status' => $status,
+                'amount_note' => $note,
+                'paid_at' => $paidAt,
+                'delivery_status' => $deliv,
+            ]);
+        }
+
+        if ($path === '/api/admin/recordings') {
+            $admin = require_auth($pdo, 'admin');
+            $title = trim((string)($body['title'] ?? ''));
+            $desc = mb_substr(trim((string)($body['description'] ?? '')), 0, 500);
+            $ytUrl = trim((string)($body['youtube_url'] ?? ''));
+            $grade = trim((string)($body['grade_group'] ?? ''));
+            $monthKey = trim((string)($body['month_key'] ?? 'month-01'));
+            $week = mb_substr(trim((string)($body['week_label'] ?? 'Week 01')), 0, 40);
+            $recDate = mb_substr(trim((string)($body['recorded_date'] ?? '')), 0, 20);
+            $isFree = !empty($body['is_free']) ? 1 : 0;
+
+            $ytId = extract_youtube_id($ytUrl);
+            if (mb_strlen($title) < 2) send_json(400, ['error' => 'Recording title is required.']);
+            if (!$ytId) send_json(400, ['error' => 'Please enter a valid YouTube link or 11-character video ID.']);
+            if (!in_array($grade, VALID_RECORDING_GRADES, true)) send_json(400, ['error' => 'Select Grade 6–7, Grade 8–9, or All Grades.']);
+            $mChk = $pdo->prepare('SELECT 1 FROM months WHERE month_key = ?');
+            $mChk->execute([$monthKey]);
+            if (!$mChk->fetch()) send_json(400, ['error' => 'Invalid month selected.']);
+
+            $canon = "https://www.youtube.com/watch?v={$ytId}";
+            $pdo->prepare('
+                INSERT INTO recordings (title, description, youtube_url, youtube_id, grade_group, month_key, week_label, recorded_date, is_free, created_by, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ')->execute([$title, $desc, $canon, $ytId, $grade, $monthKey, $week, $recDate, $isFree, $admin['id'], utc_now()]);
+            $rid = (int)$pdo->lastInsertId();
+            $rec = $pdo->query("SELECT * FROM recordings WHERE id = {$rid}")->fetch();
+            $rec['id'] = (int)$rec['id'];
+            $rec['is_free'] = (bool)$rec['is_free'];
+            send_json(201, ['recording' => $rec]);
+        }
+
+        if ($path === '/api/admin/live-links') {
+            require_auth($pdo, 'admin');
+            $grade = trim((string)($body['grade_group'] ?? ''));
+            $url = mb_substr(trim((string)($body['meeting_url'] ?? '')), 0, 300);
+            $label = mb_substr(trim((string)($body['session_label'] ?? '')), 0, 120) ?: 'Weekly Live Online Class';
+            $note = mb_substr(trim((string)($body['schedule_note'] ?? '')), 0, 120) ?: '7:30 PM – 9:30 PM (SLST)';
+
+            if (!in_array($grade, ['grade-6-7', 'grade-8-9'], true)) send_json(400, ['error' => 'Grade group must be grade-6-7 or grade-8-9.']);
+            if ($url !== '' && !preg_match('#^https?://#i', $url)) send_json(400, ['error' => 'Meeting URL must start with https:// or http://']);
+
+            $now = utc_now();
+            $pdo->prepare('
+                INSERT INTO live_links (grade_group, meeting_url, session_label, schedule_note, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(grade_group) DO UPDATE SET
+                    meeting_url = excluded.meeting_url,
+                    session_label = excluded.session_label,
+                    schedule_note = excluded.schedule_note,
+                    updated_at = excluded.updated_at
+            ')->execute([$grade, $url, $label, $note, $now]);
+            $stmt = $pdo->prepare('SELECT * FROM live_links WHERE grade_group = ?');
+            $stmt->execute([$grade]);
+            send_json(200, ['ok' => true, 'live_link' => $stmt->fetch()]);
+        }
+
+        if ($path === '/api/admin/certificate') {
+            require_auth($pdo, 'admin');
+            $sid = (int)($body['student_id'] ?? 0);
+            $action = strtolower(trim((string)($body['action'] ?? 'issue')));
+            $term = mb_substr(trim((string)($body['certificate_term'] ?? 'Term 01 — Prompt Pro Foundations')), 0, 120);
+
+            $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ? AND role = 'student'");
+            $stmt->execute([$sid]);
+            $row = $stmt->fetch();
+            if (!$row) send_json(404, ['error' => 'Student not found.']);
+
+            if ($action === 'revoke') {
+                $pdo->prepare("UPDATE users SET certificate_term = '', certificate_code = '', certificate_issued_at = '' WHERE id = ?")
+                    ->execute([$sid]);
+            } else {
+                $code = $row['certificate_code'] ?: sprintf('AFK-CERT-%s-%03d', gmdate('Y'), $sid);
+                $pdo->prepare('UPDATE users SET certificate_term = ?, certificate_code = ?, certificate_issued_at = ? WHERE id = ?')
+                    ->execute([$term, $code, utc_now(), $sid]);
+            }
+            $upd = $pdo->query("SELECT * FROM users WHERE id = {$sid}")->fetch();
+            send_json(200, ['ok' => true, 'student' => serialize_user($upd)]);
+        }
+
+        send_json(404, ['error' => 'API route not found']);
+    }
+
+    // ---------------------- PUT ROUTES ----------------------
+    if ($method === 'PUT') {
+        $body = read_json_body(262144);
+
+        if (preg_match('#^/api/admin/students/(\d+)$#', $path, $m)) {
+            require_auth($pdo, 'admin');
+            $sid = (int)$m[1];
+            $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ? AND role = 'student'");
+            $stmt->execute([$sid]);
+            $row = $stmt->fetch();
+            if (!$row) send_json(404, ['error' => 'Student not found.']);
+
+            $fullName = array_key_exists('full_name', $body) ? trim((string)$body['full_name']) : $row['full_name'];
+            $parentName = array_key_exists('parent_name', $body) ? trim((string)$body['parent_name']) : $row['parent_name'];
+            $phone = array_key_exists('phone', $body) ? trim((string)$body['phone']) : $row['phone'];
+            $address = array_key_exists('address', $body) ? mb_substr(trim((string)$body['address']), 0, 240) : ($row['address'] ?? '');
+            $district = array_key_exists('district', $body) ? mb_substr(trim((string)$body['district']), 0, 60) : ($row['district'] ?? '');
+            $grade = array_key_exists('grade_group', $body) ? trim((string)$body['grade_group']) : $row['grade_group'];
+            $batch = array_key_exists('batch_label', $body) ? mb_substr(trim((string)$body['batch_label']), 0, 60) : $row['batch_label'];
+            $isActive = array_key_exists('is_active', $body) ? ((int)(bool)$body['is_active']) : (int)$row['is_active'];
+
+            if (!in_array($grade, VALID_GRADES, true)) send_json(400, ['error' => 'Invalid grade group.']);
+
+            $newPw = (string)($body['new_password'] ?? '');
+            if ($newPw !== '') {
+                if (strlen($newPw) < 6) send_json(400, ['error' => 'New password must be at least 6 characters.']);
+                $pdo->prepare('UPDATE users SET full_name=?, parent_name=?, phone=?, address=?, district=?, grade_group=?, batch_label=?, is_active=?, password_hash=? WHERE id=?')
+                    ->execute([$fullName ?: $row['full_name'], $parentName, $phone, $address, $district, $grade, $batch ?: '2026 Batch 01', $isActive, hash_pw($newPw), $sid]);
+            } else {
+                $pdo->prepare('UPDATE users SET full_name=?, parent_name=?, phone=?, address=?, district=?, grade_group=?, batch_label=?, is_active=? WHERE id=?')
+                    ->execute([$fullName ?: $row['full_name'], $parentName, $phone, $address, $district, $grade, $batch ?: '2026 Batch 01', $isActive, $sid]);
+            }
+            $upd = $pdo->query("SELECT * FROM users WHERE id = {$sid}")->fetch();
+            send_json(200, ['student' => serialize_user($upd)]);
+        }
+
+        if (preg_match('#^/api/admin/recordings/(\d+)$#', $path, $m)) {
+            require_auth($pdo, 'admin');
+            $rid = (int)$m[1];
+            $stmt = $pdo->prepare('SELECT * FROM recordings WHERE id = ?');
+            $stmt->execute([$rid]);
+            $row = $stmt->fetch();
+            if (!$row) send_json(404, ['error' => 'Recording not found.']);
+
+            $title = array_key_exists('title', $body) ? trim((string)$body['title']) : $row['title'];
+            $desc = array_key_exists('description', $body) ? mb_substr(trim((string)$body['description']), 0, 500) : $row['description'];
+            $ytUrl = array_key_exists('youtube_url', $body) ? trim((string)$body['youtube_url']) : $row['youtube_url'];
+            $grade = array_key_exists('grade_group', $body) ? trim((string)$body['grade_group']) : $row['grade_group'];
+            $monthKey = array_key_exists('month_key', $body) ? trim((string)$body['month_key']) : $row['month_key'];
+            $week = array_key_exists('week_label', $body) ? mb_substr(trim((string)$body['week_label']), 0, 40) : $row['week_label'];
+            $recDate = array_key_exists('recorded_date', $body) ? mb_substr(trim((string)$body['recorded_date']), 0, 20) : $row['recorded_date'];
+            $isFree = array_key_exists('is_free', $body) ? (!empty($body['is_free']) ? 1 : 0) : (int)$row['is_free'];
+
+            $ytId = extract_youtube_id($ytUrl);
+            if (!$ytId) send_json(400, ['error' => 'Invalid YouTube link or video ID.']);
+            if (!in_array($grade, VALID_RECORDING_GRADES, true)) send_json(400, ['error' => 'Invalid grade group.']);
+            $mChk = $pdo->prepare('SELECT 1 FROM months WHERE month_key = ?');
+            $mChk->execute([$monthKey]);
+            if (!$mChk->fetch()) send_json(400, ['error' => 'Invalid month.']);
+
+            $canon = "https://www.youtube.com/watch?v={$ytId}";
+            $pdo->prepare('UPDATE recordings SET title=?, description=?, youtube_url=?, youtube_id=?, grade_group=?, month_key=?, week_label=?, recorded_date=?, is_free=? WHERE id=?')
+                ->execute([$title, $desc, $canon, $ytId, $grade, $monthKey, $week, $recDate, $isFree, $rid]);
+            $upd = $pdo->query("SELECT * FROM recordings WHERE id = {$rid}")->fetch();
+            $upd['id'] = (int)$upd['id'];
+            $upd['is_free'] = (bool)$upd['is_free'];
+            send_json(200, ['recording' => $upd]);
+        }
+
+        if (preg_match('#^/api/admin/submissions/(\d+)$#', $path, $m)) {
+            require_auth($pdo, 'admin');
+            $subId = (int)$m[1];
+            $stmt = $pdo->prepare('SELECT * FROM submissions WHERE id = ?');
+            $stmt->execute([$subId]);
+            $row = $stmt->fetch();
+            if (!$row) send_json(404, ['error' => 'Submission not found.']);
+
+            $status = trim((string)($body['status'] ?? $row['status']));
+            if (!in_array($status, ['submitted', 'reviewed'], true)) send_json(400, ['error' => 'Invalid status.']);
+            $fb = array_key_exists('teacher_feedback', $body) ? mb_substr(trim((string)$body['teacher_feedback']), 0, 500) : $row['teacher_feedback'];
+
+            $pdo->prepare('UPDATE submissions SET status = ?, teacher_feedback = ?, updated_at = ? WHERE id = ?')
+                ->execute([$status, $fb, utc_now(), $subId]);
+            send_json(200, ['ok' => true, 'status' => $status, 'teacher_feedback' => $fb]);
+        }
+
+        send_json(404, ['error' => 'API route not found']);
+    }
+
+    // ---------------------- DELETE ROUTES ----------------------
+    if ($method === 'DELETE') {
+        if (preg_match('#^/api/admin/students/(\d+)$#', $path, $m)) {
+            require_auth($pdo, 'admin');
+            $stmt = $pdo->prepare("DELETE FROM users WHERE id = ? AND role = 'student'");
+            $stmt->execute([(int)$m[1]]);
+            if ($stmt->rowCount() === 0) send_json(404, ['error' => 'Student not found.']);
+            send_json(200, ['ok' => true]);
+        }
+
+        if (preg_match('#^/api/admin/recordings/(\d+)$#', $path, $m)) {
+            require_auth($pdo, 'admin');
+            $stmt = $pdo->prepare('DELETE FROM recordings WHERE id = ?');
+            $stmt->execute([(int)$m[1]]);
+            if ($stmt->rowCount() === 0) send_json(404, ['error' => 'Recording not found.']);
+            send_json(200, ['ok' => true]);
+        }
+
+        if (preg_match('#^/api/submissions/(\d+)$#', $path, $m)) {
+            $u = require_auth($pdo);
+            $subId = (int)$m[1];
+            $stmt = $pdo->prepare('SELECT * FROM submissions WHERE id = ?');
+            $stmt->execute([$subId]);
+            $row = $stmt->fetch();
+            if (!$row) send_json(404, ['error' => 'Submission not found.']);
+            if ($u['role'] !== 'admin' && (int)$row['student_id'] !== (int)$u['id']) {
+                send_json(403, ['error' => 'Access denied.']);
+            }
+            $atts = json_decode($row['attachments_json'] ?: '[]', true) ?: [];
+            foreach ($atts as $a) {
+                $fp = resolve_safe_path(SUBMISSIONS_DIR, $a['stored_path'] ?? '');
+                if ($fp && is_file($fp)) @unlink($fp);
+            }
+            $pdo->prepare('DELETE FROM submissions WHERE id = ?')->execute([$subId]);
+            send_json(200, ['ok' => true]);
+        }
+
+        send_json(404, ['error' => 'API route not found']);
+    }
+
+    send_json(405, ['error' => 'Method not allowed']);
+} catch (Throwable $e) {
+    send_json(500, ['error' => $e->getMessage()]);
+}

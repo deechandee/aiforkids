@@ -7,4 +7,5 @@ data/*.db-shm
 data/books/
 data/submissions/
 data/slips/
+data/.htaccess
 .env

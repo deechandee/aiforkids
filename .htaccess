@@ -1,0 +1,44 @@
+# ==========================================================================
+# AI for Kids (aiforkids.lk) — Hostinger Apache / LiteSpeed Configuration
+# 1) Routes /api/* cleanly to api.php (Full-Stack PHP 8 + SQLite LMS Portal)
+# 2) Strictly blocks direct HTTP access to private data/, DB, PDFs & slips
+# 3) Enables GZIP compression & browser caching for fast mobile loading
+# ==========================================================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Block direct access to private data folder, SQLite DBs, Python files, Git & deploy configs
+  RewriteRule ^data(/.*)?$ - [F,L]
+  RewriteRule ^\.git(/.*)?$ - [F,L]
+  RewriteRule ^(server\.py|Dockerfile|render\.yaml|\.env)$ - [F,L]
+  RewriteRule \.(db|db-wal|db-shm|sqlite|sqlite3|pyc)$ - [F,L]
+
+  # Route all /api/* requests to api.php
+  RewriteRule ^api(/.*)?$ api.php [QSA,L]
+</IfModule>
+
+# Security Headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# GZIP Compression for Fast Mobile Loads
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# Static Asset Caching
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+</IfModule>
