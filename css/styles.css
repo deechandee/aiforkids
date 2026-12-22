@@ -4210,3 +4210,99 @@ html[lang="si"] .nav-links a {
     padding: 8px 10px;
   }
 }
+
+/* ==========================================================================
+   HEADER MIRROR FLIP SWITCH & FULL-SITE HORIZONTAL MIRROR MODE
+   ========================================================================== */
+.mirror-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(23, 0, 68, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--brand-navy);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+
+.mirror-toggle-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.mirror-toggle-btn:hover {
+  border-color: rgba(140, 82, 255, 0.4);
+  background: #F6F1FF;
+  color: var(--brand-purple-dark);
+}
+
+.mirror-toggle-btn.active {
+  background: linear-gradient(135deg, #170044 0%, #64389B 100%);
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(100, 56, 155, 0.28);
+}
+
+.mirror-toggle-btn.active svg {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 520px) {
+  .mirror-toggle-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .mirror-toggle-btn .mirror-btn-label {
+    display: none;
+  }
+}
+
+/* Uses CSS individual `scale` property so position:fixed & existing transforms stay 100% intact */
+body > canvas,
+body > .tuition-topbar,
+body > header.site-header,
+body > nav.mobile-nav,
+body > main,
+body > footer.site-footer,
+body > .floating-wa,
+body > .afk-game-modal,
+body > .portal-modal-backdrop,
+body > .portal-toast {
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.site-mirrored > canvas,
+body.site-mirrored > .tuition-topbar,
+body.site-mirrored > header.site-header,
+body.site-mirrored > nav.mobile-nav,
+body.site-mirrored > main,
+body.site-mirrored > footer.site-footer,
+body.site-mirrored > .afk-game-modal,
+body.site-mirrored > .portal-modal-backdrop,
+body.site-mirrored > .portal-toast {
+  scale: -1 1;
+}
+
+body.site-mirrored > .floating-wa {
+  scale: -1 1;
+  right: auto;
+  left: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body > * {
+    transition: none !important;
+  }
+}

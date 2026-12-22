@@ -10,6 +10,7 @@
   const I18N = window.AIFORKIDS_I18N || {};
   const PLACEHOLDERS = CONFIG.placeholders || {};
   const STORAGE_KEY = 'aiforkids_lang';
+  const MIRROR_STORAGE_KEY = 'aiforkids_mirror';
 
   let currentLang = localStorage.getItem(STORAGE_KEY) || 'en';
   if (!I18N[currentLang]) currentLang = 'en';
@@ -739,10 +740,39 @@
     });
   }
 
+  function initMirrorToggle() {
+    const btns = document.querySelectorAll('[data-mirror-toggle]');
+    if (!btns.length) return;
+
+    function applyMirror(enabled) {
+      document.body.classList.toggle('site-mirrored', enabled);
+      try {
+        localStorage.setItem(MIRROR_STORAGE_KEY, enabled ? '1' : '0');
+      } catch (_) {}
+      btns.forEach((btn) => {
+        btn.classList.toggle('active', enabled);
+        btn.setAttribute('aria-pressed', String(enabled));
+      });
+    }
+
+    let initial = false;
+    try {
+      initial = localStorage.getItem(MIRROR_STORAGE_KEY) === '1';
+    } catch (_) {}
+    applyMirror(initial);
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyMirror(!document.body.classList.contains('site-mirrored'));
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initAmbientCanvas();
     initHeaderAndNav();
     initLanguageToggle();
+    initMirrorToggle();
     initMakeoverControls();
     initSeminarForm();
     initSeminarCountdown();
