@@ -3906,3 +3906,235 @@ html[lang="si"] .nav-links a {
 .afk-game-modal.hidden {
   display: none !important;
 }
+
+/* ==========================================================================
+   WEEKLY ICT & AI TIMETABLE (PASTEL, MOBILE-FIRST)
+   ========================================================================== */
+.timetable-card {
+  margin-top: 36px;
+  background: linear-gradient(150deg, #FFFFFF 0%, #FAF8FF 52%, #F3FBF9 100%);
+  border: 1px solid rgba(100, 56, 155, 0.14);
+  border-radius: var(--radius-xl);
+  padding: 28px 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.tt-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.tt-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.38rem, 2.5vw, 1.75rem);
+  font-weight: 600;
+  color: var(--brand-navy);
+  letter-spacing: -0.02em;
+  margin: 6px 0 6px;
+}
+
+.tt-sub {
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  max-width: 660px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.tt-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.tt-pill svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.tt-pill.start {
+  background: var(--pastel-lavender);
+  color: var(--brand-purple-dark);
+  border: 1px solid rgba(140, 82, 255, 0.22);
+}
+
+.tt-pill.book {
+  background: var(--pastel-mint);
+  color: var(--brand-teal-dark);
+  border: 1px solid rgba(56, 180, 178, 0.24);
+}
+
+.tt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 16px;
+  border: 1px solid rgba(23, 0, 68, 0.08);
+  background: #FFFFFF;
+}
+
+.tt-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+  font-size: 0.9rem;
+}
+
+.tt-table thead th {
+  text-align: left;
+  padding: 13px 16px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  background: #F7F5FD;
+  border-bottom: 1px solid rgba(23, 0, 68, 0.08);
+}
+
+.tt-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(23, 0, 68, 0.06);
+  vertical-align: middle;
+}
+
+.tt-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tt-table tbody tr.tt-row-ai {
+  background: linear-gradient(90deg, rgba(140, 82, 255, 0.06) 0%, rgba(56, 180, 178, 0.06) 100%);
+}
+
+.tt-day {
+  font-weight: 600;
+  color: var(--brand-navy);
+  white-space: nowrap;
+}
+
+.tt-grade {
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.tt-subj {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.tt-subj.ict {
+  background: #EAF4FF;
+  color: #0655CB;
+  border: 1px solid rgba(6, 85, 203, 0.16);
+}
+
+.tt-subj.ai {
+  background: linear-gradient(135deg, #EFE6FF 0%, #E1F8F6 100%);
+  color: #64389B;
+  border: 1px solid rgba(140, 82, 255, 0.25);
+}
+
+.tt-slot {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  line-height: 1.3;
+  min-width: 158px;
+}
+
+.tt-slot strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.tt-slot span {
+  font-size: 0.78rem;
+  opacity: 0.86;
+}
+
+.tt-slot.en {
+  background: #F4F9FF;
+  color: #164785;
+  border: 1px solid rgba(6, 85, 203, 0.12);
+}
+
+.tt-slot.si {
+  background: #FFF6EE;
+  color: #9A4812;
+  border: 1px solid rgba(234, 138, 60, 0.18);
+}
+
+.tt-slot.ai-teal {
+  background: #E7F9F7;
+  color: #127A78;
+  border: 1px solid rgba(56, 180, 178, 0.24);
+}
+
+.tt-slot.ai-purple {
+  background: #F2EAFF;
+  color: #64389B;
+  border: 1px solid rgba(140, 82, 255, 0.24);
+}
+
+.tt-footer-bar {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(23, 0, 68, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tt-footer-bar p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  flex: 1 1 280px;
+}
+
+@media (max-width: 680px) {
+  .timetable-card {
+    padding: 20px 14px;
+    border-radius: 20px;
+  }
+
+  .tt-table {
+    min-width: 560px;
+    font-size: 0.84rem;
+  }
+
+  .tt-table thead th,
+  .tt-table tbody td {
+    padding: 11px 10px;
+  }
+
+  .tt-slot {
+    min-width: 132px;
+    padding: 6px 9px;
+  }
+}

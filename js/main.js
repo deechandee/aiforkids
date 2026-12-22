@@ -1,5 +1,5 @@
 /**
- * Main Interactive Controller — AI with Deshan & Theekshana (aiforkids.lk)
+ * Main Interactive Controller — AI for Kids | ICT & AI with Deshan & Theekshana (aiforkids.lk)
  * Includes Low-Opacity Ambient Pastel Canvas Animation, Bilingual Engine,
  * 3-Subject Interactive Prompt Makeover Lab, FAQ Accordion, and Seminar Form.
  */
@@ -222,10 +222,11 @@
     renderFaq(dict);
     renderPlaceholders();
 
-    // Sync general and grade-specific WhatsApp CTAs
+    // Sync general, grade-specific, and ICT WhatsApp CTAs
     const waDefault = buildWhatsAppUrl(dict.waPrefill);
     const waG67 = buildWhatsAppUrl(dict.waPrefillG67 || dict.waPrefill);
     const waG89 = buildWhatsAppUrl(dict.waPrefillG89 || dict.waPrefill);
+    const waIct = buildWhatsAppUrl(dict.waPrefillIct || dict.waPrefill);
 
     document.querySelectorAll('[data-wa-link]').forEach((link) => {
       const variant = link.getAttribute('data-wa-link');
@@ -233,6 +234,8 @@
         link.setAttribute('href', waG67);
       } else if (variant === 'g89') {
         link.setAttribute('href', waG89);
+      } else if (variant === 'ict') {
+        link.setAttribute('href', waIct);
       } else {
         link.setAttribute('href', waDefault);
       }
@@ -666,7 +669,7 @@
     }
 
     const semTarget = nextTargetDate(null, 26, 19, 0);
-    const batchTarget = nextTargetDate(0, 6, 19, 30);
+    const batchTarget = nextTargetDate(0, 4, 18, 30);
 
     function tick() {
       const now = Date.now();

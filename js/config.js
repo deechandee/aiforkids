@@ -1,5 +1,5 @@
 /**
- * Site Configuration — AI with Deshan & Theekshana (aiforkids.lk)
+ * Site Configuration — AI for Kids | ICT & AI with Deshan & Theekshana (aiforkids.lk)
  * ----------------------------------------------------------------
  * Replace any [[placeholder]] value below once confirmed.
  * Every section of the website reads these values automatically.
@@ -12,16 +12,18 @@ window.AIFORKIDS_CONFIG = {
 
   // Fill in when ready — leave [[...]] as-is until confirmed
   placeholders: {
-    batchStartDate: '6th January',
-    classSchedule: '7:30 PM – 9:30 PM (Weekly Live)',
-    courseFees: 'Rs. 2,500/- per month',
+    batchStartDate: '4th January',
+    classSchedule: 'Mon–Fri · 6:30–8:00 PM & 8:00–9:30 PM (ICT & AI)',
+    scheduleG67: 'Wed 6:30–8:00 PM (AI) · Mon/Tue (ICT)',
+    scheduleG89: 'Wed 8:00–9:30 PM (AI) · Thu/Fri (ICT)',
+    courseFees: 'Rs. 2,500/- per month (AI)',
     seminarDateTime: '26, 27, 28, 29 & 30 · 7:00 PM – 9:00 PM',
     seminarLink: '[[link]]',
     deshanBio: 'B.Sc. in SE · PGD in SE · Dip. in AI Automation',
     theekshanaBio: 'B.Sc. (Hons) in Maths · HD in Computing & SE · Dip. in UI/UX & Front-End',
     laptopRequirement: '[[to be added]]',
     missedClassPolicy: 'Every live class recording is uploaded to your Student Portal so Paid students can watch missed lessons anytime.',
-    samplePagesNote: 'Month 01 Bilingual Activity Books (41 pages · Free with class)',
+    samplePagesNote: 'Monthly Printed Activity Books (ICT & AI · Free Home Delivery)',
     seminarPosterNote: 'Official Live Seminar Poster · 26–30 · 7:00 PM – 9:00 PM',
   },
 

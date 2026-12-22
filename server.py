@@ -251,7 +251,7 @@ def init_db() -> None:
                 grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9')),
                 meeting_url TEXT NOT NULL DEFAULT '',
                 session_label TEXT NOT NULL DEFAULT 'Weekly Live AI Class',
-                schedule_note TEXT NOT NULL DEFAULT '7:30 PM – 9:30 PM',
+                schedule_note TEXT NOT NULL DEFAULT '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)',
                 updated_at TEXT NOT NULL
             );
             """
@@ -260,7 +260,7 @@ def init_db() -> None:
             conn.execute(
                 """
                 INSERT OR IGNORE INTO live_links (grade_group, meeting_url, session_label, schedule_note, updated_at)
-                VALUES (?, '', 'Weekly Live AI Class', '7:30 PM – 9:30 PM', ?)
+                VALUES (?, '', 'Weekly Live Class', '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)', ?)
                 """,
                 (gg, utc_now()),
             )
@@ -1427,7 +1427,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             schedule_note = excluded.schedule_note,
                             updated_at = excluded.updated_at
                         """,
-                        (grade_group, meeting_url, session_label or "Weekly Live Online Class", schedule_note or "7:30 PM – 9:30 PM (SLST)", now),
+                        (grade_group, meeting_url, session_label or "Weekly Live Online Class", schedule_note or "6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)", now),
                     )
                     conn.commit()
                     row = conn.execute("SELECT * FROM live_links WHERE grade_group = ?", (grade_group,)).fetchone()

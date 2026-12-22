@@ -23,7 +23,7 @@
       perk1: 'Watch embedded class recordings anytime',
       perk2: 'Automatic unlock once monthly payment is verified',
       perk3: 'Dedicated Grade 6–7 & Grade 8–9 class spaces',
-      authTutorSub: 'AI with Deshan & Theekshana · aiforkids.lk',
+      authTutorSub: 'ICT & AI with Deshan & Theekshana · aiforkids.lk',
       tabLogin: 'Sign In',
       tabRegister: 'Student Register',
       lblEmail: 'Email Address',
@@ -107,7 +107,7 @@
       perk1: 'පන්ති පටිගත කිරීම් ඕනෑම වේලාවක නරඹන්න',
       perk2: 'මාසික ගෙවීම තහවුරු වූ සැණින් වීඩියෝ ස්වයංක්‍රීයව විවෘත වේ',
       perk3: 'Grade 6–7 සහ Grade 8–9 සඳහා වෙන්වූ පන්ති අවකාශ',
-      authTutorSub: 'AI with Deshan & Theekshana · aiforkids.lk',
+      authTutorSub: 'ICT & AI with Deshan & Theekshana · aiforkids.lk',
       tabLogin: 'Sign In',
       tabRegister: 'නව ලියාපදිංචිය',
       lblEmail: 'Email ලිපිනය',
@@ -311,8 +311,8 @@
         { id: 4, student_code: 'AFK-2026-003', role: 'student', full_name: 'Dineth Silva (Test)', parent_name: 'Chaminda Silva', email: 'pending@aiforkids.lk', phone: '0717778899', address: 'No. 7, Wakwella Road, Galle', district: 'Galle', grade_group: 'grade-6-7', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, certificate_term: '', certificate_code: '', certificate_issued_at: '', created_at: now },
       ],
       live_links: [
-        { grade_group: 'grade-6-7', meeting_url: '', session_label: 'Weekly Live Class — Grade 6–7', schedule_note: '7:30 PM – 9:30 PM (SLST)', updated_at: now },
-        { grade_group: 'grade-8-9', meeting_url: '', session_label: 'Weekly Live Class — Grade 8–9', schedule_note: '7:30 PM – 9:30 PM (SLST)', updated_at: now },
+        { grade_group: 'grade-6-7', meeting_url: '', session_label: 'Weekly Live Class — Grade 6–7', schedule_note: 'Wed 6:30 – 8:00 PM (AI) · Mon/Tue (ICT)', updated_at: now },
+        { grade_group: 'grade-8-9', meeting_url: '', session_label: 'Weekly Live Class — Grade 8–9', schedule_note: 'Wed 8:00 – 9:30 PM (AI) · Thu/Fri (ICT)', updated_at: now },
       ],
       payments: {
         '2:month-01': { status: 'paid', amount_note: 'Verified test receipt', paid_at: now, delivery_status: 'preparing', updated_at: now },
@@ -563,7 +563,7 @@
         grade_group: body.grade_group,
         meeting_url: (body.meeting_url || '').trim(),
         session_label: (body.session_label || '').trim() || 'Weekly Live Online Class',
-        schedule_note: (body.schedule_note || '').trim() || '7:30 PM – 9:30 PM (SLST)',
+        schedule_note: (body.schedule_note || '').trim() || '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)',
         updated_at: now,
       };
       if (llIdx === -1) db.live_links.push(llItem);
@@ -1002,7 +1002,7 @@
               '</div>' +
               '<div class="live-class-text">' +
                 '<h3>' + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
-                '<p>' + (state.lang === 'si' ? 'මාසික ගෙවීම තහවුරු වූ පසු සජීවී පන්ති link එක මෙහි විවෘත වේ · ' : 'Live class link unlocks once monthly payment is verified · ') + esc(lc.schedule_note || '7:30 PM – 9:30 PM') + '</p>' +
+                '<p>' + (state.lang === 'si' ? 'මාසික ගෙවීම තහවුරු වූ පසු සජීවී පන්ති link එක මෙහි විවෘත වේ · ' : 'Live class link unlocks once monthly payment is verified · ') + esc(lc.schedule_note || '6:30 – 8:00 PM / 8:00 – 9:30 PM') + '</p>' +
               '</div>' +
             '</div>' +
             '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="month-01">' + (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න' : 'Confirm Payment') + '</button>';
@@ -1013,7 +1013,7 @@
               '<div class="live-class-dot-wrap" aria-hidden="true"><span class="live-dot"></span></div>' +
               '<div class="live-class-text">' +
                 '<h3>' + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
-                '<p>' + esc(lc.schedule_note || '7:30 PM – 9:30 PM (SLST)') + ' · ' + esc(gradeLabel(u.grade_group)) + '</p>' +
+                '<p>' + esc(lc.schedule_note || '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)') + ' · ' + esc(gradeLabel(u.grade_group)) + '</p>' +
               '</div>' +
             '</div>' +
             '<a class="btn btn-navy btn-sm" href="' + esc(lc.meeting_url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -1026,7 +1026,7 @@
               '<div class="live-class-dot-wrap" aria-hidden="true"><span class="live-dot"></span></div>' +
               '<div class="live-class-text">' +
                 '<h3>' + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
-                '<p>' + (state.lang === 'si' ? 'පන්තිය ආරම්භ වීමට පෙර Zoom / Meet link එක මෙහි දිස්වේ · ' : 'Your Zoom / Meet link will appear here before 7:30 PM · ') + esc(lc.schedule_note || '7:30 PM – 9:30 PM (SLST)') + '</p>' +
+                '<p>' + (state.lang === 'si' ? 'පන්තිය ආරම්භ වීමට පෙර Zoom / Meet link එක මෙහි දිස්වේ · ' : 'Your Zoom / Meet link will appear here before class starts · ') + esc(lc.schedule_note || '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)') + '</p>' +
               '</div>' +
             '</div>' +
             '<span class="meta-pill teal">' + (state.lang === 'si' ? 'විවෘතයි' : 'Paid Access Ready') + '</span>';
@@ -1627,7 +1627,7 @@
       var cleanPhone = formatWaPhone(s.phone);
       var waMsg = st === 'paid'
         ? 'Hi! Payment for ' + s.full_name + ' (' + mLabel + ') is verified. Your Activity Book PDF & class recordings are now unlocked on aiforkids.lk, and we will deliver your printed book free of charge!'
-        : 'Hi! Friendly reminder from AI with Deshan & Theekshana: ' + mLabel + ' fee (Rs. 2,500/-) for ' + s.full_name + ' (' + s.student_code + ') is pending. Once paid, your PDF book & recordings unlock and we deliver the printed book free of charge.';
+        : 'Hi! Friendly reminder from ICT & AI with Deshan & Theekshana: ' + mLabel + ' fee (Rs. 2,500/-) for ' + s.full_name + ' (' + s.student_code + ') is pending. Once paid, your PDF book & recordings unlock and we deliver the printed book free of charge.';
 
       return (
         '<tr>' +

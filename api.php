@@ -255,7 +255,7 @@ function init_db(PDO $pdo): void {
             grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9')),
             meeting_url TEXT DEFAULT '',
             session_label TEXT DEFAULT 'Weekly Live Online Class',
-            schedule_note TEXT DEFAULT '7:30 PM – 9:30 PM (SLST)',
+            schedule_note TEXT DEFAULT '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)',
             updated_at TEXT NOT NULL
         );
     ");
@@ -286,8 +286,8 @@ function init_db(PDO $pdo): void {
     }
 
     $llStmt = $pdo->prepare('INSERT OR IGNORE INTO live_links (grade_group, meeting_url, session_label, schedule_note, updated_at) VALUES (?, ?, ?, ?, ?)');
-    $llStmt->execute(['grade-6-7', '', 'Weekly Live Class — Grade 6–7', '7:30 PM – 9:30 PM (SLST)', $now]);
-    $llStmt->execute(['grade-8-9', '', 'Weekly Live Class — Grade 8–9', '7:30 PM – 9:30 PM (SLST)', $now]);
+    $llStmt->execute(['grade-6-7', '', 'Weekly Live Class — Grade 6–7', 'Wed 6:30 – 8:00 PM (AI) · Mon/Tue (ICT)', $now]);
+    $llStmt->execute(['grade-8-9', '', 'Weekly Live Class — Grade 8–9', 'Wed 8:00 – 9:30 PM (AI) · Thu/Fri (ICT)', $now]);
 
     // Seed initial Admin + sample accounts on fresh DB
     $adminExists = $pdo->query("SELECT id FROM users WHERE role = 'admin' LIMIT 1")->fetch();
@@ -1188,7 +1188,7 @@ try {
             $grade = trim((string)($body['grade_group'] ?? ''));
             $url = mb_substr(trim((string)($body['meeting_url'] ?? '')), 0, 300);
             $label = mb_substr(trim((string)($body['session_label'] ?? '')), 0, 120) ?: 'Weekly Live Online Class';
-            $note = mb_substr(trim((string)($body['schedule_note'] ?? '')), 0, 120) ?: '7:30 PM – 9:30 PM (SLST)';
+            $note = mb_substr(trim((string)($body['schedule_note'] ?? '')), 0, 120) ?: '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)';
 
             if (!in_array($grade, ['grade-6-7', 'grade-8-9'], true)) send_json(400, ['error' => 'Grade group must be grade-6-7 or grade-8-9.']);
             if ($url !== '' && !preg_match('#^https?://#i', $url)) send_json(400, ['error' => 'Meeting URL must start with https:// or http://']);
