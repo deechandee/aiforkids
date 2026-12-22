@@ -45,26 +45,51 @@ BOOK_CATALOG = [
     {
         "month_key": "month-01",
         "grade_group": "grade-6-7",
-        "title_en": "Month 01 Activity Book · Prompt Pro (Grade 6–7)",
-        "title_si": "මාසය 01 Activity Book · Prompt Pro (Grade 6–7)",
+        "subject": "ai",
+        "title_en": "Month 01 AI Activity Book · Prompt Pro (Grade 6–7)",
+        "title_si": "මාසය 01 AI Activity Book · Prompt Pro (Grade 6–7)",
         "filename": "month-01-grade-6-7.pdf",
-        "download_name": "AI_with_Deshan_and_Theekshana_Month01_Activity_Book_Grade_6-7.pdf",
+        "download_name": "AI_for_Kids_Month01_AI_Activity_Book_Grade_6-7.pdf",
         "cover": "assets/optimized/book-grade-6-7.webp",
         "pages": 41,
     },
     {
         "month_key": "month-01",
         "grade_group": "grade-8-9",
-        "title_en": "Month 01 Activity Book · Prompt Pro (Grade 8–9)",
-        "title_si": "මාසය 01 Activity Book · Prompt Pro (Grade 8–9)",
+        "subject": "ai",
+        "title_en": "Month 01 AI Activity Book · Prompt Pro (Grade 8–9)",
+        "title_si": "මාසය 01 AI Activity Book · Prompt Pro (Grade 8–9)",
         "filename": "month-01-grade-8-9.pdf",
-        "download_name": "AI_with_Deshan_and_Theekshana_Month01_Activity_Book_Grade_8-9.pdf",
+        "download_name": "AI_for_Kids_Month01_AI_Activity_Book_Grade_8-9.pdf",
         "cover": "assets/optimized/book-grade-8-9.webp",
         "pages": 41,
+    },
+    {
+        "month_key": "month-01",
+        "grade_group": "grade-6-7",
+        "subject": "ict",
+        "title_en": "Month 01 ICT Activity Book · Grade 6–7 (Demo Preview)",
+        "title_si": "මාසය 01 ICT Activity Book · Grade 6–7 (Demo Preview)",
+        "filename": "ict-month-01-grade-6-7.pdf",
+        "download_name": "ICT_and_AI_Month01_ICT_Activity_Book_Grade_6-7.pdf",
+        "cover": "assets/optimized/book-ict-grade-6-7.webp",
+        "pages": 32,
+    },
+    {
+        "month_key": "month-01",
+        "grade_group": "grade-8-9",
+        "subject": "ict",
+        "title_en": "Month 01 ICT Activity Book · Grade 8–9 (Demo Preview)",
+        "title_si": "මාසය 01 ICT Activity Book · Grade 8–9 (Demo Preview)",
+        "filename": "ict-month-01-grade-8-9.pdf",
+        "download_name": "ICT_and_AI_Month01_ICT_Activity_Book_Grade_8-9.pdf",
+        "cover": "assets/optimized/book-ict-grade-8-9.webp",
+        "pages": 32,
     },
 ]
 
 VALID_DELIVERY_STATUSES = {"not_sent", "preparing", "dispatched", "delivered"}
+VALID_SUBJECTS = {"ai", "ict"}
 
 MONTH_SEEDS = [
     ("month-01", "Month 01 · Prompt Pro", "මාසය 01 · Prompt Pro", 1),
@@ -244,6 +269,10 @@ def init_db() -> None:
             conn.execute("ALTER TABLE users ADD COLUMN certificate_code TEXT NOT NULL DEFAULT ''")
         if "certificate_issued_at" not in user_cols:
             conn.execute("ALTER TABLE users ADD COLUMN certificate_issued_at TEXT NOT NULL DEFAULT ''")
+
+        rec_cols = {r["name"] for r in conn.execute("PRAGMA table_info(recordings)").fetchall()}
+        if "subject" not in rec_cols:
+            conn.execute("ALTER TABLE recordings ADD COLUMN subject TEXT NOT NULL DEFAULT 'ai'")
 
         conn.execute(
             """
@@ -481,6 +510,9 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     if not user:
                         return
                     month_key = (query.get("month") or ["month-01"])[0].strip()
+                    subject = (query.get("subject") or ["ai"])[0].strip().lower()
+                    if subject not in VALID_SUBJECTS:
+                        subject = "ai"
                     if user["role"] == "admin":
                         grade_group = (query.get("grade") or ["grade-6-7"])[0].strip()
                     else:
@@ -497,7 +529,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             return
 
                     entry = next(
-                        (b for b in BOOK_CATALOG if b["month_key"] == month_key and b["grade_group"] == grade_group),
+                        (b for b in BOOK_CATALOG if b["month_key"] == month_key and b["grade_group"] == grade_group and b.get("subject", "ai") == subject),
                         None,
                     )
                     if not entry:
@@ -626,7 +658,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                         "Book Edition", "Postal Address", "District", "Delivery Status", "Paid Date"
                     ])
                     for r in rows:
-                        ed = "Grade 6-7 (Teal)" if r["grade_group"] == "grade-6-7" else ("Grade 8-9 (Purple)" if r["grade_group"] == "grade-8-9" else "Unassigned")
+                        ed = "Grade 6-7 (AI + ICT Pack)" if r["grade_group"] == "grade-6-7" else ("Grade 8-9 (AI + ICT Pack)" if r["grade_group"] == "grade-8-9" else "Unassigned")
                         writer.writerow([
                             r["student_code"], r["full_name"], r["parent_name"], r["phone"],
                             ed, r["address"] or "", r["district"] or "", r["delivery_status"] or "preparing",
@@ -702,6 +734,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                             "title": r["title"],
                             "description": r["description"],
                             "grade_group": r["grade_group"],
+                            "subject": (r["subject"] if "subject" in r.keys() and r["subject"] else "ai"),
                             "month_key": r["month_key"],
                             "month_label_en": r["month_label_en"],
                             "month_label_si": r["month_label_si"],
@@ -726,19 +759,23 @@ class PortalHandler(SimpleHTTPRequestHandler):
                         p_status = p_info.get("status", "unpaid")
                         unlocked = (p_status == "paid") or (user["role"] == "admin")
                         f_path = BOOKS_DIR / b["filename"]
-                        size_mb = round(f_path.stat().st_size / (1024 * 1024), 1) if f_path.is_file() else 0
+                        available = f_path.is_file()
+                        size_mb = round(f_path.stat().st_size / (1024 * 1024), 1) if available else 0
+                        subj = b.get("subject", "ai")
                         books_out.append({
                             "month_key": b["month_key"],
                             "grade_group": b["grade_group"],
+                            "subject": subj,
                             "title_en": b["title_en"],
                             "title_si": b["title_si"],
                             "cover": b["cover"],
                             "pages": b["pages"],
+                            "available": available,
                             "size_mb": size_mb,
                             "payment_status": p_status,
                             "delivery_status": p_info.get("delivery_status", "preparing" if p_status == "paid" else "not_sent"),
                             "locked": not unlocked,
-                            "download_url": f'/api/books/download?month={b["month_key"]}' if unlocked else None,
+                            "download_url": f'/api/books/download?month={b["month_key"]}&subject={subj}' if (unlocked and available) else None,
                         })
 
                     sub_rows = conn.execute(
@@ -880,6 +917,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     for r in rec_rows:
                         d = dict(r)
                         d["is_free"] = bool(d["is_free"])
+                        d["subject"] = d.get("subject") or "ai"
                         recordings_out.append(d)
 
                     counts["total_recordings"] = len(recordings_out)
@@ -887,11 +925,14 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     books_admin = []
                     for b in BOOK_CATALOG:
                         f_path = BOOKS_DIR / b["filename"]
+                        avail = f_path.is_file()
+                        subj = b.get("subject", "ai")
                         books_admin.append({
                             **b,
-                            "available": f_path.is_file(),
-                            "size_mb": round(f_path.stat().st_size / (1024 * 1024), 1) if f_path.is_file() else 0,
-                            "download_url": f'/api/books/download?month={b["month_key"]}&grade={b["grade_group"]}',
+                            "subject": subj,
+                            "available": avail,
+                            "size_mb": round(f_path.stat().st_size / (1024 * 1024), 1) if avail else 0,
+                            "download_url": f'/api/books/download?month={b["month_key"]}&grade={b["grade_group"]}&subject={subj}' if avail else None,
                         })
 
                     sub_rows_all = conn.execute(
@@ -1366,6 +1407,9 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     description = (body.get("description") or "").strip()[:500]
                     youtube_url = (body.get("youtube_url") or "").strip()
                     grade_group = (body.get("grade_group") or "").strip()
+                    subject = (body.get("subject") or "ai").strip().lower()
+                    if subject not in VALID_SUBJECTS:
+                        subject = "ai"
                     month_key = (body.get("month_key") or "month-01").strip()
                     week_label = (body.get("week_label") or "Week 01").strip()[:40]
                     recorded_date = (body.get("recorded_date") or "").strip()[:20]
@@ -1389,11 +1433,11 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     cur = conn.execute(
                         """
                         INSERT INTO recordings (
-                            title, description, youtube_url, youtube_id, grade_group,
+                            title, description, youtube_url, youtube_id, grade_group, subject,
                             month_key, week_label, recorded_date, is_free, created_by, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
-                        (title, description, canonical_url, yt_id, grade_group, month_key, week_label, recorded_date, is_free, admin["id"], utc_now()),
+                        (title, description, canonical_url, yt_id, grade_group, subject, month_key, week_label, recorded_date, is_free, admin["id"], utc_now()),
                     )
                     conn.commit()
                     rec = conn.execute("SELECT * FROM recordings WHERE id = ?", (cur.lastrowid,)).fetchone()
@@ -1543,6 +1587,9 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     description = (body.get("description") if "description" in body else row["description"]).strip()[:500]
                     youtube_url = (body.get("youtube_url") if "youtube_url" in body else row["youtube_url"]).strip()
                     grade_group = (body.get("grade_group") if "grade_group" in body else row["grade_group"]).strip()
+                    subject = (body.get("subject") if "subject" in body else (row["subject"] if "subject" in row.keys() else "ai") or "ai").strip().lower()
+                    if subject not in VALID_SUBJECTS:
+                        subject = "ai"
                     month_key = (body.get("month_key") if "month_key" in body else row["month_key"]).strip()
                     week_label = (body.get("week_label") if "week_label" in body else row["week_label"]).strip()[:40]
                     recorded_date = (body.get("recorded_date") if "recorded_date" in body else row["recorded_date"]).strip()[:20]
@@ -1563,11 +1610,11 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     conn.execute(
                         """
                         UPDATE recordings
-                        SET title = ?, description = ?, youtube_url = ?, youtube_id = ?, grade_group = ?,
+                        SET title = ?, description = ?, youtube_url = ?, youtube_id = ?, grade_group = ?, subject = ?,
                             month_key = ?, week_label = ?, recorded_date = ?, is_free = ?
                         WHERE id = ?
                         """,
-                        (title, description, canonical_url, yt_id, grade_group, month_key, week_label, recorded_date, is_free, rid),
+                        (title, description, canonical_url, yt_id, grade_group, subject, month_key, week_label, recorded_date, is_free, rid),
                     )
                     conn.commit()
                     updated = conn.execute("SELECT * FROM recordings WHERE id = ?", (rid,)).fetchone()

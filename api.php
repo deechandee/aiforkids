@@ -20,6 +20,7 @@ const SESSION_DAYS = 14;
 
 const VALID_GRADES = ['grade-6-7', 'grade-8-9', 'unassigned'];
 const VALID_RECORDING_GRADES = ['grade-6-7', 'grade-8-9', 'all'];
+const VALID_SUBJECTS = ['ai', 'ict'];
 const VALID_PAYMENT_STATUSES = ['unpaid', 'pending', 'paid'];
 const VALID_DELIVERY_STATUSES = ['not_sent', 'preparing', 'dispatched', 'delivered'];
 const ALLOWED_UPLOAD_EXTS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.doc', '.docx', '.txt', '.zip', '.ppt', '.pptx'];
@@ -38,22 +39,46 @@ const ACTIVITY_BOOKS = [
     [
         'month_key' => 'month-01',
         'grade_group' => 'grade-6-7',
-        'title_en' => 'Month 01 Activity Book · Prompt Pro (Grade 6–7)',
-        'title_si' => 'මාසය 01 Activity Book · Prompt Pro (Grade 6–7)',
+        'subject' => 'ai',
+        'title_en' => 'Month 01 AI Activity Book · Prompt Pro (Grade 6–7)',
+        'title_si' => 'මාසය 01 AI Activity Book · Prompt Pro (Grade 6–7)',
         'cover' => 'assets/optimized/book-grade-6-7.webp',
         'filename' => 'month-01-grade-6-7.pdf',
-        'download_name' => 'AI_for_Kids_Month01_Activity_Book_Grade_6-7.pdf',
+        'download_name' => 'AI_for_Kids_Month01_AI_Activity_Book_Grade_6-7.pdf',
         'pages' => 41,
     ],
     [
         'month_key' => 'month-01',
         'grade_group' => 'grade-8-9',
-        'title_en' => 'Month 01 Activity Book · Prompt Pro (Grade 8–9)',
-        'title_si' => 'මාසය 01 Activity Book · Prompt Pro (Grade 8–9)',
+        'subject' => 'ai',
+        'title_en' => 'Month 01 AI Activity Book · Prompt Pro (Grade 8–9)',
+        'title_si' => 'මාසය 01 AI Activity Book · Prompt Pro (Grade 8–9)',
         'cover' => 'assets/optimized/book-grade-8-9.webp',
         'filename' => 'month-01-grade-8-9.pdf',
-        'download_name' => 'AI_for_Kids_Month01_Activity_Book_Grade_8-9.pdf',
+        'download_name' => 'AI_for_Kids_Month01_AI_Activity_Book_Grade_8-9.pdf',
         'pages' => 41,
+    ],
+    [
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-6-7',
+        'subject' => 'ict',
+        'title_en' => 'Month 01 ICT Activity Book · Grade 6–7 (Demo Preview)',
+        'title_si' => 'මාසය 01 ICT Activity Book · Grade 6–7 (Demo Preview)',
+        'cover' => 'assets/optimized/book-ict-grade-6-7.webp',
+        'filename' => 'ict-month-01-grade-6-7.pdf',
+        'download_name' => 'ICT_and_AI_Month01_ICT_Activity_Book_Grade_6-7.pdf',
+        'pages' => 32,
+    ],
+    [
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-8-9',
+        'subject' => 'ict',
+        'title_en' => 'Month 01 ICT Activity Book · Grade 8–9 (Demo Preview)',
+        'title_si' => 'මාසය 01 ICT Activity Book · Grade 8–9 (Demo Preview)',
+        'cover' => 'assets/optimized/book-ict-grade-8-9.webp',
+        'filename' => 'ict-month-01-grade-8-9.pdf',
+        'download_name' => 'ICT_and_AI_Month01_ICT_Activity_Book_Grade_8-9.pdf',
+        'pages' => 32,
     ],
 ];
 
@@ -279,6 +304,11 @@ function init_db(PDO $pdo): void {
         }
     }
 
+    $recCols = array_column($pdo->query('PRAGMA table_info(recordings)')->fetchAll(), 'name');
+    if (!in_array('subject', $recCols, true)) {
+        $pdo->exec("ALTER TABLE recordings ADD COLUMN subject TEXT NOT NULL DEFAULT 'ai'");
+    }
+
     $now = utc_now();
     $mStmt = $pdo->prepare('INSERT OR IGNORE INTO months (month_key, label_en, label_si, sort_order) VALUES (?, ?, ?, ?)');
     foreach (DEFAULT_MONTHS as $m) {
@@ -462,16 +492,18 @@ try {
             $u = require_auth($pdo);
             $monthKey = trim((string)($_GET['month'] ?? 'month-01'));
             $reqGrade = trim((string)($_GET['grade'] ?? ''));
+            $subject = strtolower(trim((string)($_GET['subject'] ?? 'ai')));
+            if (!in_array($subject, VALID_SUBJECTS, true)) $subject = 'ai';
             $grade = $u['role'] === 'admin' ? ($reqGrade ?: 'grade-6-7') : $u['grade_group'];
 
             $book = null;
             foreach (ACTIVITY_BOOKS as $b) {
-                if ($b['month_key'] === $monthKey && $b['grade_group'] === $grade) {
+                if ($b['month_key'] === $monthKey && $b['grade_group'] === $grade && ($b['subject'] ?? 'ai') === $subject) {
                     $book = $b;
                     break;
                 }
             }
-            if (!$book) send_json(404, ['error' => 'Activity book not found for this grade and month.']);
+            if (!$book) send_json(404, ['error' => 'Activity book not found for this grade, subject, and month.']);
 
             if ($u['role'] !== 'admin') {
                 $stmt = $pdo->prepare('SELECT status FROM payments WHERE student_id = ? AND month_key = ?');
@@ -550,7 +582,7 @@ try {
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Student ID', 'Student Name', 'Parent Name', 'Phone / WhatsApp', 'Book Edition', 'Postal Address', 'District', 'Delivery Status', 'Paid Date']);
             foreach ($rows as $r) {
-                $edition = $r['grade_group'] === 'grade-6-7' ? 'Grade 6-7 (Teal)' : ($r['grade_group'] === 'grade-8-9' ? 'Grade 8-9 (Purple)' : 'Unassigned');
+                $edition = $r['grade_group'] === 'grade-6-7' ? 'Grade 6-7 (AI + ICT Pack)' : ($r['grade_group'] === 'grade-8-9' ? 'Grade 8-9 (AI + ICT Pack)' : 'Unassigned');
                 fputcsv($out, [
                     $r['student_code'],
                     $r['full_name'],
@@ -616,6 +648,7 @@ try {
                     'title' => $r['title'],
                     'description' => $r['description'],
                     'grade_group' => $r['grade_group'],
+                    'subject' => ($r['subject'] ?? 'ai') ?: 'ai',
                     'month_key' => $r['month_key'],
                     'month_label_en' => $r['month_label_en'],
                     'month_label_si' => $r['month_label_si'],
@@ -636,19 +669,23 @@ try {
                 $pSt = $pi['status'] ?? 'unpaid';
                 $unlocked = ($pSt === 'paid') || ($u['role'] === 'admin');
                 $fp = BOOKS_DIR . '/' . $b['filename'];
-                $sizeMb = is_file($fp) ? round(filesize($fp) / (1024 * 1024), 1) : 19.0;
+                $available = is_file($fp);
+                $sizeMb = $available ? round(filesize($fp) / (1024 * 1024), 1) : 0;
+                $subj = $b['subject'] ?? 'ai';
                 $booksOut[] = [
                     'month_key' => $b['month_key'],
                     'grade_group' => $b['grade_group'],
+                    'subject' => $subj,
                     'title_en' => $b['title_en'],
                     'title_si' => $b['title_si'],
                     'cover' => $b['cover'],
                     'pages' => $b['pages'],
+                    'available' => $available,
                     'size_mb' => $sizeMb,
                     'payment_status' => $pSt,
                     'delivery_status' => $pi['delivery_status'] ?? ($pSt === 'paid' ? 'preparing' : 'not_sent'),
                     'locked' => !$unlocked,
-                    'download_url' => $unlocked ? "/api/books/download?month={$b['month_key']}&grade={$b['grade_group']}" : null,
+                    'download_url' => ($unlocked && $available) ? "/api/books/download?month={$b['month_key']}&grade={$b['grade_group']}&subject={$subj}" : null,
                 ];
             }
 
@@ -777,6 +814,7 @@ try {
             foreach ($recs as &$r) {
                 $r['id'] = (int)$r['id'];
                 $r['is_free'] = (bool)$r['is_free'];
+                $r['subject'] = ($r['subject'] ?? 'ai') ?: 'ai';
             }
             unset($r);
             $counts['total_recordings'] = count($recs);
@@ -827,13 +865,17 @@ try {
             $booksAdmin = [];
             foreach (ACTIVITY_BOOKS as $b) {
                 $fp = BOOKS_DIR . '/' . $b['filename'];
+                $avail = is_file($fp);
+                $subj = $b['subject'] ?? 'ai';
                 $booksAdmin[] = [
                     'month_key' => $b['month_key'],
                     'grade_group' => $b['grade_group'],
+                    'subject' => $subj,
                     'title_en' => $b['title_en'],
                     'pages' => $b['pages'],
-                    'size_mb' => is_file($fp) ? round(filesize($fp) / (1024 * 1024), 1) : 0,
-                    'download_url' => "/api/books/download?month={$b['month_key']}&grade={$b['grade_group']}",
+                    'available' => $avail,
+                    'size_mb' => $avail ? round(filesize($fp) / (1024 * 1024), 1) : 0,
+                    'download_url' => $avail ? "/api/books/download?month={$b['month_key']}&grade={$b['grade_group']}&subject={$subj}" : null,
                 ];
             }
 
@@ -1158,6 +1200,8 @@ try {
             $desc = mb_substr(trim((string)($body['description'] ?? '')), 0, 500);
             $ytUrl = trim((string)($body['youtube_url'] ?? ''));
             $grade = trim((string)($body['grade_group'] ?? ''));
+            $subject = strtolower(trim((string)($body['subject'] ?? 'ai')));
+            if (!in_array($subject, VALID_SUBJECTS, true)) $subject = 'ai';
             $monthKey = trim((string)($body['month_key'] ?? 'month-01'));
             $week = mb_substr(trim((string)($body['week_label'] ?? 'Week 01')), 0, 40);
             $recDate = mb_substr(trim((string)($body['recorded_date'] ?? '')), 0, 20);
@@ -1173,9 +1217,9 @@ try {
 
             $canon = "https://www.youtube.com/watch?v={$ytId}";
             $pdo->prepare('
-                INSERT INTO recordings (title, description, youtube_url, youtube_id, grade_group, month_key, week_label, recorded_date, is_free, created_by, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ')->execute([$title, $desc, $canon, $ytId, $grade, $monthKey, $week, $recDate, $isFree, $admin['id'], utc_now()]);
+                INSERT INTO recordings (title, description, youtube_url, youtube_id, grade_group, subject, month_key, week_label, recorded_date, is_free, created_by, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ')->execute([$title, $desc, $canon, $ytId, $grade, $subject, $monthKey, $week, $recDate, $isFree, $admin['id'], utc_now()]);
             $rid = (int)$pdo->lastInsertId();
             $rec = $pdo->query("SELECT * FROM recordings WHERE id = {$rid}")->fetch();
             $rec['id'] = (int)$rec['id'];
@@ -1282,6 +1326,8 @@ try {
             $desc = array_key_exists('description', $body) ? mb_substr(trim((string)$body['description']), 0, 500) : $row['description'];
             $ytUrl = array_key_exists('youtube_url', $body) ? trim((string)$body['youtube_url']) : $row['youtube_url'];
             $grade = array_key_exists('grade_group', $body) ? trim((string)$body['grade_group']) : $row['grade_group'];
+            $subject = array_key_exists('subject', $body) ? strtolower(trim((string)$body['subject'])) : (($row['subject'] ?? 'ai') ?: 'ai');
+            if (!in_array($subject, VALID_SUBJECTS, true)) $subject = 'ai';
             $monthKey = array_key_exists('month_key', $body) ? trim((string)$body['month_key']) : $row['month_key'];
             $week = array_key_exists('week_label', $body) ? mb_substr(trim((string)$body['week_label']), 0, 40) : $row['week_label'];
             $recDate = array_key_exists('recorded_date', $body) ? mb_substr(trim((string)$body['recorded_date']), 0, 20) : $row['recorded_date'];
@@ -1295,8 +1341,8 @@ try {
             if (!$mChk->fetch()) send_json(400, ['error' => 'Invalid month.']);
 
             $canon = "https://www.youtube.com/watch?v={$ytId}";
-            $pdo->prepare('UPDATE recordings SET title=?, description=?, youtube_url=?, youtube_id=?, grade_group=?, month_key=?, week_label=?, recorded_date=?, is_free=? WHERE id=?')
-                ->execute([$title, $desc, $canon, $ytId, $grade, $monthKey, $week, $recDate, $isFree, $rid]);
+            $pdo->prepare('UPDATE recordings SET title=?, description=?, youtube_url=?, youtube_id=?, grade_group=?, subject=?, month_key=?, week_label=?, recorded_date=?, is_free=? WHERE id=?')
+                ->execute([$title, $desc, $canon, $ytId, $grade, $subject, $monthKey, $week, $recDate, $isFree, $rid]);
             $upd = $pdo->query("SELECT * FROM recordings WHERE id = {$rid}")->fetch();
             $upd['id'] = (int)$upd['id'];
             $upd['is_free'] = (bool)$upd['is_free'];

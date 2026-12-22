@@ -9,7 +9,7 @@
 
   var PORTAL_I18N = {
     en: {
-      topbar: 'AI for Kids Class Portal · Grade 6–7 & 8–9 Recordings & Dashboard',
+      topbar: 'ICT & AI Class Portal · Grade 6–9 · Rs. 2,500/- / Month (ICT + AI Both)',
       hotline: 'Hotline / WhatsApp:',
       subBy: 'by',
       navHome: 'Website Home',
@@ -17,13 +17,14 @@
       navPortal: 'Class Portal',
       logout: 'Sign Out',
       backSite: '← Home',
-      authBadge: 'Student & Admin Portal',
-      authHeading: 'Your AI classes, recordings & payments in one place.',
-      authLead: 'Sign in as a student to watch your Grade 6–7 or Grade 8–9 YouTube class recordings and check monthly payment status — or register a new student account.',
-      perk1: 'Watch embedded class recordings anytime',
-      perk2: 'Automatic unlock once monthly payment is verified',
-      perk3: 'Dedicated Grade 6–7 & Grade 8–9 class spaces',
+      authBadge: 'Student & Admin Portal · ICT + AI',
+      authHeading: 'Your ICT & AI classes, recordings & payments in one place.',
+      authLead: 'One Rs. 2,500/- monthly fee covers BOTH ICT & AI — sign in to watch Grade 6–9 class recordings, download activity books, and track monthly payments.',
+      perk1: 'Watch both ICT & AI class recordings anytime',
+      perk2: 'Rs. 2,500/- monthly unlocks ICT + AI + both printed A4 books',
+      perk3: 'Dedicated Grade 6–7 & Grade 8–9 ICT + AI spaces',
       authTutorSub: 'ICT & AI with Deshan & Theekshana · aiforkids.lk',
+      stuPlanPill: 'ICT + AI · Rs. 2,500/mo',
       tabLogin: 'Sign In',
       tabRegister: 'Student Register',
       lblEmail: 'Email Address',
@@ -40,15 +41,15 @@
       btnRegister: 'Register Student Account',
       changePw: 'Change Password',
       waHelp: 'WhatsApp Teachers',
-      stuPayTitle: 'Monthly Class Payments',
-      stuPaySub: 'Once your payment for a month is marked Paid, all recordings & your Activity Book PDF unlock automatically.',
-      stuBooksTitle: 'Activity Books (PDF + Free Home Delivery)',
-      stuBooksSub: 'Included FREE with your monthly fee (Rs. 2,500/-). Once Paid, download your digital PDF here — we also post the printed A4 book free of charge.',
+      stuPayTitle: 'Monthly Class Payments (ICT + AI · Rs. 2,500/-)',
+      stuPaySub: 'One Rs. 2,500/- monthly fee covers BOTH ICT & AI. Once marked Paid, all ICT & AI recordings and Activity Books unlock automatically.',
+      stuBooksTitle: 'ICT & AI Activity Books (PDF + Free Home Delivery)',
+      stuBooksSub: 'Both ICT and AI monthly printed A4 books are included FREE in your Rs. 2,500/- fee. Once Paid, download PDFs here and receive printed books free at home.',
       stuSubTitle: 'My Activity Uploads',
-      stuSubSub: 'Upload photos or files of your completed activities & homework for Deshan & Theekshana to review.',
+      stuSubSub: 'Upload photos or files of your completed ICT & AI activities & homework for Deshan & Theekshana to review.',
       btnUploadAct: '+ Upload Activity',
-      stuRecTitle: 'Class Recordings',
-      stuRecSub: 'Watch your assigned class recordings directly inside the portal.',
+      stuRecTitle: 'ICT & AI Class Recordings',
+      stuRecSub: 'Watch your assigned ICT & AI class recordings directly inside the portal.',
       adminKicker: 'Admin Panel',
       activeMonthLbl: 'Active Month',
       tabStudents: 'Students',
@@ -72,16 +73,16 @@
       colActions: 'Actions',
       noStudentsTitle: 'No students yet',
       noStudentsSub: 'Click "+ Add Student" to register a student or let students register on portal.html.',
-      payMgmtSub: 'Tap Paid, Pending, or Unpaid to update status and control video access immediately.',
+      payMgmtSub: 'One Rs. 2,500/- fee per student covers BOTH ICT + AI. Tap Paid, Pending, or Unpaid to control access immediately.',
       btnCourierCsv: 'Export Courier CSV ↓',
       colStatus: 'Payment Status',
-      colDelivery: 'Free Book Delivery',
+      colDelivery: 'ICT + AI Book Delivery',
       colReceipt: 'Receipt Note',
       colNotify: 'Notify',
       noPayRows: 'No matching students',
       noPayRowsSub: 'Try switching the payment filter above.',
-      publishedRecsTitle: 'YouTube Class Recordings',
-      publishedRecsSub: 'Embed unlisted YouTube videos per grade & month. Paid students unlock automatically.',
+      publishedRecsTitle: 'ICT & AI Class Recordings',
+      publishedRecsSub: 'Embed unlisted YouTube videos per subject (ICT / AI), grade & month. Paid students unlock automatically.',
       adminActTitle: 'Student Activity Uploads',
       adminActSub: 'View student activity attachments, add feedback, and mark submissions as Reviewed.',
       liveLinksTitle: 'Weekly Live Class Links (Zoom / Google Meet)',
@@ -93,7 +94,7 @@
       btnUpdatePw: 'Update Password',
     },
     si: {
-      topbar: 'AI for Kids පන්ති Portal එක · Grade 6–7 & 8–9 පටිගත කිරීම් සහ Dashboard',
+      topbar: 'ICT & AI පන්ති Portal එක · Grade 6–9 · ICT + AI දෙකටම රු. 2,500/-',
       hotline: 'විමසීම් / WhatsApp:',
       subBy: 'මෙහෙයවීම',
       navHome: 'මුල් පිටුව',
@@ -101,13 +102,14 @@
       navPortal: 'Class Portal',
       logout: 'ඉවත් වන්න',
       backSite: '← මුල් පිටුව',
-      authBadge: 'ශිෂ්‍ය සහ Admin Portal',
-      authHeading: 'ඔබේ AI පන්ති පටිගත කිරීම් සහ ගෙවීම් එකම තැනකින්.',
-      authLead: 'Grade 6–7 හෝ Grade 8–9 YouTube පන්ති පටිගත කිරීම් නැරඹීමට සහ මාසික ගෙවීම් බැලීමට Sign In වන්න — නැතිනම් නව ගිණුමක් සාදන්න.',
-      perk1: 'පන්ති පටිගත කිරීම් ඕනෑම වේලාවක නරඹන්න',
-      perk2: 'මාසික ගෙවීම තහවුරු වූ සැණින් වීඩියෝ ස්වයංක්‍රීයව විවෘත වේ',
-      perk3: 'Grade 6–7 සහ Grade 8–9 සඳහා වෙන්වූ පන්ති අවකාශ',
+      authBadge: 'ශිෂ්‍ය සහ Admin Portal · ICT + AI',
+      authHeading: 'ඔබේ ICT සහ AI පන්ති, පටිගත කිරීම් සහ ගෙවීම් එකම තැනකින්.',
+      authLead: 'එක් සිසුවෙකුට ICT + AI දෙකටම මාසිකව රු. 2,500/- පමණයි — පන්ති පටිගත කිරීම් නැරඹීමට, Activity Books බාගැනීමට සහ ගෙවීම් බැලීමට Sign In වන්න.',
+      perk1: 'ICT සහ AI පන්ති පටිගත කිරීම් දෙකම ඕනෑම වේලාවක නරඹන්න',
+      perk2: 'රු. 2,500/- ගෙවීමෙන් ICT + AI සහ මුද්‍රිත A4 පොත් දෙකම විවෘත වේ',
+      perk3: 'Grade 6–7 සහ Grade 8–9 සඳහා වෙන්වූ ICT + AI පන්ති අවකාශ',
       authTutorSub: 'ICT & AI with Deshan & Theekshana · aiforkids.lk',
+      stuPlanPill: 'ICT + AI · රු. 2,500/මස',
       tabLogin: 'Sign In',
       tabRegister: 'නව ලියාපදිංචිය',
       lblEmail: 'Email ලිපිනය',
@@ -124,15 +126,15 @@
       btnRegister: 'ශිෂ්‍ය ගිණුම සාදන්න',
       changePw: 'Password වෙනස් කරන්න',
       waHelp: 'WhatsApp උදව්',
-      stuPayTitle: 'මාසික පන්ති ගෙවීම්',
-      stuPaySub: 'ඔබේ මාසික ගෙවීම Paid ලෙස තහවුරු වූ විගස එම මාසයේ recordings සහ Activity Book PDF එක ස්වයංක්‍රීයව විවෘත වේ.',
-      stuBooksTitle: 'Activity Books (PDF + නොමිලේ නිවසටම)',
-      stuBooksSub: 'මාසික ගාස්තුව (රු. 2,500/-) තුළම නොමිලේ ඇතුළත් වේ. ගෙවීම තහවුරු වූ පසු PDF එක මෙතැනින් බාගන්න — මුද්‍රිත A4 පොතද නොමිලේ නිවසටම එවනු ලැබේ.',
+      stuPayTitle: 'මාසික පන්ති ගෙවීම් (ICT + AI · රු. 2,500/-)',
+      stuPaySub: 'එක් සිසුවෙකුට ICT + AI දෙකටම මාසිකව රු. 2,500/- පමණයි. ගෙවීම Paid ලෙස තහවුරු වූ විගස ICT සහ AI recordings සහ Activity Books විවෘත වේ.',
+      stuBooksTitle: 'ICT සහ AI Activity Books (PDF + නොමිලේ නිවසටම)',
+      stuBooksSub: 'රු. 2,500/- මාසික ගාස්තුව තුළම ICT සහ AI මුද්‍රිත A4 පොත් දෙකම නොමිලේ ඇතුළත් වේ. ගෙවීම තහවුරු වූ පසු PDF බාගත හැකි අතර මුද්‍රිත පොත්ද නොමිලේ නිවසටම එවයි.',
       stuSubTitle: 'මගේ Activity Uploads',
-      stuSubSub: 'ඔබ සම්පූර්ණ කළ activities සහ homework වල ඡායාරූප හෝ ගොනු ගුරුවරුන් වෙත upload කරන්න.',
+      stuSubSub: 'ඔබ සම්පූර්ණ කළ ICT සහ AI activities සහ homework වල ඡායාරූප හෝ ගොනු ගුරුවරුන් වෙත upload කරන්න.',
       btnUploadAct: '+ Activity Upload කරන්න',
-      stuRecTitle: 'පන්ති පටිගත කිරීම්',
-      stuRecSub: 'ඔබේ පන්තියේ YouTube පටිගත කිරීම් මෙතැනින් නරඹන්න.',
+      stuRecTitle: 'ICT සහ AI පන්ති පටිගත කිරීම්',
+      stuRecSub: 'ඔබේ පන්තියේ ICT සහ AI YouTube පටිගත කිරීම් මෙතැනින් නරඹන්න.',
       adminKicker: 'Admin පාලන පුවරුව',
       activeMonthLbl: 'තෝරාගත් මාසය',
       tabStudents: 'සිසුන්',
@@ -156,16 +158,16 @@
       colActions: 'ක්‍රියා',
       noStudentsTitle: 'තවම සිසුන් නැත',
       noStudentsSub: 'නව සිසුවෙකු එකතු කිරීමට "+ සිසුවෙකු එකතු කරන්න" ක්ලික් කරන්න.',
-      payMgmtSub: 'Paid, Pending හෝ Unpaid ක්ලික් කර වීඩියෝ ප්‍රවේශය ක්ෂණිකව පාලනය කරන්න.',
+      payMgmtSub: 'එක් සිසුවෙකුට ICT + AI දෙකටම රු. 2,500/- පමණයි. Paid, Pending හෝ Unpaid ක්ලික් කර ප්‍රවේශය පාලනය කරන්න.',
       btnCourierCsv: 'Courier CSV බාගන්න ↓',
       colStatus: 'ගෙවීම් තත්ත්වය',
-      colDelivery: 'නොමිලේ පොත එවීම',
+      colDelivery: 'ICT + AI පොත් එවීම',
       colReceipt: 'රිසිට් සටහන',
       colNotify: 'දැනුම්දීම',
       noPayRows: 'ගැළපෙන සිසුන් නැත',
       noPayRowsSub: 'ඉහත පෙරහන වෙනස් කර බලන්න.',
-      publishedRecsTitle: 'YouTube පන්ති Recordings',
-      publishedRecsSub: 'Unlisted YouTube වීඩියෝ පන්ති අනුව එකතු කරන්න.',
+      publishedRecsTitle: 'ICT සහ AI පන්ති Recordings',
+      publishedRecsSub: 'Unlisted YouTube වීඩියෝ විෂය (ICT / AI) සහ පන්ති අනුව එකතු කරන්න.',
       adminActTitle: 'සිසුන්ගේ Activity Uploads',
       adminActSub: 'සිසුන් upload කළ activities පරීක්ෂා කර ප්‍රතිචාර (feedback) එක් කරන්න.',
       liveLinksTitle: 'සතිපතා Live පන්ති Links (Zoom / Google Meet)',
@@ -183,6 +185,7 @@
     user: null,
     months: [],
     studentData: null,
+    studentSubjectFilter: 'all',
     studentMonthFilter: 'all',
     adminData: null,
     adminMonth: 'month-01',
@@ -224,6 +227,14 @@
     if (g === 'grade-6-7') return 'teal';
     if (g === 'grade-8-9' || g === 'all') return 'purple';
     return 'amber';
+  }
+
+  function subjectLabel(subj) {
+    return String(subj || 'ai').toLowerCase() === 'ict' ? 'ICT' : 'AI';
+  }
+
+  function subjectTone(subj) {
+    return String(subj || 'ai').toLowerCase() === 'ict' ? 'ict' : 'purple';
   }
 
   function statusLabel(st) {
@@ -320,13 +331,15 @@
         '4:month-01': { status: 'pending', amount_note: 'Slip sent via WhatsApp', paid_at: '', delivery_status: 'not_sent', updated_at: now },
       },
       books: [
-        { month_key: 'month-01', grade_group: 'grade-6-7', title_en: 'Month 01 Activity Book · Prompt Pro (Grade 6–7)', title_si: 'මාසය 01 Activity Book · Prompt Pro (Grade 6–7)', cover: 'assets/optimized/book-grade-6-7.webp', pages: 41, size_mb: 19.0 },
-        { month_key: 'month-01', grade_group: 'grade-8-9', title_en: 'Month 01 Activity Book · Prompt Pro (Grade 8–9)', title_si: 'මාසය 01 Activity Book · Prompt Pro (Grade 8–9)', cover: 'assets/optimized/book-grade-8-9.webp', pages: 41, size_mb: 21.0 },
+        { month_key: 'month-01', grade_group: 'grade-6-7', subject: 'ai', available: true, title_en: 'Month 01 AI Activity Book · Prompt Pro (Grade 6–7)', title_si: 'මාසය 01 AI Activity Book · Prompt Pro (Grade 6–7)', cover: 'assets/optimized/book-grade-6-7.webp', pages: 41, size_mb: 19.0 },
+        { month_key: 'month-01', grade_group: 'grade-8-9', subject: 'ai', available: true, title_en: 'Month 01 AI Activity Book · Prompt Pro (Grade 8–9)', title_si: 'මාසය 01 AI Activity Book · Prompt Pro (Grade 8–9)', cover: 'assets/optimized/book-grade-8-9.webp', pages: 41, size_mb: 21.0 },
+        { month_key: 'month-01', grade_group: 'grade-6-7', subject: 'ict', available: false, title_en: 'Month 01 ICT Activity Book · Grade 6–7 (Demo Preview)', title_si: 'මාසය 01 ICT Activity Book · Grade 6–7 (Demo Preview)', cover: 'assets/optimized/book-ict-grade-6-7.webp', pages: 32, size_mb: 0 },
+        { month_key: 'month-01', grade_group: 'grade-8-9', subject: 'ict', available: false, title_en: 'Month 01 ICT Activity Book · Grade 8–9 (Demo Preview)', title_si: 'මාසය 01 ICT Activity Book · Grade 8–9 (Demo Preview)', cover: 'assets/optimized/book-ict-grade-8-9.webp', pages: 32, size_mb: 0 },
       ],
       recordings: [
-        { id: 1, title: 'Month 01 · Week 01 — What is AI? (Grade 6–7)', description: 'Sample class recording: Data -> Learn -> Answer, recognizing vs generative AI, and the 3 Golden Safety Rules.', youtube_url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE', youtube_id: 'M7lc1UVf-VE', grade_group: 'grade-6-7', month_key: 'month-01', week_label: 'Week 01', recorded_date: '2026-05-03', is_free: false, created_at: now },
-        { id: 2, title: 'Month 01 · Week 01 — What is AI? (Grade 8–9)', description: 'Sample class recording for Grade 8–9 students (unpaid students see this locked until marked Paid).', youtube_url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE', youtube_id: 'M7lc1UVf-VE', grade_group: 'grade-8-9', month_key: 'month-01', week_label: 'Week 01', recorded_date: '2026-05-03', is_free: false, created_at: now },
-        { id: 3, title: 'Free 1-Hour Intro Seminar — AI with Deshan & Theekshana', description: 'Sample free preview video unlocked for all students regardless of payment status.', youtube_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', youtube_id: 'aqz-KE-bpKQ', grade_group: 'all', month_key: 'month-01', week_label: 'Free Seminar', recorded_date: '2026-04-26', is_free: true, created_at: now },
+        { id: 1, title: 'Month 01 · Week 01 — What is AI? (Grade 6–7)', description: 'Sample class recording: Data -> Learn -> Answer, recognizing vs generative AI, and the 3 Golden Safety Rules.', youtube_url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE', youtube_id: 'M7lc1UVf-VE', grade_group: 'grade-6-7', subject: 'ai', month_key: 'month-01', week_label: 'Week 01', recorded_date: '2026-05-03', is_free: false, created_at: now },
+        { id: 2, title: 'Month 01 · Week 01 — What is AI? (Grade 8–9)', description: 'Sample class recording for Grade 8–9 students (unpaid students see this locked until marked Paid).', youtube_url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE', youtube_id: 'M7lc1UVf-VE', grade_group: 'grade-8-9', subject: 'ai', month_key: 'month-01', week_label: 'Week 01', recorded_date: '2026-05-03', is_free: false, created_at: now },
+        { id: 3, title: 'Free Intro Seminar — ICT & AI with Deshan & Theekshana', description: 'Sample intro session for Grades 6–9 students & parents.', youtube_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', youtube_id: 'aqz-KE-bpKQ', grade_group: 'all', subject: 'ai', month_key: 'month-01', week_label: 'Free Seminar', recorded_date: '2026-04-26', is_free: true, created_at: now },
       ],
     };
   }
@@ -910,6 +923,7 @@
       $('rec-form-heading').textContent = 'Edit Class Recording';
       $('rec-title').value = rec.title;
       $('rec-url').value = rec.youtube_url;
+      if ($('rec-subject')) $('rec-subject').value = (rec.subject || 'ai');
       $('rec-grade').value = rec.grade_group;
       $('rec-month').value = rec.month_key;
       $('rec-week').value = rec.week_label;
@@ -1093,6 +1107,14 @@
       );
     }).join('');
 
+    var sBar = $('stu-subject-filters');
+    if (sBar) {
+      sBar.innerHTML =
+        '<button type="button" class="filter-pill' + (state.studentSubjectFilter === 'all' ? ' active' : '') + '" data-stu-subject="all">' + (state.lang === 'si' ? 'සියලු විෂයන් (ICT + AI)' : 'All Subjects (ICT + AI)') + '</button>' +
+        '<button type="button" class="filter-pill' + (state.studentSubjectFilter === 'ai' ? ' active' : '') + '" data-stu-subject="ai">AI</button>' +
+        '<button type="button" class="filter-pill' + (state.studentSubjectFilter === 'ict' ? ' active' : '') + '" data-stu-subject="ict">ICT</button>';
+    }
+
     var fBar = $('stu-month-filters');
     var filtersHtml = '<button type="button" class="filter-pill' + (state.studentMonthFilter === 'all' ? ' active' : '') + '" data-stu-month="all">' +
       (state.lang === 'si' ? 'සියලු මාස' : 'All Months') + '</button>';
@@ -1103,7 +1125,10 @@
     fBar.innerHTML = filtersHtml;
 
     var recs = d.recordings.filter(function (r) {
-      return state.studentMonthFilter === 'all' || r.month_key === state.studentMonthFilter;
+      var rSubj = String(r.subject || 'ai').toLowerCase();
+      var subjOk = state.studentSubjectFilter === 'all' || rSubj === state.studentSubjectFilter;
+      var monthOk = state.studentMonthFilter === 'all' || r.month_key === state.studentMonthFilter;
+      return subjOk && monthOk;
     });
 
     var bGrid = $('stu-books-grid');
@@ -1112,13 +1137,17 @@
       if (books.length === 0) {
         bGrid.innerHTML =
           '<div class="empty-box" style="grid-column:1/-1;">' +
-            '<strong>' + (state.lang === 'si' ? 'Activity Book එක ඉක්මනින් ලැබේ' : 'Activity Book available once class is assigned') + '</strong>' +
-            '<p>' + (state.lang === 'si' ? 'ඔබව Grade 6–7 හෝ Grade 8–9 පන්තියට වෙන් කළ පසු මෙහි දිස්වේ.' : 'Your Grade 6–7 or Grade 8–9 bilingual A4 Activity Book will appear here.') + '</p>' +
+            '<strong>' + (state.lang === 'si' ? 'Activity Books ඉක්මනින් ලැබේ' : 'ICT & AI Activity Books available once class is assigned') + '</strong>' +
+            '<p>' + (state.lang === 'si' ? 'ඔබව Grade 6–7 හෝ Grade 8–9 පන්තියට වෙන් කළ පසු මෙහි දිස්වේ.' : 'Your Grade 6–7 or Grade 8–9 ICT & AI A4 Activity Books will appear here.') + '</p>' +
           '</div>';
       } else {
         bGrid.innerHTML = books.map(function (b) {
           var title = state.lang === 'si' ? (b.title_si || b.title_en) : b.title_en;
-          var metaTxt = b.pages + (state.lang === 'si' ? ' පිටු · A4 දෙභාෂා PDF' : ' pages · A4 Bilingual PDF') + (b.size_mb ? ' · ' + b.size_mb + ' MB' : '');
+          var subj = String(b.subject || 'ai').toLowerCase();
+          var isAvail = b.available !== false;
+          var metaTxt = isAvail
+            ? (b.pages + (state.lang === 'si' ? ' පිටු · A4 දෙභාෂා PDF' : ' pages · A4 Bilingual PDF') + (b.size_mb ? ' · ' + b.size_mb + ' MB' : ''))
+            : (state.lang === 'si' ? 'Demo Cover · PDF එක ඉක්මනින් upload කෙරේ' : 'Demo Cover · ICT PDF uploading soon');
           if (b.locked) {
             return (
               '<article class="book-portal-card locked">' +
@@ -1129,10 +1158,13 @@
                   '</div>' +
                 '</div>' +
                 '<div class="book-portal-info">' +
-                  '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(gradeLabel(b.grade_group)) + '</span>' +
+                  '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                    '<span class="meta-pill ' + subjectTone(subj) + '">' + esc(subjectLabel(subj)) + '</span>' +
+                    '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(gradeLabel(b.grade_group)) + '</span>' +
+                  '</div>' +
                   '<h3>' + esc(title) + '</h3>' +
                   '<div class="book-portal-meta">' + esc(metaTxt) + '</div>' +
-                  '<div class="book-delivery-pill locked">' + (state.lang === 'si' ? 'ගෙවීමෙන් පසු PDF බාගත කිරීම + නොමිලේ නිවසට එවයි' : 'Unlocks after payment · PDF + Free Home Delivery') + '</div>' +
+                  '<div class="book-delivery-pill locked">' + (state.lang === 'si' ? 'රු. 2,500/- ICT + AI ගෙවීමෙන් පසු විවෘත වේ + නොමිලේ නිවසට එවයි' : 'Included FREE in Rs. 2,500/- ICT + AI fee · Unlocks after payment') + '</div>' +
                   '<div class="book-portal-actions">' +
                     '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="' + esc(b.month_key) + '">' +
                       (state.lang === 'si' ? 'ගෙවීම තහවුරු කර විවෘත කරන්න' : 'Confirm Payment to Unlock') +
@@ -1143,9 +1175,14 @@
             );
           }
 
-          var dlAction = useStaticMode
-            ? '<button type="button" class="btn btn-navy btn-sm" data-static-book-dl="1">' + (state.lang === 'si' ? 'PDF බාගන්න ↓' : 'Download PDF ↓') + '</button>'
-            : '<a class="btn btn-navy btn-sm" href="' + esc(b.download_url) + '">' + (state.lang === 'si' ? 'PDF බාගන්න ↓' : 'Download PDF ↓') + '</a>';
+          var dlAction;
+          if (!isAvail || !b.download_url) {
+            dlAction = '<span class="meta-pill ict">' + (state.lang === 'si' ? 'ICT PDF ඉක්මනින් · මුද්‍රිත පොත නොමිලේ නිවසටම' : 'ICT PDF Uploading Soon · Printed Copy Free') + '</span>';
+          } else if (useStaticMode) {
+            dlAction = '<button type="button" class="btn btn-navy btn-sm" data-static-book-dl="1">' + (state.lang === 'si' ? 'PDF බාගන්න ↓' : 'Download PDF ↓') + '</button>';
+          } else {
+            dlAction = '<a class="btn btn-navy btn-sm" href="' + esc(b.download_url) + '">' + (state.lang === 'si' ? 'PDF බාගන්න ↓' : 'Download PDF ↓') + '</a>';
+          }
 
           return (
             '<article class="book-portal-card">' +
@@ -1153,7 +1190,10 @@
                 '<img src="' + esc(b.cover) + '" alt="' + esc(title) + '" loading="lazy" />' +
               '</div>' +
               '<div class="book-portal-info">' +
-                '<span class="meta-pill paid">' + (state.lang === 'si' ? '✓ විවෘතයි · නොමිලේ' : '✓ Unlocked · Free of Charge') + '</span>' +
+                '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                  '<span class="meta-pill ' + subjectTone(subj) + '">' + esc(subjectLabel(subj)) + '</span>' +
+                  '<span class="meta-pill paid">' + (state.lang === 'si' ? '✓ විවෘතයි · නොමිලේ' : '✓ Unlocked · Free') + '</span>' +
+                '</div>' +
                 '<h3>' + esc(title) + '</h3>' +
                 '<div class="book-portal-meta">' + esc(metaTxt) + '</div>' +
                 '<div class="book-delivery-pill">' + esc(deliveryLabel(b.delivery_status)) + '</div>' +
@@ -1235,6 +1275,7 @@
             '</div>' +
             '<div class="rec-body">' +
               '<div class="rec-tags">' +
+                '<span class="meta-pill ' + subjectTone(r.subject) + '">' + esc(subjectLabel(r.subject)) + '</span>' +
                 '<span class="meta-pill ' + gradeTone(r.grade_group) + '">' + esc(gradeLabel(r.grade_group)) + '</span>' +
                 '<span class="meta-pill">' + esc(mLabel) + '</span>' +
               '</div>' +
@@ -1266,6 +1307,7 @@
           '</div>' +
           '<div class="rec-body">' +
             '<div class="rec-tags">' +
+              '<span class="meta-pill ' + subjectTone(r.subject) + '">' + esc(subjectLabel(r.subject)) + '</span>' +
               '<span class="meta-pill ' + gradeTone(r.grade_group) + '">' + esc(gradeLabel(r.grade_group)) + '</span>' +
               '<span class="meta-pill">' + esc(mLabel) + '</span>' +
             '</div>' +
@@ -1309,7 +1351,7 @@
     renderPendingSlipChip();
     $('pay-claim-title').textContent = (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න — ' : 'Confirm Payment — ') + mName;
 
-    var waMsg = 'Hi! Payment slip for AI for Kids:\n' +
+    var waMsg = 'Hi! Monthly payment slip (Rs. 2,500/- ICT + AI Pack):\n' +
       'Student: ' + u.full_name + ' (' + u.student_code + ')\n' +
       'Class: ' + gradeLabel(u.grade_group) + '\n' +
       'Month: ' + mName;
@@ -1626,8 +1668,8 @@
       var delSt = pObj.delivery_status || (st === 'paid' ? 'preparing' : 'not_sent');
       var cleanPhone = formatWaPhone(s.phone);
       var waMsg = st === 'paid'
-        ? 'Hi! Payment for ' + s.full_name + ' (' + mLabel + ') is verified. Your Activity Book PDF & class recordings are now unlocked on aiforkids.lk, and we will deliver your printed book free of charge!'
-        : 'Hi! Friendly reminder from ICT & AI with Deshan & Theekshana: ' + mLabel + ' fee (Rs. 2,500/-) for ' + s.full_name + ' (' + s.student_code + ') is pending. Once paid, your PDF book & recordings unlock and we deliver the printed book free of charge.';
+        ? 'Hi! Monthly payment (Rs. 2,500/- ICT + AI) for ' + s.full_name + ' (' + mLabel + ') is verified. Your ICT & AI recordings and Activity Books are now unlocked on aiforkids.lk, and we will deliver your printed books free of charge!'
+        : 'Hi! Friendly reminder from ICT & AI with Deshan & Theekshana: ' + mLabel + ' all-in-one fee (Rs. 2,500/- for both ICT + AI) for ' + s.full_name + ' (' + s.student_code + ') is pending. Once paid, your ICT & AI recordings and PDFs unlock and we deliver the printed books free of charge.';
 
       return (
         '<tr>' +
@@ -1671,12 +1713,16 @@
       var monthBooks = d.books.filter(function (b) { return b.month_key === state.adminMonth; });
       if (monthBooks.length > 0) {
         booksBar.innerHTML =
-          '<span><strong>Protected PDFs (' + esc(mLabel) + '):</strong> Auto-unlocked for Paid students + delivered home free of charge.</span>' +
+          '<span><strong>ICT &amp; AI Activity Books (' + esc(mLabel) + '):</strong> Included FREE in Rs. 2,500/- fee + delivered home free.</span>' +
           '<div class="admin-books-links">' +
           monthBooks.map(function (b) {
+            var sTag = subjectLabel(b.subject);
+            if (!b.available || !b.download_url) {
+              return '<span class="meta-pill ' + subjectTone(b.subject) + '">' + esc(sTag) + ' · ' + esc(gradeLabel(b.grade_group)) + ' (Demo Cover · Upload PDF)</span>';
+            }
             return useStaticMode
-              ? '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(gradeLabel(b.grade_group)) + ' · ' + b.pages + 'p PDF</span>'
-              : '<a class="btn-mini" href="' + esc(b.download_url) + '">↓ ' + esc(gradeLabel(b.grade_group)) + ' PDF (' + b.size_mb + ' MB)</a>';
+              ? '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(sTag) + ' · ' + esc(gradeLabel(b.grade_group)) + ' · ' + b.pages + 'p PDF</span>'
+              : '<a class="btn-mini" href="' + esc(b.download_url) + '">↓ ' + esc(sTag) + ' · ' + esc(gradeLabel(b.grade_group)) + ' PDF (' + b.size_mb + ' MB)</a>';
           }).join('') +
           '</div>';
       } else {
@@ -1688,10 +1734,13 @@
   function renderAdminRecordingsGrid() {
     var d = state.adminData;
     if (!d) return;
+    var sf = ($('admin-rec-subject-filter') && $('admin-rec-subject-filter').value) || 'all';
     var gf = $('admin-rec-grade-filter').value || 'all-filter';
     var mf = $('admin-rec-month-filter').value || 'all';
 
     var list = d.recordings.filter(function (r) {
+      var rSubj = String(r.subject || 'ai').toLowerCase();
+      if (sf !== 'all' && rSubj !== sf) return false;
       if (gf !== 'all-filter' && r.grade_group !== gf) return false;
       if (mf !== 'all' && r.month_key !== mf) return false;
       return true;
@@ -1724,6 +1773,7 @@
           '</div>' +
           '<div class="rec-body">' +
             '<div class="rec-tags">' +
+              '<span class="meta-pill ' + subjectTone(r.subject) + '">' + esc(subjectLabel(r.subject)) + '</span>' +
               '<span class="meta-pill ' + gradeTone(r.grade_group) + '">' + esc(gradeLabel(r.grade_group)) + '</span>' +
               '<span class="meta-pill">' + esc(mLabel) + '</span>' +
             '</div>' +
@@ -2002,6 +2052,12 @@
 
     // Student dashboard
     $('student-view').addEventListener('click', function (e) {
+      var subjBtn = e.target.closest('[data-stu-subject]');
+      if (subjBtn) {
+        state.studentSubjectFilter = subjBtn.getAttribute('data-stu-subject');
+        renderStudentDashboard();
+        return;
+      }
       var filterBtn = e.target.closest('[data-stu-month]');
       if (filterBtn) {
         state.studentMonthFilter = filterBtn.getAttribute('data-stu-month');
@@ -2155,6 +2211,7 @@
     $('stu-grade-filter').addEventListener('change', renderAdminStudentsTable);
     $('pay-search').addEventListener('input', renderAdminPaymentsTable);
     $('pay-status-filter').addEventListener('change', renderAdminPaymentsTable);
+    if ($('admin-rec-subject-filter')) $('admin-rec-subject-filter').addEventListener('change', renderAdminRecordingsGrid);
     $('admin-rec-grade-filter').addEventListener('change', renderAdminRecordingsGrid);
     $('admin-rec-month-filter').addEventListener('change', renderAdminRecordingsGrid);
     $('rec-url').addEventListener('input', updateYtLivePreview);
@@ -2353,6 +2410,7 @@
       var payload = {
         title: $('rec-title').value.trim(),
         youtube_url: $('rec-url').value.trim(),
+        subject: ($('rec-subject') && $('rec-subject').value) || 'ai',
         grade_group: $('rec-grade').value,
         month_key: $('rec-month').value,
         week_label: $('rec-week').value,

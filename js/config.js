@@ -16,7 +16,7 @@ window.AIFORKIDS_CONFIG = {
     classSchedule: 'Mon–Fri · 6:30–8:00 PM & 8:00–9:30 PM (ICT & AI)',
     scheduleG67: 'Wed 6:30–8:00 PM (AI) · Mon/Tue (ICT)',
     scheduleG89: 'Wed 8:00–9:30 PM (AI) · Thu/Fri (ICT)',
-    courseFees: 'Rs. 2,500/- per month (AI)',
+    courseFees: 'Rs. 2,500/- / month (ICT + AI Both Included)',
     seminarDateTime: '26, 27, 28, 29 & 30 · 7:00 PM – 9:00 PM',
     seminarLink: '[[link]]',
     deshanBio: 'B.Sc. in SE · PGD in SE · Dip. in AI Automation',

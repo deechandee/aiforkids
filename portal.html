@@ -19,7 +19,7 @@
   />
 
   <link rel="stylesheet" href="css/styles.css?v=20261222" />
-  <link rel="stylesheet" href="css/portal.css" />
+  <link rel="stylesheet" href="css/portal.css?v=20261222" />
 </head>
 <body data-page="portal">
   <!-- Subtle Ambient Background -->
@@ -30,7 +30,7 @@
     <div class="tuition-topbar-inner">
       <div class="tuition-topbar-left">
         <span class="topbar-pulse" aria-hidden="true"></span>
-        <span data-p-i18n="topbar">AI for Kids Class Portal · Grade 6–7 &amp; 8–9 Recordings &amp; Dashboard</span>
+        <span data-p-i18n="topbar">ICT &amp; AI Class Portal · Grade 6–9 · Rs. 2,500/- / Month (ICT + AI Both)</span>
       </div>
       <div class="tuition-topbar-right">
         <span data-p-i18n="hotline">Hotline / WhatsApp:</span>
@@ -86,10 +86,10 @@
       <section id="auth-view" class="auth-wrap">
         <div class="auth-aside">
           <div>
-            <span class="auth-badge" data-p-i18n="authBadge">Student &amp; Admin Portal</span>
-            <h1 data-p-i18n="authHeading">Your AI classes, recordings &amp; payments in one place.</h1>
+            <span class="auth-badge" data-p-i18n="authBadge">Student &amp; Admin Portal · ICT + AI</span>
+            <h1 data-p-i18n="authHeading">Your ICT &amp; AI classes, recordings &amp; payments in one place.</h1>
             <p data-p-i18n="authLead">
-              Sign in as a student to watch your Grade 6–7 or Grade 8–9 YouTube class recordings and check monthly payment status — or register a new student account.
+              One Rs. 2,500/- monthly fee covers BOTH ICT &amp; AI — sign in to watch Grade 6–9 class recordings, download activity books, and track monthly payments.
             </p>
 
             <ul class="auth-perks">
@@ -97,19 +97,19 @@
                 <span class="auth-perk-ico lav">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 </span>
-                <span data-p-i18n="perk1">Watch embedded class recordings anytime</span>
+                <span data-p-i18n="perk1">Watch both ICT &amp; AI class recordings anytime</span>
               </li>
               <li>
                 <span class="auth-perk-ico mint">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
                 </span>
-                <span data-p-i18n="perk2">Automatic unlock once monthly payment is verified</span>
+                <span data-p-i18n="perk2">Rs. 2,500/- monthly unlocks ICT + AI + both printed A4 books</span>
               </li>
               <li>
                 <span class="auth-perk-ico peach">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/></svg>
                 </span>
-                <span data-p-i18n="perk3">Dedicated Grade 6–7 &amp; Grade 8–9 class spaces</span>
+                <span data-p-i18n="perk3">Dedicated Grade 6–7 &amp; Grade 8–9 ICT + AI spaces</span>
               </li>
             </ul>
           </div>
@@ -256,6 +256,7 @@
               <span class="meta-pill" id="stu-code-pill">AFK-2026-001</span>
               <span class="meta-pill" id="stu-grade-pill">Grade 6–7</span>
               <span class="meta-pill" id="stu-batch-pill">2026 Batch 01</span>
+              <span class="meta-pill ict" data-p-i18n="stuPlanPill">ICT + AI · Rs. 2,500/mo</span>
             </div>
           </div>
           <div class="dash-actions">
@@ -282,8 +283,8 @@
         <div class="portal-card" style="margin-bottom:18px;">
           <div class="portal-card-head">
             <div>
-              <h2 data-p-i18n="stuPayTitle">Monthly Class Payments</h2>
-              <p data-p-i18n="stuPaySub">Once your payment for a month is marked Paid, all recordings for that month unlock automatically.</p>
+              <h2 data-p-i18n="stuPayTitle">Monthly Class Payments (ICT + AI · Rs. 2,500/-)</h2>
+              <p data-p-i18n="stuPaySub">One Rs. 2,500/- monthly fee covers BOTH ICT &amp; AI. Once marked Paid, all ICT &amp; AI recordings and Activity Books unlock automatically.</p>
             </div>
           </div>
           <div id="stu-payments-grid" class="pay-months-grid"></div>
@@ -292,8 +293,8 @@
         <div class="portal-card" style="margin-bottom:18px;">
           <div class="portal-card-head">
             <div>
-              <h2 data-p-i18n="stuBooksTitle">Activity Books (PDF + Free Home Delivery)</h2>
-              <p data-p-i18n="stuBooksSub">Included FREE with your monthly fee (Rs. 2,500/-). Once Paid, download your digital PDF here — we also post the printed A4 book free of charge.</p>
+              <h2 data-p-i18n="stuBooksTitle">ICT &amp; AI Activity Books (PDF + Free Home Delivery)</h2>
+              <p data-p-i18n="stuBooksSub">Both ICT and AI monthly printed A4 books are included FREE in your Rs. 2,500/- fee. Once Paid, download PDFs here and receive printed books free at home.</p>
             </div>
           </div>
           <div id="stu-books-grid" class="books-portal-grid"></div>
@@ -313,10 +314,11 @@
         <div class="portal-card">
           <div class="portal-card-head">
             <div>
-              <h2 data-p-i18n="stuRecTitle">Class Recordings</h2>
-              <p data-p-i18n="stuRecSub">Watch your assigned class recordings directly inside the portal.</p>
+              <h2 data-p-i18n="stuRecTitle">ICT &amp; AI Class Recordings</h2>
+              <p data-p-i18n="stuRecSub">Watch your assigned ICT &amp; AI class recordings directly inside the portal.</p>
             </div>
           </div>
+          <div id="stu-subject-filters" class="filter-bar" style="margin-bottom:8px;"></div>
           <div id="stu-month-filters" class="filter-bar"></div>
           <div id="stu-recordings-grid" class="recordings-grid"></div>
         </div>
@@ -516,6 +518,11 @@
 
               <div class="toolbar">
                 <div class="toolbar-left">
+                  <select id="admin-rec-subject-filter" class="select-inline" aria-label="Filter recordings by subject">
+                    <option value="all">All Subjects (ICT + AI)</option>
+                    <option value="ai">AI Classes</option>
+                    <option value="ict">ICT Classes</option>
+                  </select>
                   <select id="admin-rec-grade-filter" class="select-inline" aria-label="Filter recordings by class">
                     <option value="all-filter">All Classes</option>
                     <option value="grade-6-7">Grade 6–7</option>
@@ -761,6 +768,13 @@
             <input id="rec-url" type="url" required placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=..." />
           </div>
           <div class="form-field">
+            <label for="rec-subject">Subject</label>
+            <select id="rec-subject" required>
+              <option value="ai">AI Class</option>
+              <option value="ict">ICT Class</option>
+            </select>
+          </div>
+          <div class="form-field">
             <label for="rec-grade">Target Class</label>
             <select id="rec-grade" required>
               <option value="grade-6-7">Grade 6–7</option>
@@ -881,7 +895,7 @@
       <form id="pay-claim-form" novalidate>
         <input type="hidden" id="pc-month-key" value="" />
         <p style="margin:0 0 14px;font-size:0.85rem;color:var(--ink-soft);line-height:1.55;">
-          Upload a clear photo or PDF of your bank transfer slip (Rs. 2,500/-) right here, or send it on WhatsApp so Deshan &amp; Theekshana can unlock your recordings &amp; Activity Book PDF.
+          Upload a clear photo or PDF of your bank transfer slip (<strong>Rs. 2,500/- for BOTH ICT + AI</strong>) right here, or send it on WhatsApp so Deshan &amp; Theekshana can unlock your ICT &amp; AI recordings and Activity Books.
         </p>
         <div class="form-field">
           <label for="pc-note">Bank Slip / Transfer Reference (Optional)</label>
@@ -951,7 +965,7 @@
             <span class="afk-wordmark cert-afk-logo"><span class="afk-a">A</span><span class="afk-i">I</span><span class="afk-for">for</span><span class="afk-kids">Kids</span></span>
             <div class="cert-powered-right">
               <span>Powered by</span>
-              <img src="assets/optimized/logo-dark.png" alt="AI with Deshan and Theekshana" />
+              <img src="assets/optimized/logo-dark.png?v=20261222" alt="ICT and AI with Deshan and Theekshana" />
             </div>
           </div>
 
@@ -964,7 +978,7 @@
             </p>
             <div id="cert-term-name" class="cert-term-pill">Term 01 — Prompt Pro Foundations</div>
             <p class="cert-subdesc">
-              Demonstrating safe, structured AI thinking, strong prompt-engineering habits, and active participation in live online sessions.
+              Demonstrating strong ICT &amp; AI foundations, structured prompt-engineering habits, and active participation in live online sessions.
             </p>
           </div>
 

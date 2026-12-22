@@ -2492,6 +2492,16 @@ html[lang="si"] .nav-links a {
   color: var(--brand-purple-dark);
 }
 
+.book-caption.blue {
+  background: #EAF4FF;
+  color: #0655CB;
+}
+
+.book-caption.indigo {
+  background: #ECEEFF;
+  color: #363CA8;
+}
+
 .books-details h3 {
   font-family: var(--font-heading);
   font-size: 1.34rem;
@@ -3975,6 +3985,12 @@ html[lang="si"] .nav-links a {
   background: var(--pastel-mint);
   color: var(--brand-teal-dark);
   border: 1px solid rgba(56, 180, 178, 0.24);
+}
+
+.tt-pill.fee {
+  background: #FFF3E0;
+  color: #9A4812;
+  border: 1px solid rgba(234, 138, 60, 0.32);
 }
 
 .tt-table-wrap {
