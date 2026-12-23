@@ -669,7 +669,7 @@
       return `${d}d : ${String(h).padStart(2, '0')}h : ${String(m).padStart(2, '0')}m`;
     }
 
-    const semTarget = nextTargetDate(null, 26, 19, 0);
+    const semTarget = nextTargetDate(null, 27, 19, 0);
     const batchTarget = nextTargetDate(0, 4, 18, 30);
 
     function tick() {

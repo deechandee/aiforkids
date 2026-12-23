@@ -17,14 +17,14 @@ window.AIFORKIDS_CONFIG = {
     scheduleG67: 'Wed 6:30–8:00 PM (AI) · Mon/Tue (ICT)',
     scheduleG89: 'Wed 8:00–9:30 PM (AI) · Thu/Fri (ICT)',
     courseFees: 'Rs. 2,500/- / month (ICT + AI Both Included)',
-    seminarDateTime: '26, 27, 28, 29 & 30 · 7:00 PM – 9:00 PM',
+    seminarDateTime: '27, 28, 29 & 30 · 7:00 PM – 8:00 PM',
     seminarLink: '[[link]]',
     deshanBio: 'B.Sc. in SE · PGD in SE · Dip. in AI Automation',
     theekshanaBio: 'B.Sc. (Hons) in Maths · HD in Computing & SE · Dip. in UI/UX & Front-End',
     laptopRequirement: '[[to be added]]',
     missedClassPolicy: 'Every live class recording is uploaded to your Student Portal so Paid students can watch missed lessons anytime.',
     samplePagesNote: 'Monthly Printed Activity Books (ICT & AI · Free Home Delivery)',
-    seminarPosterNote: 'Official Live Seminar Poster · 26–30 · 7:00 PM – 9:00 PM',
+    seminarPosterNote: 'Official Live Seminar Poster · 27–30 · 7:00 PM – 8:00 PM',
   },
 
   // Social links — replace '[[links]]' with real URLs when ready
