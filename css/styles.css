@@ -4306,3 +4306,92 @@ body.site-mirrored > .floating-wa {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   GRADE 10-11 (G.C.E. O/L) CARD, 3-COL GRID & WHATSAPP SEMINAR GROUP BANNER
+   ========================================================================== */
+@media (min-width: 1120px) {
+  .grade-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+}
+
+.grade-card.ol .grade-card-banner {
+  background: linear-gradient(135deg, #FFF4E6 0%, #ECEEFF 100%);
+}
+
+.grade-pill.accent-ol {
+  background: rgba(54, 60, 168, 0.12);
+  color: #363CA8;
+  border-color: rgba(54, 60, 168, 0.22);
+}
+
+.wa-group-banner {
+  margin-top: 28px;
+  padding: 24px 26px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #EDFCF4 0%, #F4F9FF 100%);
+  border: 1.5px solid rgba(34, 197, 94, 0.28);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.wa-group-content {
+  flex: 1 1 360px;
+}
+
+.wa-group-content h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.18rem, 2vw, 1.42rem);
+  font-weight: 600;
+  color: var(--brand-navy);
+  margin: 8px 0 6px;
+}
+
+.wa-group-content p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+.seminar-wa-group-box {
+  margin: 16px 0 18px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #EDFCF4 0%, #F6FBF8 100%);
+  border: 1px solid rgba(34, 197, 94, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.seminar-wa-group-box p {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--brand-navy);
+  line-height: 1.55;
+}
+
+.config-ext-link {
+  color: #127A78;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-all;
+}
+
+.config-ext-link:hover {
+  color: var(--brand-purple-dark);
+}
+
+.grade-radio-group {
+  flex-wrap: wrap;
+}

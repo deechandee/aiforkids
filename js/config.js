@@ -9,16 +9,18 @@ window.AIFORKIDS_CONFIG = {
   phoneDisplay: '+94 76 141 6114',
   email: 'aidteducation@gmail.com',
   domain: 'aiforkids.lk',
+  whatsappGroupUrl: 'https://chat.whatsapp.com/LAdpuymko1G8bmiU4AOhnu',
 
   // Fill in when ready — leave [[...]] as-is until confirmed
   placeholders: {
     batchStartDate: '4th January',
-    classSchedule: 'Mon–Fri · 6:30–8:00 PM & 8:00–9:30 PM (ICT & AI)',
-    scheduleG67: 'Wed 6:30–8:00 PM (AI) · Mon/Tue (ICT)',
-    scheduleG89: 'Wed 8:00–9:30 PM (AI) · Thu/Fri (ICT)',
+    classSchedule: 'English & Sinhala Medium · Timetable shared in WhatsApp Group',
+    scheduleG67: 'English & Sinhala Medium · Starts 4th Jan',
+    scheduleG89: 'English & Sinhala Medium · Starts 4th Jan',
+    scheduleG1011: 'English & Sinhala Medium · G.C.E. O/L · Starts 4th Jan',
     courseFees: 'Rs. 2,500/- / month (ICT + AI Both Included)',
     seminarDateTime: '27, 28, 29 & 30 · 7:00 PM – 8:00 PM',
-    seminarLink: '[[link]]',
+    seminarLink: 'https://chat.whatsapp.com/LAdpuymko1G8bmiU4AOhnu',
     deshanBio: 'B.Sc. in SE · PGD in SE · Dip. in AI Automation',
     theekshanaBio: 'B.Sc. (Hons) in Maths · HD in Computing & SE · Dip. in UI/UX & Front-End',
     laptopRequirement: '[[to be added]]',
@@ -29,7 +31,7 @@ window.AIFORKIDS_CONFIG = {
 
   // Social links — replace '[[links]]' with real URLs when ready
   socials: {
-    facebook: '[[links]]',
+    facebook: 'https://www.facebook.com/profile.php?id=61597664984886',
     instagram: '[[links]]',
     youtube: '[[links]]',
     tiktok: '[[links]]',

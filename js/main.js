@@ -75,7 +75,12 @@
     document.querySelectorAll('[data-config-placeholder]').forEach((el) => {
       const key = el.getAttribute('data-config-placeholder');
       const val = PLACEHOLDERS[key] !== undefined ? PLACEHOLDERS[key] : '[[to be added]]';
-      el.innerHTML = formatWithPlaceholders(val);
+      if (typeof val === 'string' && /^https?:\/\//i.test(val.trim())) {
+        const safeUrl = escapeHtml(val.trim());
+        el.innerHTML = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="config-ext-link">${safeUrl}</a>`;
+      } else {
+        el.innerHTML = formatWithPlaceholders(val);
+      }
     });
 
     const socials = CONFIG.socials || {};
@@ -227,6 +232,7 @@
     const waDefault = buildWhatsAppUrl(dict.waPrefill);
     const waG67 = buildWhatsAppUrl(dict.waPrefillG67 || dict.waPrefill);
     const waG89 = buildWhatsAppUrl(dict.waPrefillG89 || dict.waPrefill);
+    const waG1011 = buildWhatsAppUrl(dict.waPrefillG1011 || dict.waPrefill);
     const waIct = buildWhatsAppUrl(dict.waPrefillIct || dict.waPrefill);
 
     document.querySelectorAll('[data-wa-link]').forEach((link) => {
@@ -235,6 +241,8 @@
         link.setAttribute('href', waG67);
       } else if (variant === 'g89') {
         link.setAttribute('href', waG89);
+      } else if (variant === 'g1011') {
+        link.setAttribute('href', waG1011);
       } else if (variant === 'ict') {
         link.setAttribute('href', waIct);
       } else {

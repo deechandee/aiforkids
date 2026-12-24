@@ -9,7 +9,7 @@
 
   var PORTAL_I18N = {
     en: {
-      topbar: 'ICT & AI Class Portal · Grade 6–9 · Rs. 2,500/- / Month (ICT + AI Both)',
+      topbar: 'ICT & AI Class Portal · Grades 6–11 (G.C.E. O/L) · EN & සිං Medium · Rs. 2,500/-',
       hotline: 'Hotline / WhatsApp:',
       subBy: 'by',
       navHome: 'Website Home',
@@ -19,10 +19,10 @@
       backSite: '← Home',
       authBadge: 'Student & Admin Portal · ICT + AI',
       authHeading: 'Your ICT & AI classes, recordings & payments in one place.',
-      authLead: 'One Rs. 2,500/- monthly fee covers BOTH ICT & AI — sign in to watch Grade 6–9 class recordings, download activity books, and track monthly payments.',
+      authLead: 'One Rs. 2,500/- monthly fee covers BOTH ICT & AI across Grades 6–11 (G.C.E. O/L) in English & Sinhala Medium — sign in to watch recordings, download books & track payments.',
       perk1: 'Watch both ICT & AI class recordings anytime',
       perk2: 'Rs. 2,500/- monthly unlocks ICT + AI + both printed A4 books',
-      perk3: 'Dedicated Grade 6–7 & Grade 8–9 ICT + AI spaces',
+      perk3: 'Dedicated Grade 6–7, 8–9 & 10–11 (G.C.E. O/L) spaces',
       authTutorSub: 'ICT & AI with Deshan & Theekshana · aiforkids.lk',
       stuPlanPill: 'ICT + AI · Rs. 2,500/mo',
       tabLogin: 'Sign In',
@@ -94,7 +94,7 @@
       btnUpdatePw: 'Update Password',
     },
     si: {
-      topbar: 'ICT & AI පන්ති Portal එක · Grade 6–9 · ICT + AI දෙකටම රු. 2,500/-',
+      topbar: 'ICT & AI පන්ති Portal එක · 6–11 ශ්‍රේණි (G.C.E. O/L) · EN & සිං · රු. 2,500/-',
       hotline: 'විමසීම් / WhatsApp:',
       subBy: 'මෙහෙයවීම',
       navHome: 'මුල් පිටුව',
@@ -104,10 +104,10 @@
       backSite: '← මුල් පිටුව',
       authBadge: 'ශිෂ්‍ය සහ Admin Portal · ICT + AI',
       authHeading: 'ඔබේ ICT සහ AI පන්ති, පටිගත කිරීම් සහ ගෙවීම් එකම තැනකින්.',
-      authLead: 'එක් සිසුවෙකුට ICT + AI දෙකටම මාසිකව රු. 2,500/- පමණයි — පන්ති පටිගත කිරීම් නැරඹීමට, Activity Books බාගැනීමට සහ ගෙවීම් බැලීමට Sign In වන්න.',
+      authLead: '6–11 ශ්‍රේණි (G.C.E. O/L) English & සිංහල මාධ්‍ය — එක් සිසුවෙකුට ICT + AI දෙකටම රු. 2,500/- පමණයි. පටිගත කිරීම් නැරඹීමට සහ Activity Books බාගැනීමට Sign In වන්න.',
       perk1: 'ICT සහ AI පන්ති පටිගත කිරීම් දෙකම ඕනෑම වේලාවක නරඹන්න',
       perk2: 'රු. 2,500/- ගෙවීමෙන් ICT + AI සහ මුද්‍රිත A4 පොත් දෙකම විවෘත වේ',
-      perk3: 'Grade 6–7 සහ Grade 8–9 සඳහා වෙන්වූ ICT + AI පන්ති අවකාශ',
+      perk3: 'Grade 6–7, 8–9 සහ 10–11 (G.C.E. O/L) වෙන්වූ පන්ති අවකාශ',
       authTutorSub: 'ICT & AI with Deshan & Theekshana · aiforkids.lk',
       stuPlanPill: 'ICT + AI · රු. 2,500/මස',
       tabLogin: 'Sign In',
@@ -219,13 +219,15 @@
   function gradeLabel(g) {
     if (g === 'grade-6-7') return 'Grade 6–7';
     if (g === 'grade-8-9') return 'Grade 8–9';
-    if (g === 'all') return state.lang === 'si' ? 'සියලු ශ්‍රේණි (6–9)' : 'All Grades (6–9)';
+    if (g === 'grade-10-11') return 'Grade 10–11 (O/L)';
+    if (g === 'all') return state.lang === 'si' ? 'සියලු ශ්‍රේණි (6–11 O/L)' : 'All Grades (6–11 O/L)';
     return state.lang === 'si' ? 'වෙන් කර නැත' : 'Unassigned';
   }
 
   function gradeTone(g) {
     if (g === 'grade-6-7') return 'teal';
     if (g === 'grade-8-9' || g === 'all') return 'purple';
+    if (g === 'grade-10-11') return 'ict';
     return 'amber';
   }
 
@@ -1494,6 +1496,7 @@
     d.live_links.forEach(function (l) { map[l.grade_group] = l; });
     var l67 = map['grade-6-7'] || {};
     var l89 = map['grade-8-9'] || {};
+    var l1011 = map['grade-10-11'] || {};
     if ($('ll-url-67')) $('ll-url-67').value = l67.meeting_url || '';
     if ($('ll-label-67')) $('ll-label-67').value = l67.session_label || '';
     if ($('ll-note-67')) $('ll-note-67').value = l67.schedule_note || '';
@@ -1503,6 +1506,11 @@
     if ($('ll-label-89')) $('ll-label-89').value = l89.session_label || '';
     if ($('ll-note-89')) $('ll-note-89').value = l89.schedule_note || '';
     if ($('ll-upd-89')) $('ll-upd-89').textContent = l89.meeting_url ? 'Active ✓' : 'Not set yet';
+
+    if ($('ll-url-1011')) $('ll-url-1011').value = l1011.meeting_url || '';
+    if ($('ll-label-1011')) $('ll-label-1011').value = l1011.session_label || '';
+    if ($('ll-note-1011')) $('ll-note-1011').value = l1011.schedule_note || '';
+    if ($('ll-upd-1011')) $('ll-upd-1011').textContent = l1011.meeting_url ? 'Active ✓' : 'Not set yet';
   }
 
   function renderAdminSubmissionsList() {
@@ -1615,6 +1623,7 @@
             '<select class="select-inline ' + esc(s.grade_group) + '" data-assign-grade="' + s.id + '" aria-label="Assign class for ' + esc(s.full_name) + '">' +
               '<option value="grade-6-7"' + (s.grade_group === 'grade-6-7' ? ' selected' : '') + '>Grade 6–7</option>' +
               '<option value="grade-8-9"' + (s.grade_group === 'grade-8-9' ? ' selected' : '') + '>Grade 8–9</option>' +
+              '<option value="grade-10-11"' + (s.grade_group === 'grade-10-11' ? ' selected' : '') + '>Grade 10–11 (O/L)</option>' +
               '<option value="unassigned"' + (s.grade_group === 'unassigned' ? ' selected' : '') + '>Unassigned</option>' +
             '</select>' +
           '</td>' +
@@ -2538,7 +2547,7 @@
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         var grade = form.getAttribute('data-live-form');
-        var suf = grade === 'grade-6-7' ? '67' : '89';
+        var suf = grade === 'grade-6-7' ? '67' : (grade === 'grade-10-11' ? '1011' : '89');
         try {
           await api('/api/admin/live-links', {
             method: 'POST',

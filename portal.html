@@ -18,7 +18,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261223" />
+  <link rel="stylesheet" href="css/styles.css?v=20261225" />
   <link rel="stylesheet" href="css/portal.css?v=20261222" />
 </head>
 <body data-page="portal">
@@ -30,7 +30,7 @@
     <div class="tuition-topbar-inner">
       <div class="tuition-topbar-left">
         <span class="topbar-pulse" aria-hidden="true"></span>
-        <span data-p-i18n="topbar">ICT &amp; AI Class Portal · Grade 6–9 · Rs. 2,500/- / Month (ICT + AI Both)</span>
+        <span data-p-i18n="topbar">ICT &amp; AI Class Portal · Grades 6–11 (G.C.E. O/L) · EN &amp; සිං Medium · Rs. 2,500/-</span>
       </div>
       <div class="tuition-topbar-right">
         <span data-p-i18n="hotline">Hotline / WhatsApp:</span>
@@ -105,7 +105,7 @@
             <span class="auth-badge" data-p-i18n="authBadge">Student &amp; Admin Portal · ICT + AI</span>
             <h1 data-p-i18n="authHeading">Your ICT &amp; AI classes, recordings &amp; payments in one place.</h1>
             <p data-p-i18n="authLead">
-              One Rs. 2,500/- monthly fee covers BOTH ICT &amp; AI — sign in to watch Grade 6–9 class recordings, download activity books, and track monthly payments.
+              One Rs. 2,500/- monthly fee covers BOTH ICT &amp; AI across Grades 6–11 (G.C.E. O/L) in English &amp; Sinhala Medium — sign in to watch recordings, download books &amp; track payments.
             </p>
 
             <ul class="auth-perks">
@@ -125,7 +125,7 @@
                 <span class="auth-perk-ico peach">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/></svg>
                 </span>
-                <span data-p-i18n="perk3">Dedicated Grade 6–7 &amp; Grade 8–9 ICT + AI spaces</span>
+                <span data-p-i18n="perk3">Dedicated Grade 6–7, 8–9 &amp; 10–11 (G.C.E. O/L) spaces</span>
               </li>
             </ul>
           </div>
@@ -199,6 +199,7 @@
                 <select id="reg-grade" name="grade_group" required>
                   <option value="grade-6-7">Grade 6–7</option>
                   <option value="grade-8-9">Grade 8–9</option>
+                  <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
                 </select>
               </div>
 
@@ -452,6 +453,7 @@
                     <option value="all">All Classes</option>
                     <option value="grade-6-7">Grade 6–7</option>
                     <option value="grade-8-9">Grade 8–9</option>
+                    <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
                     <option value="unassigned">Unassigned</option>
                   </select>
                 </div>
@@ -543,7 +545,8 @@
                     <option value="all-filter">All Classes</option>
                     <option value="grade-6-7">Grade 6–7</option>
                     <option value="grade-8-9">Grade 8–9</option>
-                    <option value="all">All Grades (Shared)</option>
+                    <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
+                    <option value="all">All Grades (6–11 O/L)</option>
                   </select>
                   <select id="admin-rec-month-filter" class="select-inline" aria-label="Filter recordings by month"></select>
                 </div>
@@ -568,6 +571,7 @@
                     <option value="all">All Classes</option>
                     <option value="grade-6-7">Grade 6–7</option>
                     <option value="grade-8-9">Grade 8–9</option>
+                    <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
                   </select>
                   <select id="sub-status-filter" class="select-inline" aria-label="Filter activities by status">
                     <option value="all">All Statuses</option>
@@ -628,6 +632,26 @@
                     <input id="ll-note-89" type="text" placeholder="Wed 8:00 – 9:30 PM (AI) · Thu/Fri (ICT)" />
                   </div>
                   <button type="submit" class="btn btn-navy btn-sm">Save Grade 8–9 Link</button>
+                </form>
+
+                <form class="live-link-box" data-live-form="grade-10-11" novalidate>
+                  <div class="live-link-head">
+                    <span class="meta-pill ict">Grade 10–11 (G.C.E. O/L)</span>
+                    <span class="live-link-updated" id="ll-upd-1011"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="ll-url-1011">Zoom / Meet Link</label>
+                    <input id="ll-url-1011" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." />
+                  </div>
+                  <div class="form-field">
+                    <label for="ll-label-1011">Session Title</label>
+                    <input id="ll-label-1011" type="text" placeholder="Weekly Live Class — Grade 10–11 (G.C.E. O/L)" />
+                  </div>
+                  <div class="form-field">
+                    <label for="ll-note-1011">Schedule Note</label>
+                    <input id="ll-note-1011" type="text" placeholder="English & Sinhala Medium · Live Online" />
+                  </div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save G.C.E. O/L Link</button>
                 </form>
               </div>
 
@@ -795,7 +819,8 @@
             <select id="rec-grade" required>
               <option value="grade-6-7">Grade 6–7</option>
               <option value="grade-8-9">Grade 8–9</option>
-              <option value="all">All Grades (6–9)</option>
+              <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
+              <option value="all">All Grades (6–11 O/L)</option>
             </select>
           </div>
           <div class="form-field">
@@ -863,6 +888,7 @@
             <select id="ms-grade">
               <option value="grade-6-7">Grade 6–7</option>
               <option value="grade-8-9">Grade 8–9</option>
+              <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
               <option value="unassigned">Unassigned</option>
             </select>
           </div>
@@ -1055,9 +1081,9 @@
   <!-- Toast feedback -->
   <div id="portal-toast" class="portal-toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=20261222" defer></script>
-  <script src="js/i18n.js?v=20261222" defer></script>
-  <script src="js/main.js?v=20261223" defer></script>
-  <script src="js/portal.js?v=20261222" defer></script>
+  <script src="js/config.js?v=20261225" defer></script>
+  <script src="js/i18n.js?v=20261225" defer></script>
+  <script src="js/main.js?v=20261225" defer></script>
+  <script src="js/portal.js?v=20261225" defer></script>
 </body>
 </html>

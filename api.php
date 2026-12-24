@@ -18,8 +18,8 @@ const SLIPS_DIR = __DIR__ . '/data/slips';
 const SESSION_COOKIE = 'afk_session';
 const SESSION_DAYS = 14;
 
-const VALID_GRADES = ['grade-6-7', 'grade-8-9', 'unassigned'];
-const VALID_RECORDING_GRADES = ['grade-6-7', 'grade-8-9', 'all'];
+const VALID_GRADES = ['grade-6-7', 'grade-8-9', 'grade-10-11', 'unassigned'];
+const VALID_RECORDING_GRADES = ['grade-6-7', 'grade-8-9', 'grade-10-11', 'all'];
 const VALID_SUBJECTS = ['ai', 'ict'];
 const VALID_PAYMENT_STATUSES = ['unpaid', 'pending', 'paid'];
 const VALID_DELIVERY_STATUSES = ['not_sent', 'preparing', 'dispatched', 'delivered'];
@@ -79,6 +79,17 @@ const ACTIVITY_BOOKS = [
         'filename' => 'ict-month-01-grade-8-9.pdf',
         'download_name' => 'ICT_and_AI_Month01_ICT_Activity_Book_Grade_8-9.pdf',
         'pages' => 32,
+    ],
+    [
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-10-11',
+        'subject' => 'ict',
+        'title_en' => 'Month 01 G.C.E. O/L ICT & AI Book · Grade 10–11 (Demo Preview)',
+        'title_si' => 'මාසය 01 G.C.E. O/L ICT & AI පොත · Grade 10–11 (Demo Preview)',
+        'cover' => 'assets/optimized/book-ict-grade-8-9.webp',
+        'filename' => 'ol-month-01-grade-10-11.pdf',
+        'download_name' => 'ICT_and_AI_Month01_OL_Activity_Book_Grade_10-11.pdf',
+        'pages' => 36,
     ],
 ];
 
@@ -201,7 +212,7 @@ function init_db(PDO $pdo): void {
             address TEXT DEFAULT '',
             district TEXT DEFAULT '',
             grade_group TEXT NOT NULL DEFAULT 'unassigned'
-                CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'unassigned')),
+                CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11', 'unassigned')),
             batch_label TEXT DEFAULT '2026 Batch 01',
             password_hash TEXT NOT NULL,
             is_active INTEGER NOT NULL DEFAULT 1,
@@ -250,7 +261,7 @@ function init_db(PDO $pdo): void {
             youtube_url TEXT NOT NULL,
             youtube_id TEXT NOT NULL,
             grade_group TEXT NOT NULL
-                CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'all')),
+                CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11', 'all')),
             month_key TEXT NOT NULL,
             week_label TEXT DEFAULT 'Week 01',
             recorded_date TEXT DEFAULT '',
@@ -277,10 +288,10 @@ function init_db(PDO $pdo): void {
         );
 
         CREATE TABLE IF NOT EXISTS live_links (
-            grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9')),
+            grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11')),
             meeting_url TEXT DEFAULT '',
             session_label TEXT DEFAULT 'Weekly Live Online Class',
-            schedule_note TEXT DEFAULT '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)',
+            schedule_note TEXT DEFAULT 'English & Sinhala Medium · Live Online',
             updated_at TEXT NOT NULL
         );
     ");
@@ -309,6 +320,97 @@ function init_db(PDO $pdo): void {
         $pdo->exec("ALTER TABLE recordings ADD COLUMN subject TEXT NOT NULL DEFAULT 'ai'");
     }
 
+    // Safe migration to allow grade-10-11 (G.C.E. O/L) in older DB CHECK constraints
+    $tblSqls = [];
+    foreach ($pdo->query("SELECT name, sql FROM sqlite_master WHERE type='table' AND name IN ('users','recordings','live_links')")->fetchAll() as $tr) {
+        $tblSqls[$tr['name']] = (string)($tr['sql'] ?? '');
+    }
+    $needCheckUpgrade = (
+        (!empty($tblSqls['users']) && !str_contains($tblSqls['users'], 'grade-10-11')) ||
+        (!empty($tblSqls['recordings']) && !str_contains($tblSqls['recordings'], 'grade-10-11')) ||
+        (!empty($tblSqls['live_links']) && !str_contains($tblSqls['live_links'], 'grade-10-11'))
+    );
+    if ($needCheckUpgrade) {
+        $pdo->exec('PRAGMA foreign_keys = OFF;');
+        $pdo->beginTransaction();
+        try {
+            if (!empty($tblSqls['users']) && !str_contains($tblSqls['users'], 'grade-10-11')) {
+                $pdo->exec("
+                    CREATE TABLE users_new (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        student_code TEXT UNIQUE NOT NULL,
+                        role TEXT NOT NULL CHECK(role IN ('admin', 'student')),
+                        full_name TEXT NOT NULL,
+                        parent_name TEXT DEFAULT '',
+                        email TEXT UNIQUE NOT NULL,
+                        phone TEXT DEFAULT '',
+                        address TEXT DEFAULT '',
+                        district TEXT DEFAULT '',
+                        grade_group TEXT NOT NULL DEFAULT 'unassigned'
+                            CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11', 'unassigned')),
+                        batch_label TEXT DEFAULT '2026 Batch 01',
+                        password_hash TEXT NOT NULL,
+                        is_active INTEGER NOT NULL DEFAULT 1,
+                        certificate_term TEXT DEFAULT '',
+                        certificate_code TEXT DEFAULT '',
+                        certificate_issued_at TEXT DEFAULT '',
+                        created_at TEXT NOT NULL
+                    );
+                    INSERT INTO users_new (id, student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, certificate_term, certificate_code, certificate_issued_at, created_at)
+                    SELECT id, student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, certificate_term, certificate_code, certificate_issued_at, created_at FROM users;
+                    DROP TABLE users;
+                    ALTER TABLE users_new RENAME TO users;
+                ");
+            }
+            if (!empty($tblSqls['recordings']) && !str_contains($tblSqls['recordings'], 'grade-10-11')) {
+                $pdo->exec("
+                    CREATE TABLE recordings_new (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        title TEXT NOT NULL,
+                        description TEXT DEFAULT '',
+                        youtube_url TEXT NOT NULL,
+                        youtube_id TEXT NOT NULL,
+                        grade_group TEXT NOT NULL
+                            CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11', 'all')),
+                        subject TEXT NOT NULL DEFAULT 'ai',
+                        month_key TEXT NOT NULL,
+                        week_label TEXT DEFAULT 'Week 01',
+                        recorded_date TEXT DEFAULT '',
+                        is_free INTEGER NOT NULL DEFAULT 0,
+                        created_by INTEGER,
+                        created_at TEXT NOT NULL,
+                        FOREIGN KEY (month_key) REFERENCES months(month_key) ON DELETE CASCADE
+                    );
+                    INSERT INTO recordings_new (id, title, description, youtube_url, youtube_id, grade_group, subject, month_key, week_label, recorded_date, is_free, created_by, created_at)
+                    SELECT id, title, description, youtube_url, youtube_id, grade_group, subject, month_key, week_label, recorded_date, is_free, created_by, created_at FROM recordings;
+                    DROP TABLE recordings;
+                    ALTER TABLE recordings_new RENAME TO recordings;
+                ");
+            }
+            if (!empty($tblSqls['live_links']) && !str_contains($tblSqls['live_links'], 'grade-10-11')) {
+                $pdo->exec("
+                    CREATE TABLE live_links_new (
+                        grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11')),
+                        meeting_url TEXT DEFAULT '',
+                        session_label TEXT DEFAULT 'Weekly Live Online Class',
+                        schedule_note TEXT DEFAULT 'English & Sinhala Medium · Live Online',
+                        updated_at TEXT NOT NULL
+                    );
+                    INSERT INTO live_links_new (grade_group, meeting_url, session_label, schedule_note, updated_at)
+                    SELECT grade_group, meeting_url, session_label, schedule_note, updated_at FROM live_links;
+                    DROP TABLE live_links;
+                    ALTER TABLE live_links_new RENAME TO live_links;
+                ");
+            }
+            $pdo->commit();
+        } catch (Throwable $migErr) {
+            $pdo->rollBack();
+            throw $migErr;
+        } finally {
+            $pdo->exec('PRAGMA foreign_keys = ON;');
+        }
+    }
+
     $now = utc_now();
     $mStmt = $pdo->prepare('INSERT OR IGNORE INTO months (month_key, label_en, label_si, sort_order) VALUES (?, ?, ?, ?)');
     foreach (DEFAULT_MONTHS as $m) {
@@ -316,8 +418,9 @@ function init_db(PDO $pdo): void {
     }
 
     $llStmt = $pdo->prepare('INSERT OR IGNORE INTO live_links (grade_group, meeting_url, session_label, schedule_note, updated_at) VALUES (?, ?, ?, ?, ?)');
-    $llStmt->execute(['grade-6-7', '', 'Weekly Live Class — Grade 6–7', 'Wed 6:30 – 8:00 PM (AI) · Mon/Tue (ICT)', $now]);
-    $llStmt->execute(['grade-8-9', '', 'Weekly Live Class — Grade 8–9', 'Wed 8:00 – 9:30 PM (AI) · Thu/Fri (ICT)', $now]);
+    $llStmt->execute(['grade-6-7', '', 'Weekly Live Class — Grade 6–7', 'English & Sinhala Medium · Live Online', $now]);
+    $llStmt->execute(['grade-8-9', '', 'Weekly Live Class — Grade 8–9', 'English & Sinhala Medium · Live Online', $now]);
+    $llStmt->execute(['grade-10-11', '', 'Weekly Live Class — Grade 10–11 (G.C.E. O/L)', 'English & Sinhala Medium · Live Online', $now]);
 
     // Seed initial Admin + sample accounts on fresh DB
     $adminExists = $pdo->query("SELECT id FROM users WHERE role = 'admin' LIMIT 1")->fetch();
@@ -582,7 +685,12 @@ try {
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Student ID', 'Student Name', 'Parent Name', 'Phone / WhatsApp', 'Book Edition', 'Postal Address', 'District', 'Delivery Status', 'Paid Date']);
             foreach ($rows as $r) {
-                $edition = $r['grade_group'] === 'grade-6-7' ? 'Grade 6-7 (AI + ICT Pack)' : ($r['grade_group'] === 'grade-8-9' ? 'Grade 8-9 (AI + ICT Pack)' : 'Unassigned');
+                $edition = match ($r['grade_group']) {
+                    'grade-6-7' => 'Grade 6-7 (AI + ICT Pack)',
+                    'grade-8-9' => 'Grade 8-9 (AI + ICT Pack)',
+                    'grade-10-11' => 'Grade 10-11 (G.C.E. O/L Pack)',
+                    default => 'Unassigned',
+                };
                 fputcsv($out, [
                     $r['student_code'],
                     $r['full_name'],
@@ -725,7 +833,7 @@ try {
             }
 
             $liveClass = null;
-            if (in_array($grade, ['grade-6-7', 'grade-8-9'], true)) {
+            if (in_array($grade, ['grade-6-7', 'grade-8-9', 'grade-10-11'], true)) {
                 $llStmt = $pdo->prepare('SELECT * FROM live_links WHERE grade_group = ?');
                 $llStmt->execute([$grade]);
                 $lrow = $llStmt->fetch();
@@ -785,6 +893,7 @@ try {
                 'total_students' => count($students),
                 'grade_6_7' => 0,
                 'grade_8_9' => 0,
+                'grade_10_11' => 0,
                 'unassigned' => 0,
                 'paid_month' => 0,
                 'pending_month' => 0,
@@ -798,6 +907,7 @@ try {
                 $studentsOut[] = $sd;
                 if ($s['grade_group'] === 'grade-6-7') $counts['grade_6_7']++;
                 elseif ($s['grade_group'] === 'grade-8-9') $counts['grade_8_9']++;
+                elseif ($s['grade_group'] === 'grade-10-11') $counts['grade_10_11']++;
                 else $counts['unassigned']++;
                 $st = $sp[$selectedMonth]['status'] ?? 'unpaid';
                 if ($st === 'paid') $counts['paid_month']++;
@@ -1234,7 +1344,7 @@ try {
             $label = mb_substr(trim((string)($body['session_label'] ?? '')), 0, 120) ?: 'Weekly Live Online Class';
             $note = mb_substr(trim((string)($body['schedule_note'] ?? '')), 0, 120) ?: '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)';
 
-            if (!in_array($grade, ['grade-6-7', 'grade-8-9'], true)) send_json(400, ['error' => 'Grade group must be grade-6-7 or grade-8-9.']);
+            if (!in_array($grade, ['grade-6-7', 'grade-8-9', 'grade-10-11'], true)) send_json(400, ['error' => 'Grade group must be grade-6-7, grade-8-9, or grade-10-11.']);
             if ($url !== '' && !preg_match('#^https?://#i', $url)) send_json(400, ['error' => 'Meeting URL must start with https:// or http://']);
 
             $now = utc_now();

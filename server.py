@@ -86,6 +86,17 @@ BOOK_CATALOG = [
         "cover": "assets/optimized/book-ict-grade-8-9.webp",
         "pages": 32,
     },
+    {
+        "month_key": "month-01",
+        "grade_group": "grade-10-11",
+        "subject": "ict",
+        "title_en": "Month 01 G.C.E. O/L ICT & AI Book · Grade 10–11 (Demo Preview)",
+        "title_si": "මාසය 01 G.C.E. O/L ICT & AI පොත · Grade 10–11 (Demo Preview)",
+        "filename": "ol-month-01-grade-10-11.pdf",
+        "download_name": "ICT_and_AI_Month01_OL_Activity_Book_Grade_10-11.pdf",
+        "cover": "assets/optimized/book-ict-grade-8-9.webp",
+        "pages": 36,
+    },
 ]
 
 VALID_DELIVERY_STATUSES = {"not_sent", "preparing", "dispatched", "delivered"}
@@ -100,8 +111,8 @@ MONTH_SEEDS = [
     ("month-06", "Month 06 · Prompt Engineering", "මාසය 06 · Prompt Engineering", 6),
 ]
 
-VALID_GRADES = {"unassigned", "grade-6-7", "grade-8-9"}
-VALID_RECORDING_GRADES = {"grade-6-7", "grade-8-9", "all"}
+VALID_GRADES = {"unassigned", "grade-6-7", "grade-8-9", "grade-10-11"}
+VALID_RECORDING_GRADES = {"grade-6-7", "grade-8-9", "grade-10-11", "all"}
 VALID_PAYMENT_STATUSES = {"unpaid", "pending", "paid"}
 
 
@@ -175,7 +186,7 @@ def init_db() -> None:
                 email TEXT UNIQUE NOT NULL,
                 phone TEXT NOT NULL DEFAULT '',
                 grade_group TEXT NOT NULL DEFAULT 'unassigned'
-                    CHECK(grade_group IN ('unassigned', 'grade-6-7', 'grade-8-9')),
+                    CHECK(grade_group IN ('unassigned', 'grade-6-7', 'grade-8-9', 'grade-10-11')),
                 batch_label TEXT NOT NULL DEFAULT '2026 Batch 01',
                 password_hash TEXT NOT NULL,
                 is_active INTEGER NOT NULL DEFAULT 1,
@@ -214,7 +225,7 @@ def init_db() -> None:
                 description TEXT NOT NULL DEFAULT '',
                 youtube_url TEXT NOT NULL,
                 youtube_id TEXT NOT NULL,
-                grade_group TEXT NOT NULL CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'all')),
+                grade_group TEXT NOT NULL CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11', 'all')),
                 month_key TEXT NOT NULL REFERENCES months(month_key) ON DELETE RESTRICT,
                 week_label TEXT NOT NULL DEFAULT 'Week 01',
                 recorded_date TEXT NOT NULL DEFAULT '',
@@ -277,19 +288,99 @@ def init_db() -> None:
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS live_links (
-                grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9')),
+                grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11')),
                 meeting_url TEXT NOT NULL DEFAULT '',
                 session_label TEXT NOT NULL DEFAULT 'Weekly Live AI Class',
-                schedule_note TEXT NOT NULL DEFAULT '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)',
+                schedule_note TEXT NOT NULL DEFAULT 'English & Sinhala Medium · Live Online',
                 updated_at TEXT NOT NULL
             );
             """
         )
-        for gg in ("grade-6-7", "grade-8-9"):
+
+        # Safe migration to allow grade-10-11 (G.C.E. O/L) on older SQLite CHECK constraints
+        tbl_sqls = {
+            r["name"]: (r["sql"] or "")
+            for r in conn.execute("SELECT name, sql FROM sqlite_master WHERE type='table' AND name IN ('users','recordings','live_links')").fetchall()
+        }
+        if any(tbl_sqls.get(t) and "grade-10-11" not in tbl_sqls[t] for t in ("users", "recordings", "live_links")):
+            conn.commit()
+            conn.execute("PRAGMA foreign_keys = OFF;")
+            if tbl_sqls.get("users") and "grade-10-11" not in tbl_sqls["users"]:
+                conn.executescript(
+                    """
+                    CREATE TABLE users_new (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        student_code TEXT UNIQUE NOT NULL,
+                        role TEXT NOT NULL CHECK(role IN ('admin', 'student')),
+                        full_name TEXT NOT NULL,
+                        parent_name TEXT NOT NULL DEFAULT '',
+                        email TEXT UNIQUE NOT NULL,
+                        phone TEXT NOT NULL DEFAULT '',
+                        address TEXT NOT NULL DEFAULT '',
+                        district TEXT NOT NULL DEFAULT '',
+                        grade_group TEXT NOT NULL DEFAULT 'unassigned'
+                            CHECK(grade_group IN ('unassigned', 'grade-6-7', 'grade-8-9', 'grade-10-11')),
+                        batch_label TEXT NOT NULL DEFAULT '2026 Batch 01',
+                        password_hash TEXT NOT NULL,
+                        is_active INTEGER NOT NULL DEFAULT 1,
+                        certificate_term TEXT NOT NULL DEFAULT '',
+                        certificate_code TEXT NOT NULL DEFAULT '',
+                        certificate_issued_at TEXT NOT NULL DEFAULT '',
+                        created_at TEXT NOT NULL
+                    );
+                    INSERT INTO users_new (id, student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, certificate_term, certificate_code, certificate_issued_at, created_at)
+                    SELECT id, student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, certificate_term, certificate_code, certificate_issued_at, created_at FROM users;
+                    DROP TABLE users;
+                    ALTER TABLE users_new RENAME TO users;
+                    """
+                )
+            if tbl_sqls.get("recordings") and "grade-10-11" not in tbl_sqls["recordings"]:
+                conn.executescript(
+                    """
+                    CREATE TABLE recordings_new (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        title TEXT NOT NULL,
+                        description TEXT NOT NULL DEFAULT '',
+                        youtube_url TEXT NOT NULL,
+                        youtube_id TEXT NOT NULL,
+                        grade_group TEXT NOT NULL CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11', 'all')),
+                        subject TEXT NOT NULL DEFAULT 'ai',
+                        month_key TEXT NOT NULL REFERENCES months(month_key) ON DELETE RESTRICT,
+                        week_label TEXT NOT NULL DEFAULT 'Week 01',
+                        recorded_date TEXT NOT NULL DEFAULT '',
+                        is_free INTEGER NOT NULL DEFAULT 0,
+                        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        created_at TEXT NOT NULL
+                    );
+                    INSERT INTO recordings_new (id, title, description, youtube_url, youtube_id, grade_group, subject, month_key, week_label, recorded_date, is_free, created_by, created_at)
+                    SELECT id, title, description, youtube_url, youtube_id, grade_group, subject, month_key, week_label, recorded_date, is_free, created_by, created_at FROM recordings;
+                    DROP TABLE recordings;
+                    ALTER TABLE recordings_new RENAME TO recordings;
+                    """
+                )
+            if tbl_sqls.get("live_links") and "grade-10-11" not in tbl_sqls["live_links"]:
+                conn.executescript(
+                    """
+                    CREATE TABLE live_links_new (
+                        grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11')),
+                        meeting_url TEXT NOT NULL DEFAULT '',
+                        session_label TEXT NOT NULL DEFAULT 'Weekly Live Class',
+                        schedule_note TEXT NOT NULL DEFAULT 'English & Sinhala Medium · Live Online',
+                        updated_at TEXT NOT NULL
+                    );
+                    INSERT INTO live_links_new (grade_group, meeting_url, session_label, schedule_note, updated_at)
+                    SELECT grade_group, meeting_url, session_label, schedule_note, updated_at FROM live_links;
+                    DROP TABLE live_links;
+                    ALTER TABLE live_links_new RENAME TO live_links;
+                    """
+                )
+            conn.execute("PRAGMA foreign_keys = ON;")
+
+        for gg in ("grade-6-7", "grade-8-9", "grade-10-11"):
             conn.execute(
                 """
                 INSERT OR IGNORE INTO live_links (grade_group, meeting_url, session_label, schedule_note, updated_at)
-                VALUES (?, '', 'Weekly Live Class', '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)', ?)
+                VALUES (?, '', 'Weekly Live Class', 'English & Sinhala Medium · Live Online', ?)
                 """,
                 (gg, utc_now()),
             )
@@ -658,7 +749,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                         "Book Edition", "Postal Address", "District", "Delivery Status", "Paid Date"
                     ])
                     for r in rows:
-                        ed = "Grade 6-7 (AI + ICT Pack)" if r["grade_group"] == "grade-6-7" else ("Grade 8-9 (AI + ICT Pack)" if r["grade_group"] == "grade-8-9" else "Unassigned")
+                        ed = {"grade-6-7": "Grade 6-7 (AI + ICT Pack)", "grade-8-9": "Grade 8-9 (AI + ICT Pack)", "grade-10-11": "Grade 10-11 (G.C.E. O/L Pack)"}.get(r["grade_group"], "Unassigned")
                         writer.writerow([
                             r["student_code"], r["full_name"], r["parent_name"], r["phone"],
                             ed, r["address"] or "", r["district"] or "", r["delivery_status"] or "preparing",
@@ -701,7 +792,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                         payments_list.append({**m, **p})
 
                     grade = user["grade_group"]
-                    if grade in ("grade-6-7", "grade-8-9"):
+                    if grade in ("grade-6-7", "grade-8-9", "grade-10-11"):
                         rec_rows = conn.execute(
                             """
                             SELECT r.*, m.label_en AS month_label_en, m.label_si AS month_label_si, m.sort_order
@@ -751,7 +842,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
 
                     books_out = []
                     for b in BOOK_CATALOG:
-                        if grade in ("grade-6-7", "grade-8-9") and b["grade_group"] != grade:
+                        if grade in ("grade-6-7", "grade-8-9", "grade-10-11") and b["grade_group"] != grade:
                             continue
                         if grade == "unassigned":
                             continue
@@ -815,7 +906,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                         })
 
                     live_class = None
-                    if grade in ("grade-6-7", "grade-8-9"):
+                    if grade in ("grade-6-7", "grade-8-9", "grade-10-11"):
                         lrow = conn.execute("SELECT * FROM live_links WHERE grade_group = ?", (grade,)).fetchone()
                         has_any_paid = any(p.get("status") == "paid" for p in pay_map.values())
                         if lrow:
@@ -1454,8 +1545,8 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     meeting_url = (body.get("meeting_url") or "").strip()[:300]
                     session_label = (body.get("session_label") or "").strip()[:120]
                     schedule_note = (body.get("schedule_note") or "").strip()[:120]
-                    if grade_group not in ("grade-6-7", "grade-8-9"):
-                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Grade group must be grade-6-7 or grade-8-9."})
+                    if grade_group not in ("grade-6-7", "grade-8-9", "grade-10-11"):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Grade group must be grade-6-7, grade-8-9, or grade-10-11."})
                         return
                     if meeting_url and not re.match(r"^https?://", meeting_url, re.IGNORECASE):
                         self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Meeting URL must start with https:// or http://"})
