@@ -18,6 +18,155 @@
   let makeoverMode = 'after';
   let makeoverSubject = 'science';
   let typingTimer = null;
+  let activeTimetableTab = 'all';
+
+  const TIMETABLE_MASTER_ROWS = [
+    {
+      dayEn: 'Monday',
+      daySi: 'සඳුදා',
+      startEn: 'Starts Jan 4',
+      startSi: 'ජනවාරි 4 ආරම්භය',
+      slots: [
+        { type: 'ict-en', titleEn: 'Grade 6 ICT', titleSi: '6 ශ්‍රේණිය ICT', subEn: 'English Medium · 7:00 – 8:30 PM', subSi: 'English Medium · රාත්‍රී 7:00 – 8:30' },
+        { type: 'ai', titleEn: 'Grade 8–9 AI', titleSi: '8–9 ශ්‍රේණි AI', subEn: 'AI Class · 7:30 – 9:00 PM', subSi: 'AI පන්තිය · රාත්‍රී 7:30 – 9:00' },
+        { type: 'ict-en', titleEn: 'Grade 10 ICT (O/L)', titleSi: '10 ශ්‍රේණිය ICT (O/L)', subEn: 'English Medium · 8:30 – 10:30 PM', subSi: 'English Medium · රාත්‍රී 8:30 – 10:30' },
+      ],
+    },
+    {
+      dayEn: 'Tuesday',
+      daySi: 'අඟහරුවාදා',
+      startEn: 'Starts Jan 5',
+      startSi: 'ජනවාරි 5 ආරම්භය',
+      slots: [
+        { type: 'ict-en', titleEn: 'Grade 7 ICT', titleSi: '7 ශ්‍රේණිය ICT', subEn: 'English Medium · 7:00 – 8:30 PM', subSi: 'English Medium · රාත්‍රී 7:00 – 8:30' },
+        null,
+        { type: 'ict-en', titleEn: 'Grade 11 ICT (O/L)', titleSi: '11 ශ්‍රේණිය ICT (O/L)', subEn: 'English Medium · 8:30 – 10:30 PM', subSi: 'English Medium · රාත්‍රී 8:30 – 10:30' },
+      ],
+    },
+    {
+      dayEn: 'Wednesday',
+      daySi: 'බදාදා',
+      startEn: 'Starts Jan 6',
+      startSi: 'ජනවාරි 6 ආරම්භය',
+      slots: [
+        { type: 'ict-en', titleEn: 'Grade 8 ICT', titleSi: '8 ශ්‍රේණිය ICT', subEn: 'English Medium · 7:00 – 8:30 PM', subSi: 'English Medium · රාත්‍රී 7:00 – 8:30' },
+        { type: 'ai', titleEn: 'Grade 6–7 AI', titleSi: '6–7 ශ්‍රේණි AI', subEn: 'AI Class · 7:30 – 9:00 PM', subSi: 'AI පන්තිය · රාත්‍රී 7:30 – 9:00' },
+        { type: 'ict-si', titleEn: 'Grade 10 ICT (O/L)', titleSi: '10 ශ්‍රේණිය ICT (O/L)', subEn: 'Sinhala Medium · 8:30 – 10:30 PM', subSi: 'සිංහල මාධ්‍ය · රාත්‍රී 8:30 – 10:30' },
+      ],
+    },
+    {
+      dayEn: 'Thursday',
+      daySi: 'බ්‍රහස්පතින්දා',
+      startEn: 'Starts Jan 7',
+      startSi: 'ජනවාරි 7 ආරම්භය',
+      slots: [
+        { type: 'ict-en', titleEn: 'Grade 9 ICT', titleSi: '9 ශ්‍රේණිය ICT', subEn: 'English Medium · 7:00 – 8:30 PM', subSi: 'English Medium · රාත්‍රී 7:00 – 8:30' },
+        null,
+        { type: 'ict-si', titleEn: 'Grade 11 ICT (O/L)', titleSi: '11 ශ්‍රේණිය ICT (O/L)', subEn: 'Sinhala Medium · 8:30 – 10:30 PM', subSi: 'සිංහල මාධ්‍ය · රාත්‍රී 8:30 – 10:30' },
+      ],
+    },
+    {
+      dayEn: 'Friday',
+      daySi: 'සිකුරාදා',
+      startEn: 'Starts Jan 8',
+      startSi: 'ජනවාරි 8 ආරම්භය',
+      slots: [
+        null,
+        { type: 'ai', titleEn: 'Grade 10–11 AI', titleSi: '10–11 ශ්‍රේණි AI', subEn: 'AI Class · 7:30 – 9:00 PM', subSi: 'AI පන්තිය · රාත්‍රී 7:30 – 9:00' },
+        { type: 'paper', titleEn: 'G.C.E. O/L Paper Class (Gr 11)', titleSi: 'G.C.E. O/L Paper Class (11 ශ්‍රේණිය)', subEn: '8:00 – 10:00 PM · Exam Focus', subSi: 'රාත්‍රී 8:00 – 10:00 · ප්‍රශ්න පත්‍ර' },
+      ],
+    },
+  ];
+
+  const TIMETABLE_GRADES = {
+    g6: {
+      labelEn: 'Grade 6',
+      labelSi: '6 ශ්‍රේණිය',
+      headingEn: 'Grade 6 — Weekly ICT & AI Timetable',
+      headingSi: '6 ශ්‍රේණිය — සතිපතා ICT සහ AI කාලසටහන',
+      posterHref: 'assets/optimized/timetables/timetable-grade-6.png',
+      posterDownload: 'Timetable_Grade_6.png',
+      waEn: "Hi! I'd like to join the Grade 6 ICT & AI batch starting Monday, 4th January.",
+      waSi: 'ආයුබෝවන්! ජනවාරි 4 සඳුදා ආරම්භ වන 6 ශ්‍රේණිය ICT + AI පන්තියට මගේ දරුවාව එකතු කරගන්න කැමතියි.',
+      items: [
+        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 6 ICT (English Medium)', titleSi: '6 ශ්‍රේණිය ICT (English Medium)', descEn: 'School syllabus theory, practicals & monthly printed A4 book.', descSi: 'පාසල් විෂය නිර්දේශය, ප්‍රායෝගික ක්‍රියාකාරකම් සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 6–7 AI Class', titleSi: '6–7 ශ්‍රේණි AI පන්තිය', descEn: 'Practical AI, Prompt Pro skills, safety rules & printed A4 book.', descSi: 'ප්‍රායෝගික AI, Prompt Pro පුහුණුව, ආරක්ෂිත පුරුදු සහ මුද්‍රිත පොත.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+      ],
+    },
+    g7: {
+      labelEn: 'Grade 7',
+      labelSi: '7 ශ්‍රේණිය',
+      headingEn: 'Grade 7 — Weekly ICT & AI Timetable',
+      headingSi: '7 ශ්‍රේණිය — සතිපතා ICT සහ AI කාලසටහන',
+      posterHref: 'assets/optimized/timetables/timetable-grade-7.png',
+      posterDownload: 'Timetable_Grade_7.png',
+      waEn: "Hi! I'd like to join the Grade 7 ICT & AI batch starting Tuesday, 5th January.",
+      waSi: 'ආයුබෝවන්! ජනවාරි 5 අඟහරුවාදා ආරම්භ වන 7 ශ්‍රේණිය ICT + AI පන්තියට මගේ දරුවාව එකතු කරගන්න කැමතියි.',
+      items: [
+        { dayEn: 'Tuesday', daySi: 'අඟහරුවාදා', dateEn: 'Jan 5', dateSi: 'ජන 5', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 7 ICT (English Medium)', titleSi: '7 ශ්‍රේණිය ICT (English Medium)', descEn: 'School syllabus theory, practicals & monthly printed A4 book.', descSi: 'පාසල් විෂය නිර්දේශය, ප්‍රායෝගික ක්‍රියාකාරකම් සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 6–7 AI Class', titleSi: '6–7 ශ්‍රේණි AI පන්තිය', descEn: 'Practical AI, Prompt Pro skills, safety rules & printed A4 book.', descSi: 'ප්‍රායෝගික AI, Prompt Pro පුහුණුව, ආරක්ෂිත පුරුදු සහ මුද්‍රිත පොත.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+      ],
+    },
+    g8: {
+      labelEn: 'Grade 8',
+      labelSi: '8 ශ්‍රේණිය',
+      headingEn: 'Grade 8 — Weekly ICT & AI Timetable',
+      headingSi: '8 ශ්‍රේණිය — සතිපතා ICT සහ AI කාලසටහන',
+      posterHref: 'assets/optimized/timetables/timetable-grade-8.png',
+      posterDownload: 'Timetable_Grade_8.png',
+      waEn: "Hi! I'd like to join the Grade 8 ICT & AI batch starting Monday, 4th January.",
+      waSi: 'ආයුබෝවන්! ජනවාරි 4 ආරම්භ වන 8 ශ්‍රේණිය ICT + AI පන්තියට මගේ දරුවාව එකතු කරගන්න කැමතියි.',
+      items: [
+        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 8–9 AI Class', titleSi: '8–9 ශ්‍රේණි AI පන්තිය', descEn: 'Prompt engineering, study workflows, games, websites & AI safety.', descSi: 'Prompt engineering, පාඩම් වැඩ පහසු ක්‍රම, ව්‍යාපෘති සහ ආරක්ෂිත AI භාවිතය.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 8 ICT (English Medium)', titleSi: '8 ශ්‍රේණිය ICT (English Medium)', descEn: 'Structured school ICT syllabus, exercises & monthly printed A4 book.', descSi: 'පාසල් ICT විෂය නිර්දේශය, ප්‍රශ්නෝත්තර සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+      ],
+    },
+    g9: {
+      labelEn: 'Grade 9',
+      labelSi: '9 ශ්‍රේණිය',
+      headingEn: 'Grade 9 — Weekly ICT & AI Timetable',
+      headingSi: '9 ශ්‍රේණිය — සතිපතා ICT සහ AI කාලසටහන',
+      posterHref: 'assets/optimized/timetables/timetable-grade-9.png',
+      posterDownload: 'Timetable_Grade_9.png',
+      waEn: "Hi! I'd like to join the Grade 9 ICT & AI batch starting Monday, 4th January.",
+      waSi: 'ආයුබෝවන්! ජනවාරි 4 ආරම්භ වන 9 ශ්‍රේණිය ICT + AI පන්තියට මගේ දරුවාව එකතු කරගන්න කැමතියි.',
+      items: [
+        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 8–9 AI Class', titleSi: '8–9 ශ්‍රේණි AI පන්තිය', descEn: 'Prompt engineering, study workflows, games, websites & AI safety.', descSi: 'Prompt engineering, පාඩම් වැඩ පහසු ක්‍රම, ව්‍යාපෘති සහ ආරක්ෂිත AI භාවිතය.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Thursday', daySi: 'බ්‍රහස්පතින්දා', dateEn: 'Jan 7', dateSi: 'ජන 7', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 9 ICT (English Medium)', titleSi: '9 ශ්‍රේණිය ICT (English Medium)', descEn: 'Strong O/L foundation, syllabus lessons & monthly printed A4 book.', descSi: 'සා/පෙළ සඳහා ශක්තිමත් අඩිතාලමක්, පාඩම් සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+      ],
+    },
+    g10: {
+      labelEn: 'Grade 10 (O/L)',
+      labelSi: '10 ශ්‍රේණිය (O/L)',
+      headingEn: 'Grade 10 (G.C.E. O/L) — Weekly ICT & AI Timetable',
+      headingSi: '10 ශ්‍රේණිය (සා/පෙළ) — සතිපතා ICT සහ AI කාලසටහන',
+      posterHref: 'assets/optimized/timetables/timetable-grade-10.png',
+      posterDownload: 'Timetable_Grade_10_OL.png',
+      waEn: "Hi! I'd like to join the Grade 10 (G.C.E. O/L) ICT & AI batch starting 4th January.",
+      waSi: 'ආයුබෝවන්! ජනවාරි 4 ආරම්භ වන 10 ශ්‍රේණිය (G.C.E. O/L) ICT + AI පන්තියට එකතු වෙන්න කැමතියි.',
+      items: [
+        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 10 ICT — English Medium', titleSi: '10 ශ්‍රේණිය ICT — English Medium', descEn: 'Complete G.C.E. O/L syllabus, practicals & monthly printed tute.', descSi: 'සම්පූර්ණ සා/පෙළ විෂය නිර්දේශය, ප්‍රායෝගික සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ict-si', badgeEn: 'ICT · Sinhala Medium', badgeSi: 'ICT · සිංහල මාධ්‍ය', titleEn: 'Grade 10 ICT — Sinhala Medium', titleSi: '10 ශ්‍රේණිය ICT — සිංහල මාධ්‍ය', descEn: 'G.C.E. O/L ICT syllabus in Sinhala Medium with printed monthly book.', descSi: 'සා/පෙළ ICT විෂය නිර්දේශය, ප්‍රායෝගික සහ මුද්‍රිත පොත් නිවසටම.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+      ],
+    },
+    g11: {
+      labelEn: 'Grade 11 (O/L)',
+      labelSi: '11 ශ්‍රේණිය (O/L)',
+      headingEn: 'Grade 11 (G.C.E. O/L) — ICT, O/L Paper & AI Timetable',
+      headingSi: '11 ශ්‍රේණිය (සා/පෙළ) — ICT, Paper Class සහ AI කාලසටහන',
+      posterHref: 'assets/optimized/timetables/timetable-grade-11.png',
+      posterDownload: 'Timetable_Grade_11_OL.png',
+      waEn: "Hi! I'd like to join the Grade 11 (G.C.E. O/L) ICT, O/L Paper Class & AI batch starting 5th January.",
+      waSi: 'ආයුබෝවන්! ජනවාරි 5 ආරම්භ වන 11 ශ්‍රේණිය (G.C.E. O/L) ICT, O/L Paper Class සහ AI පන්තියට එකතු වෙන්න කැමතියි.',
+      items: [
+        { dayEn: 'Tuesday', daySi: 'අඟහරුවාදා', dateEn: 'Jan 5', dateSi: 'ජන 5', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 11 ICT — English Medium', titleSi: '11 ශ්‍රේණිය ICT — English Medium', descEn: 'G.C.E. O/L Grade 11 syllabus, revision & monthly printed tute.', descSi: 'සා/පෙළ 11 ශ්‍රේණිය විෂය නිර්දේශය, පුනරීක්ෂණ සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+        { dayEn: 'Thursday', daySi: 'බ්‍රහස්පතින්දා', dateEn: 'Jan 7', dateSi: 'ජන 7', type: 'ict-si', badgeEn: 'ICT · Sinhala Medium', badgeSi: 'ICT · සිංහල මාධ්‍ය', titleEn: 'Grade 11 ICT — Sinhala Medium', titleSi: '11 ශ්‍රේණිය ICT — සිංහල මාධ්‍ය', descEn: 'G.C.E. O/L Grade 11 ICT in Sinhala Medium with printed tute.', descSi: 'සා/පෙළ 11 ශ්‍රේණිය ICT පාඩම්, ප්‍රායෝගික සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'paper', badgeEn: 'G.C.E. O/L Paper Class', badgeSi: 'G.C.E. O/L Paper Class', titleEn: 'O/L Paper Class (Grade 11)', titleSi: 'G.C.E. O/L Paper Class (11 ශ්‍රේණිය)', descEn: 'Timed past-paper discussions, marking schemes & exam techniques.', descSi: 'කාල සීමාවට අනුව ප්‍රශ්න පත්‍ර සාකච්ඡාව සහ විභාග උපක්‍රම.', time: '8:00 – 10:00 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+      ],
+    },
+  };
 
   function getNested(obj, path) {
     return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
@@ -225,6 +374,7 @@
 
     renderLists(dict);
     renderMakeover();
+    renderTimetable();
     renderFaq(dict);
     renderPlaceholders();
 
@@ -776,12 +926,137 @@
     });
   }
 
+  function renderTimetable() {
+    const panel = document.getElementById('tt-panel-body');
+    if (!panel) return;
+    const dict = (I18N[currentLang] && I18N[currentLang].timetable) || {};
+    const isSi = currentLang === 'si';
+
+    document.querySelectorAll('[data-tt-tab]').forEach((btn) => {
+      const active = btn.getAttribute('data-tt-tab') === activeTimetableTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+
+    const dlIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+    const waIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.87 11.87 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.24-.37a9.87 9.87 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.88-9.91 9.88Z"/></svg>';
+
+    if (activeTimetableTab === 'all') {
+      const rowsHtml = TIMETABLE_MASTER_ROWS.map((row) => {
+        const dayTitle = isSi ? `${row.daySi} (${row.dayEn})` : row.dayEn;
+        const startSub = isSi ? row.startSi : row.startEn;
+        const cells = row.slots.map((slot) => {
+          if (!slot) return '<td class="tt-empty-cell"><span class="tt-dash">—</span></td>';
+          const title = isSi ? slot.titleSi : slot.titleEn;
+          const sub = isSi ? slot.subSi : slot.subEn;
+          return `<td><div class="tt-slot ${slot.type}"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(sub)}</span></div></td>`;
+        }).join('');
+        return `<tr><td class="tt-day-cell"><strong>${escapeHtml(dayTitle)}</strong><span>${escapeHtml(startSub)}</span></td>${cells}</tr>`;
+      }).join('');
+
+      const waUrl = buildWhatsAppUrl((I18N[currentLang] && I18N[currentLang].waPrefill) || 'Hi! I would like to join the ICT & AI class.');
+      panel.innerHTML = `
+        <div class="tt-legend">
+          <span class="tt-legend-item ict-en"><i></i>${escapeHtml(dict.legendIctEn || 'ICT · English Medium')}</span>
+          <span class="tt-legend-item ict-si"><i></i>${escapeHtml(dict.legendIctSi || 'ICT · Sinhala Medium')}</span>
+          <span class="tt-legend-item ai"><i></i>${escapeHtml(dict.legendAi || 'AI Class')}</span>
+          <span class="tt-legend-item paper"><i></i>${escapeHtml(dict.legendPaper || 'G.C.E. O/L Paper Class')}</span>
+        </div>
+        <div class="tt-table-wrap">
+          <table class="tt-master-table">
+            <thead>
+              <tr>
+                <th>${escapeHtml(dict.colDay || 'Day / Start')}</th>
+                <th>${escapeHtml(dict.colSlot1 || '7:00 PM – 8:30 PM')}</th>
+                <th>${escapeHtml(dict.colSlot2 || '7:30 PM – 9:00 PM')}</th>
+                <th>${escapeHtml(dict.colSlot3 || '8:30 PM – 10:30 PM')}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="tt-footer-bar">
+          <p>${escapeHtml(dict.ctaNote || '')}</p>
+          <div class="tt-action-btns">
+            <a href="assets/optimized/timetables/timetable-all.png" download="Timetable_All_Grades_6-11.png" class="btn btn-soft btn-sm">${dlIcon}<span>${escapeHtml(dict.downloadAll || 'Download Full Timetable (PNG)')}</span></a>
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">${waIcon}<span>${escapeHtml(dict.joinAll || 'Join on WhatsApp')}</span></a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const gradeObj = TIMETABLE_GRADES[activeTimetableTab];
+    if (!gradeObj) return;
+
+    const gradeLabel = isSi ? gradeObj.labelSi : gradeObj.labelEn;
+    const heading = isSi ? gradeObj.headingSi : gradeObj.headingEn;
+    const waUrl = buildWhatsAppUrl(isSi ? gradeObj.waSi : gradeObj.waEn);
+    const dlText = (dict.downloadGrade || 'Download {grade} Timetable (PNG)').replace('{grade}', gradeLabel);
+    const joinText = (dict.joinGrade || 'Join {grade} on WhatsApp').replace('{grade}', gradeLabel);
+
+    const cardsHtml = gradeObj.items.map((item) => {
+      const dayTitle = isSi ? item.daySi : item.dayEn;
+      const dateSub = isSi ? `${item.dayEn} · ${item.dateSi}` : `${item.daySi} · ${item.dateEn}`;
+      const badge = isSi ? item.badgeSi : item.badgeEn;
+      const title = isSi ? item.titleSi : item.titleEn;
+      const desc = isSi ? item.descSi : item.descEn;
+      const dur = isSi ? item.durSi : item.durEn;
+      return `
+        <article class="tt-grade-item ${item.type}">
+          <div class="tt-grade-day">
+            <strong>${escapeHtml(dayTitle)}</strong>
+            <span>${escapeHtml(dateSub)}</span>
+          </div>
+          <div class="tt-grade-info">
+            <span class="tt-grade-badge ${item.type}">${escapeHtml(badge)}</span>
+            <h4>${escapeHtml(title)}</h4>
+            <p>${escapeHtml(desc)}</p>
+          </div>
+          <div class="tt-grade-time">
+            <strong>${escapeHtml(item.time)}</strong>
+            <span>${escapeHtml(dur)}</span>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="tt-grade-header">
+        <h4>${escapeHtml(heading)}</h4>
+        <a href="${gradeObj.posterHref}" target="_blank" rel="noopener noreferrer" class="tt-poster-preview-link">${isSi ? 'පෝස්ටරය බලන්න ↗' : 'View Poster PNG ↗'}</a>
+      </div>
+      <div class="tt-grade-cards">${cardsHtml}</div>
+      <div class="tt-footer-bar">
+        <p>${escapeHtml(dict.ctaNote || '')}</p>
+        <div class="tt-action-btns">
+          <a href="${gradeObj.posterHref}" download="${gradeObj.posterDownload}" class="btn btn-soft btn-sm">${dlIcon}<span>${escapeHtml(dlText)}</span></a>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">${waIcon}<span>${escapeHtml(joinText)}</span></a>
+        </div>
+      </div>
+    `;
+  }
+
+  function initTimetableTabs() {
+    const btns = document.querySelectorAll('[data-tt-tab]');
+    if (!btns.length) return;
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-tt-tab') || 'all';
+        if (next === activeTimetableTab) return;
+        activeTimetableTab = next;
+        renderTimetable();
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initAmbientCanvas();
     initHeaderAndNav();
     initLanguageToggle();
     initMirrorToggle();
     initMakeoverControls();
+    initTimetableTabs();
     initSeminarForm();
     initSeminarCountdown();
     initGameLauncher();

@@ -13,11 +13,11 @@ window.AIFORKIDS_CONFIG = {
 
   // Fill in when ready — leave [[...]] as-is until confirmed
   placeholders: {
-    batchStartDate: '4th January',
-    classSchedule: 'English & Sinhala Medium · Timetable shared in WhatsApp Group',
-    scheduleG67: 'English & Sinhala Medium · Starts 4th Jan',
-    scheduleG89: 'English & Sinhala Medium · Starts 4th Jan',
-    scheduleG1011: 'English & Sinhala Medium · G.C.E. O/L · Starts 4th Jan',
+    batchStartDate: 'Monday, 4th January',
+    classSchedule: 'Mon–Fri · 7:00 PM – 10:30 PM (Starts 4th Jan)',
+    scheduleG67: 'ICT: Gr 6 Mon / Gr 7 Tue (7:00–8:30 PM) · AI: Wed (7:30–9:00 PM)',
+    scheduleG89: 'ICT: Gr 8 Wed / Gr 9 Thu (7:00–8:30 PM) · AI: Mon (7:30–9:00 PM)',
+    scheduleG1011: 'ICT: Mon–Thu (8:30–10:30 PM) · AI & O/L Paper: Fri (7:30–10:00 PM)',
     courseFees: 'Rs. 2,500/- / month (ICT + AI Both Included)',
     seminarDateTime: '27, 28, 29 & 30 · 7:00 PM – 8:00 PM',
     seminarLink: 'https://chat.whatsapp.com/LAdpuymko1G8bmiU4AOhnu',

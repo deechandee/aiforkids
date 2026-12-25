@@ -35,7 +35,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261225" />
+  <link rel="stylesheet" href="css/styles.css?v=20261225v2" />
   <link rel="stylesheet" href="css/elias-teachers.css" />
 
   <!-- Structured Data -->
@@ -93,6 +93,7 @@
       <nav aria-label="Main Navigation">
         <ul class="nav-links">
           <li><a href="#groups" data-i18n="nav.groups">Classes</a></li>
+          <li><a href="#timetable" data-i18n="nav.timetable">Timetable</a></li>
           <li><a href="#month-01" data-i18n="nav.month01">Month 01</a></li>
           <li><a href="#teachers" data-i18n="nav.teachers">Teachers</a></li>
           <li><a href="#safety" data-i18n="nav.safety">Safety</a></li>
@@ -157,6 +158,7 @@
   <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile Navigation">
     <ul class="mobile-nav-list">
       <li><a href="#groups" data-i18n="nav.groups">Classes</a></li>
+      <li><a href="#timetable" data-i18n="nav.timetable">Timetable</a></li>
       <li><a href="#month-01" data-i18n="nav.month01">Month 01</a></li>
       <li><a href="#teachers" data-i18n="nav.teachers">Teachers</a></li>
       <li><a href="#safety" data-i18n="nav.safety">Safety</a></li>
@@ -469,6 +471,34 @@
             <span class="student-pack-pill"><span class="dot-p" aria-hidden="true"></span><span data-i18n="groups.packBar3">Weekly Home Work, Quizzes &amp; Revision Summary</span></span>
             <span class="student-pack-pill"><span class="dot-p" aria-hidden="true"></span><span data-i18n="groups.packBar4">Term Certificates, Recordings &amp; Free AI Tool Access</span></span>
           </div>
+        </div>
+
+        <!-- Official Interactive Master & Per-Grade Timetable -->
+        <div class="timetable-card reveal" id="timetable">
+          <div class="timetable-head">
+            <span class="eyebrow" data-i18n="timetable.eyebrow">Official Weekly Class Timetable · Grades 6–11 (G.C.E. O/L)</span>
+            <h3 data-i18n="timetable.title">ICT &amp; AI Weekly Class Timetable</h3>
+            <p data-i18n="timetable.subtitle">
+              Classes begin Monday, 4th January. Select your child's grade below to view a clear per-grade schedule or download the poster PNG.
+            </p>
+            <div class="timetable-meta-pills">
+              <span class="tt-pill start" data-i18n="timetable.startPill">Classes Begin: Monday, 4th January</span>
+              <span class="tt-pill fee" data-i18n="timetable.feePill">Rs. 2,500/- / Month · Both ICT + AI Included</span>
+              <span class="tt-pill book" data-i18n="timetable.bookPill">Monthly Printed Activity Books Free</span>
+            </div>
+          </div>
+
+          <div class="tt-tabs-wrap" role="tablist" aria-label="Filter timetable by grade">
+            <button type="button" class="tt-tab-btn active" role="tab" aria-selected="true" data-tt-tab="all" data-i18n="timetable.tabAll">All Grades (6–11)</button>
+            <button type="button" class="tt-tab-btn" role="tab" aria-selected="false" data-tt-tab="g6" data-i18n="timetable.tabG6">Grade 6</button>
+            <button type="button" class="tt-tab-btn" role="tab" aria-selected="false" data-tt-tab="g7" data-i18n="timetable.tabG7">Grade 7</button>
+            <button type="button" class="tt-tab-btn" role="tab" aria-selected="false" data-tt-tab="g8" data-i18n="timetable.tabG8">Grade 8</button>
+            <button type="button" class="tt-tab-btn" role="tab" aria-selected="false" data-tt-tab="g9" data-i18n="timetable.tabG9">Grade 9</button>
+            <button type="button" class="tt-tab-btn" role="tab" aria-selected="false" data-tt-tab="g10" data-i18n="timetable.tabG10">Grade 10 (O/L)</button>
+            <button type="button" class="tt-tab-btn" role="tab" aria-selected="false" data-tt-tab="g11" data-i18n="timetable.tabG11">Grade 11 (O/L)</button>
+          </div>
+
+          <div id="tt-panel-body" class="tt-panel-body" role="tabpanel" aria-live="polite"></div>
         </div>
 
         <!-- Official WhatsApp Seminar & Timetable Group Card -->
@@ -1763,6 +1793,7 @@
           <h4 data-i18n="footer.colNav">Quick Links</h4>
           <ul class="footer-links">
             <li><a href="#groups" data-i18n="nav.groups">Classes</a></li>
+            <li><a href="#timetable" data-i18n="nav.timetable">Timetable</a></li>
             <li><a href="#month-01" data-i18n="nav.month01">Month 01</a></li>
             <li><a href="curriculum.html" data-i18n="nav.curriculum">Curriculum</a></li>
             <li><a href="#teachers" data-i18n="nav.teachers">Teachers</a></li>
@@ -1823,9 +1854,9 @@
   <!-- Lazy-Loaded AI Mini-Game Arena Modal Shell -->
   <div id="afk-game-modal" class="afk-game-modal hidden" role="dialog" aria-modal="true" aria-label="AI Mini-Game Lab"></div>
 
-  <script src="js/config.js?v=20261225" defer></script>
-  <script src="js/i18n.js?v=20261225" defer></script>
-  <script src="js/main.js?v=20261225" defer></script>
+  <script src="js/config.js?v=20261225v2" defer></script>
+  <script src="js/i18n.js?v=20261225v2" defer></script>
+  <script src="js/main.js?v=20261225v2" defer></script>
   <script src="js/elias-teachers.js" defer></script>
 </body>
 </html>
