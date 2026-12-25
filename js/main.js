@@ -71,8 +71,8 @@
       startEn: 'Starts Jan 8',
       startSi: 'ජනවාරි 8 ආරම්භය',
       slots: [
+        { type: 'ai', titleEn: 'Grade 10–11 AI', titleSi: '10–11 ශ්‍රේණි AI', subEn: 'AI Class · 7:00 – 8:30 PM', subSi: 'AI පන්තිය · රාත්‍රී 7:00 – 8:30' },
         null,
-        { type: 'ai', titleEn: 'Grade 10–11 AI', titleSi: '10–11 ශ්‍රේණි AI', subEn: 'AI Class · 7:30 – 9:00 PM', subSi: 'AI පන්තිය · රාත්‍රී 7:30 – 9:00' },
         { type: 'paper', titleEn: 'G.C.E. O/L Paper Class (Gr 11)', titleSi: 'G.C.E. O/L Paper Class (11 ශ්‍රේණිය)', subEn: '8:00 – 10:00 PM · Exam Focus', subSi: 'රාත්‍රී 8:00 – 10:00 · ප්‍රශ්න පත්‍ර' },
       ],
     },
@@ -147,7 +147,7 @@
       items: [
         { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 10 ICT — English Medium', titleSi: '10 ශ්‍රේණිය ICT — English Medium', descEn: 'Complete G.C.E. O/L syllabus, practicals & monthly printed tute.', descSi: 'සම්පූර්ණ සා/පෙළ විෂය නිර්දේශය, ප්‍රායෝගික සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
         { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ict-si', badgeEn: 'ICT · Sinhala Medium', badgeSi: 'ICT · සිංහල මාධ්‍ය', titleEn: 'Grade 10 ICT — Sinhala Medium', titleSi: '10 ශ්‍රේණිය ICT — සිංහල මාධ්‍ය', descEn: 'G.C.E. O/L ICT syllabus in Sinhala Medium with printed monthly book.', descSi: 'සා/පෙළ ICT විෂය නිර්දේශය, ප්‍රායෝගික සහ මුද්‍රිත පොත් නිවසටම.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
-        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
       ],
     },
     g11: {
@@ -162,7 +162,7 @@
       items: [
         { dayEn: 'Tuesday', daySi: 'අඟහරුවාදා', dateEn: 'Jan 5', dateSi: 'ජන 5', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 11 ICT — English Medium', titleSi: '11 ශ්‍රේණිය ICT — English Medium', descEn: 'G.C.E. O/L Grade 11 syllabus, revision & monthly printed tute.', descSi: 'සා/පෙළ 11 ශ්‍රේණිය විෂය නිර්දේශය, පුනරීක්ෂණ සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
         { dayEn: 'Thursday', daySi: 'බ්‍රහස්පතින්දා', dateEn: 'Jan 7', dateSi: 'ජන 7', type: 'ict-si', badgeEn: 'ICT · Sinhala Medium', badgeSi: 'ICT · සිංහල මාධ්‍ය', titleEn: 'Grade 11 ICT — Sinhala Medium', titleSi: '11 ශ්‍රේණිය ICT — සිංහල මාධ්‍ය', descEn: 'G.C.E. O/L Grade 11 ICT in Sinhala Medium with printed tute.', descSi: 'සා/පෙළ 11 ශ්‍රේණිය ICT පාඩම්, ප්‍රායෝගික සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
-        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
         { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'paper', badgeEn: 'G.C.E. O/L Paper Class', badgeSi: 'G.C.E. O/L Paper Class', titleEn: 'O/L Paper Class (Grade 11)', titleSi: 'G.C.E. O/L Paper Class (11 ශ්‍රේණිය)', descEn: 'Timed past-paper discussions, marking schemes & exam techniques.', descSi: 'කාල සීමාවට අනුව ප්‍රශ්න පත්‍ර සාකච්ඡාව සහ විභාග උපක්‍රම.', time: '8:00 – 10:00 PM', durEn: '2 Hours', durSi: 'පැය 2' },
       ],
     },
