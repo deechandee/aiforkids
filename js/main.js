@@ -25,55 +25,52 @@
       dayEn: 'Monday',
       daySi: 'සඳුදා',
       startEn: 'Starts Jan 4',
-      startSi: 'ජනවාරි 4 ආරම්භය',
+      startSi: 'ජන 4 සිට',
       slots: [
-        { type: 'ict-en', titleEn: 'Grade 6 ICT', titleSi: '6 ශ්‍රේණිය ICT', subEn: 'English Medium · 7:00 – 8:30 PM', subSi: 'English Medium · රාත්‍රී 7:00 – 8:30' },
-        { type: 'ai', titleEn: 'Grade 8–9 AI', titleSi: '8–9 ශ්‍රේණි AI', subEn: 'AI Class · 7:30 – 9:00 PM', subSi: 'AI පන්තිය · රාත්‍රී 7:30 – 9:00' },
-        { type: 'ict-en', titleEn: 'Grade 10 ICT (O/L)', titleSi: '10 ශ්‍රේණිය ICT (O/L)', subEn: 'English Medium · 8:30 – 10:30 PM', subSi: 'English Medium · රාත්‍රී 8:30 – 10:30' },
+        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 6 · ICT', titleSi: '6 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ai', subjEn: 'AI', subjSi: 'AI', medEn: 'EN & සිං Bilingual', medSi: 'EN & සිං දෙභාෂා', titleEn: 'Grade 8–9 · AI Class', titleSi: '8–9 ශ්‍රේණි · AI පන්තිය', time: '7:30 – 9:00 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 10 (O/L) · ICT', titleSi: '10 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
       ],
     },
     {
       dayEn: 'Tuesday',
       daySi: 'අඟහරුවාදා',
       startEn: 'Starts Jan 5',
-      startSi: 'ජනවාරි 5 ආරම්භය',
+      startSi: 'ජන 5 සිට',
       slots: [
-        { type: 'ict-en', titleEn: 'Grade 7 ICT', titleSi: '7 ශ්‍රේණිය ICT', subEn: 'English Medium · 7:00 – 8:30 PM', subSi: 'English Medium · රාත්‍රී 7:00 – 8:30' },
-        null,
-        { type: 'ict-en', titleEn: 'Grade 11 ICT (O/L)', titleSi: '11 ශ්‍රේණිය ICT (O/L)', subEn: 'English Medium · 8:30 – 10:30 PM', subSi: 'English Medium · රාත්‍රී 8:30 – 10:30' },
+        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 7 · ICT', titleSi: '7 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 11 (O/L) · ICT', titleSi: '11 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
       ],
     },
     {
       dayEn: 'Wednesday',
       daySi: 'බදාදා',
       startEn: 'Starts Jan 6',
-      startSi: 'ජනවාරි 6 ආරම්භය',
+      startSi: 'ජන 6 සිට',
       slots: [
-        { type: 'ict-en', titleEn: 'Grade 8 ICT', titleSi: '8 ශ්‍රේණිය ICT', subEn: 'English Medium · 7:00 – 8:30 PM', subSi: 'English Medium · රාත්‍රී 7:00 – 8:30' },
-        { type: 'ai', titleEn: 'Grade 6–7 AI', titleSi: '6–7 ශ්‍රේණි AI', subEn: 'AI Class · 7:30 – 9:00 PM', subSi: 'AI පන්තිය · රාත්‍රී 7:30 – 9:00' },
-        { type: 'ict-si', titleEn: 'Grade 10 ICT (O/L)', titleSi: '10 ශ්‍රේණිය ICT (O/L)', subEn: 'Sinhala Medium · 8:30 – 10:30 PM', subSi: 'සිංහල මාධ්‍ය · රාත්‍රී 8:30 – 10:30' },
+        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 8 · ICT', titleSi: '8 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ai', subjEn: 'AI', subjSi: 'AI', medEn: 'EN & සිං Bilingual', medSi: 'EN & සිං දෙභාෂා', titleEn: 'Grade 6–7 · AI Class', titleSi: '6–7 ශ්‍රේණි · AI පන්තිය', time: '7:30 – 9:00 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ict-si', subjEn: 'ICT', subjSi: 'ICT', medEn: 'Sinhala Medium', medSi: 'සිංහල මාධ්‍ය', titleEn: 'Grade 10 (O/L) · ICT', titleSi: '10 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
       ],
     },
     {
       dayEn: 'Thursday',
       daySi: 'බ්‍රහස්පතින්දා',
       startEn: 'Starts Jan 7',
-      startSi: 'ජනවාරි 7 ආරම්භය',
+      startSi: 'ජන 7 සිට',
       slots: [
-        { type: 'ict-en', titleEn: 'Grade 9 ICT', titleSi: '9 ශ්‍රේණිය ICT', subEn: 'English Medium · 7:00 – 8:30 PM', subSi: 'English Medium · රාත්‍රී 7:00 – 8:30' },
-        null,
-        { type: 'ict-si', titleEn: 'Grade 11 ICT (O/L)', titleSi: '11 ශ්‍රේණිය ICT (O/L)', subEn: 'Sinhala Medium · 8:30 – 10:30 PM', subSi: 'සිංහල මාධ්‍ය · රාත්‍රී 8:30 – 10:30' },
+        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 9 · ICT', titleSi: '9 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ict-si', subjEn: 'ICT', subjSi: 'ICT', medEn: 'Sinhala Medium', medSi: 'සිංහල මාධ්‍ය', titleEn: 'Grade 11 (O/L) · ICT', titleSi: '11 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
       ],
     },
     {
       dayEn: 'Friday',
       daySi: 'සිකුරාදා',
       startEn: 'Starts Jan 8',
-      startSi: 'ජනවාරි 8 ආරම්භය',
+      startSi: 'ජන 8 සිට',
       slots: [
-        { type: 'ai', titleEn: 'Grade 10–11 AI', titleSi: '10–11 ශ්‍රේණි AI', subEn: 'AI Class · 7:00 – 8:30 PM', subSi: 'AI පන්තිය · රාත්‍රී 7:00 – 8:30' },
-        null,
-        { type: 'paper', titleEn: 'G.C.E. O/L Paper Class (Gr 11)', titleSi: 'G.C.E. O/L Paper Class (11 ශ්‍රේණිය)', subEn: '8:00 – 10:00 PM · Starts after Term 1', subSi: 'රාත්‍රී 8:00 – 10:00 · පළමු වාරයෙන් පසු' },
+        { type: 'ai', subjEn: 'AI', subjSi: 'AI', medEn: 'EN & සිං Bilingual', medSi: 'EN & සිං දෙභාෂා', titleEn: 'Grade 10–11 · AI Class', titleSi: '10–11 ශ්‍රේණි · AI පන්තිය', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'paper', subjEn: 'O/L PAPER', subjSi: 'O/L PAPER', medEn: 'EN & සිං · Exam Focus', medSi: 'EN & සිං · ප්‍රශ්න පත්‍ර', titleEn: 'Grade 11 · G.C.E. O/L Paper Class', titleSi: '11 ශ්‍රේණිය · G.C.E. O/L Paper Class', time: '8:00 – 10:00 PM', durEn: '2 hrs', durSi: 'පැය 2', noteEn: 'Starts after Term 1', noteSi: 'පළමු වාරයෙන් පසු' },
       ],
     },
   ];
@@ -940,18 +937,57 @@
 
     const dlIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
     const waIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.87 11.87 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.24-.37a9.87 9.87 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.88-9.91 9.88Z"/></svg>';
+    const calIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+    const clockIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 
     if (activeTimetableTab === 'all') {
-      const rowsHtml = TIMETABLE_MASTER_ROWS.map((row) => {
-        const dayTitle = isSi ? `${row.daySi} (${row.dayEn})` : row.dayEn;
-        const startSub = isSi ? row.startSi : row.startEn;
-        const cells = row.slots.map((slot) => {
-          if (!slot) return '<td class="tt-empty-cell"><span class="tt-dash">—</span></td>';
+      const daysHtml = TIMETABLE_MASTER_ROWS.map((row) => {
+        const dayMain = isSi ? row.daySi : row.dayEn;
+        const dayAlt = isSi ? row.dayEn : row.daySi;
+        const startText = isSi ? row.startSi : row.startEn;
+        const countLabel = isSi ? `පන්ති ${row.slots.length}` : `${row.slots.length} Classes`;
+
+        const tilesHtml = row.slots.map((slot) => {
+          const subj = isSi ? slot.subjSi : slot.subjEn;
+          const med = isSi ? slot.medSi : slot.medEn;
           const title = isSi ? slot.titleSi : slot.titleEn;
-          const sub = isSi ? slot.subSi : slot.subEn;
-          return `<td><div class="tt-slot ${slot.type}"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(sub)}</span></div></td>`;
+          const dur = isSi ? slot.durSi : slot.durEn;
+          const note = isSi ? slot.noteSi : slot.noteEn;
+          const noteBadge = note ? `<span class="tt-tile-note">${calIcon}${escapeHtml(note)}</span>` : '';
+
+          return `
+            <article class="tt-session-tile ${slot.type}">
+              <div class="tt-tile-chips">
+                <span class="tt-subj-pill ${slot.type}">${escapeHtml(subj)}</span>
+                <span class="tt-med-pill ${slot.type}">${escapeHtml(med)}</span>
+              </div>
+              <h4 class="tt-tile-grade">${escapeHtml(title)}</h4>
+              ${noteBadge}
+              <div class="tt-tile-time">
+                <span class="tt-tile-clock">${clockIcon}<strong>${escapeHtml(slot.time)}</strong></span>
+                <span class="tt-tile-dur">${escapeHtml(dur)}</span>
+              </div>
+            </article>
+          `;
         }).join('');
-        return `<tr><td class="tt-day-cell"><strong>${escapeHtml(dayTitle)}</strong><span>${escapeHtml(startSub)}</span></td>${cells}</tr>`;
+
+        return `
+          <div class="tt-day-card">
+            <div class="tt-day-pillar">
+              <div class="tt-day-heading">
+                <strong>${escapeHtml(dayMain)}</strong>
+                <span class="tt-day-alt">${escapeHtml(dayAlt)}</span>
+              </div>
+              <div class="tt-day-meta-row">
+                <span class="tt-date-pill">${calIcon}${escapeHtml(startText)}</span>
+                <span class="tt-count-pill">${escapeHtml(countLabel)}</span>
+              </div>
+            </div>
+            <div class="tt-sessions-grid cols-${row.slots.length}">
+              ${tilesHtml}
+            </div>
+          </div>
+        `;
       }).join('');
 
       const waUrl = buildWhatsAppUrl((I18N[currentLang] && I18N[currentLang].waPrefill) || 'Hi! I would like to join the ICT & AI class.');
@@ -962,19 +998,7 @@
           <span class="tt-legend-item ai"><i></i>${escapeHtml(dict.legendAi || 'AI Class')}</span>
           <span class="tt-legend-item paper"><i></i>${escapeHtml(dict.legendPaper || 'G.C.E. O/L Paper Class')}</span>
         </div>
-        <div class="tt-table-wrap">
-          <table class="tt-master-table">
-            <thead>
-              <tr>
-                <th>${escapeHtml(dict.colDay || 'Day / Start')}</th>
-                <th>${escapeHtml(dict.colSlot1 || '7:00 PM – 8:30 PM')}</th>
-                <th>${escapeHtml(dict.colSlot2 || '7:30 PM – 9:00 PM')}</th>
-                <th>${escapeHtml(dict.colSlot3 || '8:30 PM – 10:30 PM')}</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
+        <div class="tt-days-stack">${daysHtml}</div>
         <div class="tt-footer-bar">
           <p>${escapeHtml(dict.ctaNote || '')}</p>
           <div class="tt-action-btns">
@@ -997,24 +1021,41 @@
 
     const cardsHtml = gradeObj.items.map((item) => {
       const dayTitle = isSi ? item.daySi : item.dayEn;
-      const dateSub = isSi ? `${item.dayEn} · ${item.dateSi}` : `${item.daySi} · ${item.dateEn}`;
-      const badge = isSi ? item.badgeSi : item.badgeEn;
+      const dayAlt = isSi ? item.dayEn : item.daySi;
+      const startLabel = isSi
+        ? (item.dateSi.includes('පසු') ? item.dateSi : `${item.dateSi} සිට`)
+        : (item.dateEn.includes('Starts') ? item.dateEn : `Starts ${item.dateEn}`);
+      const subjTag = item.type === 'ai' ? 'AI' : (item.type === 'paper' ? 'O/L PAPER' : 'ICT');
+      const medTag = item.type === 'ict-en'
+        ? 'English Medium'
+        : (item.type === 'ict-si'
+          ? (isSi ? 'සිංහල මාධ්‍ය' : 'Sinhala Medium')
+          : (item.type === 'paper'
+            ? (isSi ? 'EN & සිං · ප්‍රශ්න පත්‍ර' : 'EN & සිං · Exam Focus')
+            : (isSi ? 'EN & සිං දෙභාෂා' : 'EN & සිං Bilingual')));
       const title = isSi ? item.titleSi : item.titleEn;
       const desc = isSi ? item.descSi : item.descEn;
-      const dur = isSi ? item.durSi : item.durEn;
+      const dur = isSi ? `${item.durSi} · සතිපතා සජීවී` : `${item.durEn} · Weekly Live`;
+
       return `
         <article class="tt-grade-item ${item.type}">
           <div class="tt-grade-day">
-            <strong>${escapeHtml(dayTitle)}</strong>
-            <span>${escapeHtml(dateSub)}</span>
+            <div class="tt-grade-day-top">
+              <strong>${escapeHtml(dayTitle)}</strong>
+              <small>${escapeHtml(dayAlt)}</small>
+            </div>
+            <span class="tt-grade-start-pill ${item.type}">${calIcon}${escapeHtml(startLabel)}</span>
           </div>
           <div class="tt-grade-info">
-            <span class="tt-grade-badge ${item.type}">${escapeHtml(badge)}</span>
+            <div class="tt-tile-chips">
+              <span class="tt-subj-pill ${item.type}">${escapeHtml(subjTag)}</span>
+              <span class="tt-med-pill ${item.type}">${escapeHtml(medTag)}</span>
+            </div>
             <h4>${escapeHtml(title)}</h4>
             <p>${escapeHtml(desc)}</p>
           </div>
           <div class="tt-grade-time">
-            <strong>${escapeHtml(item.time)}</strong>
+            <div class="tt-grade-time-main">${clockIcon}<strong>${escapeHtml(item.time)}</strong></div>
             <span>${escapeHtml(dur)}</span>
           </div>
         </article>

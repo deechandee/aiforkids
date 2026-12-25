@@ -4415,17 +4415,17 @@ body.site-mirrored > .floating-wa {
 }
 
 /* ==========================================================================
-   INTERACTIVE MASTER & PER-GRADE TIMETABLE (GRADES 6–11 G.C.E. O/L)
+   INTERACTIVE MASTER & PER-GRADE TIMETABLE V2 (MODERN BENTO · BOLD READABILITY)
    ========================================================================== */
 .tt-tabs-wrap {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 18px;
-  padding: 6px;
-  border-radius: 18px;
-  background: rgba(244, 241, 253, 0.85);
-  border: 1px solid rgba(140, 82, 255, 0.14);
+  margin-bottom: 20px;
+  padding: 7px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #F5F1FE 0%, #EFFBFA 100%);
+  border: 1px solid rgba(140, 82, 255, 0.16);
 }
 
 .tt-tab-btn {
@@ -4434,40 +4434,45 @@ body.site-mirrored > .floating-wa {
   background: transparent;
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 600;
-  padding: 9px 15px;
-  border-radius: 13px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 10px 17px;
+  border-radius: 14px;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
   white-space: nowrap;
 }
 
 .tt-tab-btn:hover {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--brand-navy);
+  transform: translateY(-1px);
 }
 
 .tt-tab-btn.active {
   background: linear-gradient(135deg, #170044 0%, #5B2E91 100%);
   color: #FFFFFF;
-  box-shadow: 0 8px 18px rgba(23, 0, 68, 0.18);
+  box-shadow: 0 10px 22px rgba(23, 0, 68, 0.22);
 }
 
 .tt-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 18px;
-  margin-bottom: 14px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  margin-bottom: 18px;
+  font-size: 0.84rem;
+  font-weight: 700;
   color: var(--ink-secondary);
 }
 
 .tt-legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 0, 68, 0.08);
 }
 
 .tt-legend-item i {
@@ -4477,121 +4482,271 @@ body.site-mirrored > .floating-wa {
   border-radius: 4px;
 }
 
-.tt-legend-item.ict-en i { background: #E9F3FF; border: 1.5px solid #0B5CC8; }
-.tt-legend-item.ict-si i { background: #FFF4E6; border: 1.5px solid #C26018; }
-.tt-legend-item.ai i     { background: #F1E8FF; border: 1.5px solid #6E3BB3; }
-.tt-legend-item.paper i  { background: #E4F8F4; border: 1.5px solid #0F766E; }
+.tt-legend-item.ict-en i { background: #0B5CC8; }
+.tt-legend-item.ict-si i { background: #D96B16; }
+.tt-legend-item.ai i     { background: #7C3AED; }
+.tt-legend-item.paper i  { background: #0F766E; }
 
-.tt-master-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
+/* Master 5-Day Bento Stack */
+.tt-days-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.tt-master-table thead th {
-  text-align: left;
-  padding: 13px 16px;
-  font-size: 0.78rem;
+.tt-day-card {
+  display: grid;
+  grid-template-columns: 196px 1fr;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #FBF9FF 100%);
+  border: 1.5px solid rgba(23, 0, 68, 0.08);
+  box-shadow: 0 10px 28px rgba(23, 0, 68, 0.05);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tt-day-card:hover {
+  border-color: rgba(140, 82, 255, 0.28);
+  box-shadow: 0 14px 34px rgba(23, 0, 68, 0.08);
+}
+
+.tt-day-pillar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 16px;
+  border-radius: 17px;
+  background: linear-gradient(155deg, #170044 0%, #2D1166 100%);
+  color: #FFFFFF;
+}
+
+.tt-day-heading strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.26rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
+}
+
+.tt-day-alt {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #CFC2F2;
+  margin-top: 3px;
+}
+
+.tt-day-meta-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.tt-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(159, 243, 236, 0.16);
+  border: 1px solid rgba(159, 243, 236, 0.35);
+  color: #9FF3EC;
+  font-size: 0.8rem;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.tt-count-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  padding-left: 2px;
+}
+
+.tt-sessions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  align-items: stretch;
+}
+
+.tt-sessions-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tt-session-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 16px;
+  border-radius: 17px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(23, 0, 68, 0.08);
+  border-top-width: 4px;
+  box-shadow: 0 6px 18px rgba(23, 0, 68, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tt-session-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(23, 0, 68, 0.09);
+}
+
+.tt-session-tile.ict-en {
+  background: linear-gradient(180deg, #F4F9FF 0%, #FFFFFF 55%);
+  border-color: #C7E0FF;
+  border-top-color: #0B5CC8;
+}
+
+.tt-session-tile.ict-si {
+  background: linear-gradient(180deg, #FFF7EE 0%, #FFFFFF 55%);
+  border-color: #FADAB5;
+  border-top-color: #D96B16;
+}
+
+.tt-session-tile.ai {
+  background: linear-gradient(180deg, #F6F0FF 0%, #FFFFFF 55%);
+  border-color: #DFCAFF;
+  border-top-color: #7C3AED;
+}
+
+.tt-session-tile.paper {
+  background: linear-gradient(180deg, #EAFAF7 0%, #FFFFFF 55%);
+  border-color: #B2EAE0;
+  border-top-color: #0F766E;
+}
+
+.tt-tile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.tt-subj-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #FFFFFF;
-  background: linear-gradient(135deg, #170044 0%, #2C1260 100%);
 }
 
-.tt-master-table tbody td {
-  padding: 13px 14px;
-  border-bottom: 1px solid rgba(23, 0, 68, 0.07);
-  vertical-align: middle;
-}
+.tt-subj-pill.ict-en { background: #0B5CC8; }
+.tt-subj-pill.ict-si { background: #D96B16; }
+.tt-subj-pill.ai     { background: #7C3AED; }
+.tt-subj-pill.paper  { background: #0F766E; }
 
-.tt-master-table tbody tr:nth-child(even) {
-  background: #FAF9FE;
-}
-
-.tt-master-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.tt-day-cell {
-  min-width: 150px;
-}
-
-.tt-day-cell strong {
-  display: block;
-  font-size: 0.94rem;
+.tt-med-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
   font-weight: 700;
+}
+
+.tt-med-pill.ict-en { background: #E3F0FF; color: #094596; }
+.tt-med-pill.ict-si { background: #FFE8CE; color: #9A4109; }
+.tt-med-pill.ai     { background: #EDE2FF; color: #5824A3; }
+.tt-med-pill.paper  { background: #D2F4EC; color: #0B5E58; }
+
+.tt-tile-grade {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.14rem;
+  font-weight: 800;
+  line-height: 1.25;
   color: var(--brand-navy);
+  letter-spacing: -0.015em;
 }
 
-.tt-day-cell span {
-  display: block;
-  font-size: 0.76rem;
-  color: var(--ink-muted);
-  margin-top: 2px;
+.tt-tile-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #DCFCE7;
+  color: #166534;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
-.tt-dash {
-  display: inline-block;
-  width: 100%;
-  text-align: center;
-  color: #C7BED9;
-  font-weight: 600;
-}
-
-.tt-slot.ict-en {
+.tt-tile-time {
+  margin-top: auto;
   display: flex;
-  background: #EEF6FF;
-  border: 1px solid #C5DFFF;
-  color: #0D4B9E;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #170044;
+  color: #FFFFFF;
 }
 
-.tt-slot.ict-si {
-  display: flex;
-  background: #FFF4E6;
-  border: 1px solid #FADAB5;
-  color: #9A4812;
+.tt-tile-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #9FF3EC;
 }
 
-.tt-slot.ai {
-  display: flex;
-  background: #F3EBFF;
-  border: 1px solid #DFCAFF;
-  color: #5D2F9E;
+.tt-tile-clock strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.tt-slot.paper {
-  display: flex;
-  background: #E6F9F5;
-  border: 1px solid #B5EAE0;
-  color: #0E6E67;
+.tt-tile-dur {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #E4DAFF;
+  white-space: nowrap;
 }
 
+/* Individual Grade View (Large Modern Feature Cards) */
 .tt-grade-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .tt-grade-header h4 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.12rem;
-  font-weight: 600;
+  font-size: 1.26rem;
+  font-weight: 700;
   color: var(--brand-navy);
 }
 
 .tt-poster-preview-link {
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.84rem;
+  font-weight: 700;
   color: var(--brand-purple-dark);
-  padding: 5px 12px;
+  padding: 7px 14px;
   border-radius: 999px;
   background: #F4EEFF;
-  border: 1px solid rgba(140, 82, 255, 0.22);
+  border: 1px solid rgba(140, 82, 255, 0.25);
   transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -4603,94 +4758,127 @@ body.site-mirrored > .floating-wa {
 .tt-grade-cards {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .tt-grade-item {
   display: grid;
-  grid-template-columns: 152px 1fr auto;
+  grid-template-columns: 196px 1fr auto;
   align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
-  border-radius: 18px;
+  gap: 18px;
+  padding: 18px 20px;
+  border-radius: 20px;
   background: #FFFFFF;
-  border: 1px solid rgba(23, 0, 68, 0.08);
-  box-shadow: 0 6px 18px rgba(23, 0, 68, 0.04);
+  border: 1.5px solid rgba(23, 0, 68, 0.08);
+  border-left-width: 6px;
+  box-shadow: 0 8px 24px rgba(23, 0, 68, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+
+.tt-grade-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(23, 0, 68, 0.09);
+}
+
+.tt-grade-item.ict-en { border-left-color: #0B5CC8; background: linear-gradient(95deg, #F5FAFF 0%, #FFFFFF 36%); }
+.tt-grade-item.ict-si { border-left-color: #D96B16; background: linear-gradient(95deg, #FFF7EE 0%, #FFFFFF 36%); }
+.tt-grade-item.ai     { border-left-color: #7C3AED; background: linear-gradient(95deg, #F7F1FF 0%, #FFFFFF 36%); }
+.tt-grade-item.paper  { border-left-color: #0F766E; background: linear-gradient(95deg, #ECFAF7 0%, #FFFFFF 36%); }
 
 .tt-grade-day {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: #F5F2FC;
-  text-align: center;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: rgba(23, 0, 68, 0.045);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.tt-grade-day strong {
+.tt-grade-day-top strong {
   display: block;
-  font-size: 0.96rem;
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-size: 1.18rem;
+  font-weight: 800;
   color: var(--brand-navy);
+  line-height: 1.15;
 }
 
-.tt-grade-day span {
+.tt-grade-day-top small {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   color: var(--ink-muted);
   margin-top: 2px;
 }
 
-.tt-grade-badge {
+.tt-grade-start-pill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  gap: 5px;
+  width: fit-content;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
+  background: #FFFFFF;
+  color: var(--brand-navy);
+  border: 1px solid rgba(23, 0, 68, 0.12);
 }
 
-.tt-grade-badge.ict-en { background: #E9F3FF; color: #0B5CC8; }
-.tt-grade-badge.ict-si { background: #FFF4E6; color: #A64D10; }
-.tt-grade-badge.ai     { background: #F1E8FF; color: #6430A6; }
-.tt-grade-badge.paper  { background: #E4F8F4; color: #0E7068; }
+.tt-grade-start-pill.paper {
+  background: #DCFCE7;
+  color: #166534;
+  border-color: rgba(22, 101, 52, 0.22);
+}
 
 .tt-grade-info h4 {
-  margin: 0 0 4px;
-  font-size: 1.04rem;
-  font-weight: 700;
+  margin: 8px 0 5px;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
   color: var(--brand-navy);
+  line-height: 1.25;
 }
 
 .tt-grade-info p {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--ink-secondary);
-  line-height: 1.48;
+  line-height: 1.5;
 }
 
 .tt-grade-time {
-  padding: 12px 18px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #170044 0%, #2C1260 100%);
+  padding: 15px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #170044 0%, #2D1166 100%);
   color: #FFFFFF;
   text-align: center;
-  min-width: 158px;
+  min-width: 196px;
+  box-shadow: 0 10px 22px rgba(23, 0, 68, 0.18);
 }
 
-.tt-grade-time strong {
-  display: block;
-  font-size: 0.96rem;
-  font-weight: 700;
+.tt-grade-time-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #9FF3EC;
+}
+
+.tt-grade-time-main strong {
+  font-size: 1.14rem;
+  font-weight: 800;
+  color: #FFFFFF;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .tt-grade-time span {
   display: block;
-  font-size: 0.72rem;
-  color: #D2C3F0;
-  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #D7C8F5;
+  margin-top: 4px;
 }
 
 .tt-action-btns {
@@ -4698,6 +4886,30 @@ body.site-mirrored > .floating-wa {
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+}
+
+@media (max-width: 1060px) {
+  .tt-day-card {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .tt-day-pillar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+  }
+
+  .tt-day-meta-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tt-sessions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 740px) {
@@ -4709,49 +4921,42 @@ body.site-mirrored > .floating-wa {
   }
   .tt-tabs-wrap::-webkit-scrollbar { display: none; }
 
-  .tt-master-table,
-  .tt-master-table tbody {
-    display: flex;
-    flex-direction: column;
+  .tt-day-card {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .tt-day-pillar {
+    flex-wrap: wrap;
+    padding: 13px 14px;
+    border-radius: 14px;
+  }
+
+  .tt-sessions-grid,
+  .tt-sessions-grid.cols-2 {
+    grid-template-columns: 1fr;
     gap: 10px;
   }
 
-  .tt-master-table thead {
-    display: none;
+  .tt-tile-grade {
+    font-size: 1.12rem;
   }
 
-  .tt-master-table tbody tr {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 14px;
-    border-radius: 16px;
-    background: #FFFFFF !important;
-    border: 1px solid rgba(23, 0, 68, 0.08);
-    box-shadow: 0 4px 12px rgba(23, 0, 68, 0.04);
-  }
-
-  .tt-master-table tbody td {
-    padding: 0;
-    border: none;
-  }
-
-  .tt-master-table tbody td.tt-empty-cell {
-    display: none;
+  .tt-tile-clock strong {
+    font-size: 1.02rem;
   }
 
   .tt-grade-item {
     grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 14px;
+    gap: 13px;
+    padding: 16px;
   }
 
   .tt-grade-day {
-    display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    text-align: left;
-    padding: 9px 13px;
+    padding: 11px 14px;
   }
 
   .tt-grade-time {
@@ -4759,7 +4964,8 @@ body.site-mirrored > .floating-wa {
     align-items: center;
     justify-content: space-between;
     min-width: 0;
-    padding: 10px 14px;
+    padding: 12px 15px;
+    text-align: left;
   }
 
   .tt-grade-time span {
