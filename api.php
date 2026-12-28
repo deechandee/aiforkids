@@ -294,6 +294,15 @@ function init_db(PDO $pdo): void {
             schedule_note TEXT DEFAULT 'English & Sinhala Medium · Live Online',
             updated_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS sync_settings (
+            id INTEGER PRIMARY KEY CHECK(id = 1),
+            sheet_url TEXT DEFAULT '',
+            webhook_url TEXT DEFAULT '',
+            sync_secret TEXT NOT NULL DEFAULT '',
+            last_sync_at TEXT DEFAULT '',
+            last_sync_note TEXT DEFAULT ''
+        );
     ");
 
     // Safe column migrations for older DBs
@@ -309,7 +318,7 @@ function init_db(PDO $pdo): void {
     }
 
     $userCols = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
-    foreach (['address', 'district', 'certificate_term', 'certificate_code', 'certificate_issued_at'] as $col) {
+    foreach (['address', 'district', 'certificate_term', 'certificate_code', 'certificate_issued_at', 'portal_password'] as $col) {
         if (!in_array($col, $userCols, true)) {
             $pdo->exec("ALTER TABLE users ADD COLUMN {$col} TEXT DEFAULT ''");
         }
@@ -421,6 +430,16 @@ function init_db(PDO $pdo): void {
     $llStmt->execute(['grade-6-7', '', 'Weekly Live Class — Grade 6–7', 'English & Sinhala Medium · Live Online', $now]);
     $llStmt->execute(['grade-8-9', '', 'Weekly Live Class — Grade 8–9', 'English & Sinhala Medium · Live Online', $now]);
     $llStmt->execute(['grade-10-11', '', 'Weekly Live Class — Grade 10–11 (G.C.E. O/L)', 'English & Sinhala Medium · Live Online', $now]);
+
+    // Ensure sync_settings singleton row exists with strong random sync secret
+    $syncRow = $pdo->query('SELECT id, sync_secret FROM sync_settings WHERE id = 1')->fetch();
+    if (!$syncRow) {
+        $pdo->prepare("INSERT INTO sync_settings (id, sheet_url, webhook_url, sync_secret, last_sync_at, last_sync_note) VALUES (1, '', '', ?, '', '')")
+            ->execute(['afk_' . bin2hex(random_bytes(16))]);
+    } elseif (empty($syncRow['sync_secret'])) {
+        $pdo->prepare('UPDATE sync_settings SET sync_secret = ? WHERE id = 1')
+            ->execute(['afk_' . bin2hex(random_bytes(16))]);
+    }
 
     // Seed initial Admin + sample accounts on fresh DB
     $adminExists = $pdo->query("SELECT id FROM users WHERE role = 'admin' LIMIT 1")->fetch();
@@ -571,6 +590,286 @@ function resolve_safe_path(string $baseDir, string $relPath): ?string {
 }
 
 // ============================================================================
+// GOOGLE SHEETS 2-WAY SYNC HELPERS (ZERO DUPLICATES + PASSWORD COLUMN)
+// ============================================================================
+function get_sync_settings(PDO $pdo): array {
+    $row = $pdo->query('SELECT * FROM sync_settings WHERE id = 1')->fetch();
+    if (!$row) {
+        $sec = 'afk_' . bin2hex(random_bytes(16));
+        $pdo->prepare("INSERT OR IGNORE INTO sync_settings (id, sheet_url, webhook_url, sync_secret, last_sync_at, last_sync_note) VALUES (1, '', '', ?, '', '')")->execute([$sec]);
+        $row = $pdo->query('SELECT * FROM sync_settings WHERE id = 1')->fetch();
+    }
+    return $row ?: ['sheet_url' => '', 'webhook_url' => '', 'sync_secret' => '', 'last_sync_at' => '', 'last_sync_note' => ''];
+}
+
+function require_sync_auth(PDO $pdo, array $body = []): void {
+    $u = current_user($pdo);
+    if ($u && $u['role'] === 'admin') return;
+    $cfg = get_sync_settings($pdo);
+    $expected = (string)($cfg['sync_secret'] ?? '');
+    $provided = trim((string)($_SERVER['HTTP_X_SYNC_SECRET'] ?? ($body['secret'] ?? ($_GET['secret'] ?? ''))));
+    if ($expected === '' || $provided === '' || !hash_equals($expected, $provided)) {
+        send_json(401, ['error' => 'Invalid or missing sync secret.']);
+    }
+}
+
+function normalize_grade_input(string $raw): string {
+    $s = strtolower(trim($raw));
+    if (in_array($s, VALID_GRADES, true)) return $s;
+    if (preg_match('/(10|11|o\/l|ol)/', $s)) return 'grade-10-11';
+    if (preg_match('/(8|9)/', $s)) return 'grade-8-9';
+    if (preg_match('/(6|7)/', $s)) return 'grade-6-7';
+    return 'unassigned';
+}
+
+function normalize_payment_input(string $raw): string {
+    $s = strtolower(trim($raw));
+    if (in_array($s, ['paid', 'yes', 'done', 'completed', '1', 'true'], true)) return 'paid';
+    if (in_array($s, ['pending', 'slip', 'verifying'], true)) return 'pending';
+    return 'unpaid';
+}
+
+function build_student_sync_payload(PDO $pdo, array $uRow, ?string $overridePlainPw = null): array {
+    $pStmt = $pdo->prepare("SELECT status FROM payments WHERE student_id = ? AND month_key = 'month-01'");
+    $pStmt->execute([(int)$uRow['id']]);
+    $payStatus = (string)($pStmt->fetchColumn() ?: 'unpaid');
+    $pw = $overridePlainPw !== null && $overridePlainPw !== ''
+        ? $overridePlainPw
+        : (string)($uRow['portal_password'] ?? '');
+    return [
+        'id' => (int)$uRow['id'],
+        'student_code' => (string)$uRow['student_code'],
+        'full_name' => (string)$uRow['full_name'],
+        'email' => strtolower((string)$uRow['email']),
+        'password' => $pw,
+        'grade_group' => (string)$uRow['grade_group'],
+        'parent_name' => (string)($uRow['parent_name'] ?? ''),
+        'phone' => (string)($uRow['phone'] ?? ''),
+        'district' => (string)($uRow['district'] ?? ''),
+        'address' => (string)($uRow['address'] ?? ''),
+        'batch_label' => (string)($uRow['batch_label'] ?? '2026 Batch 01'),
+        'payment_status' => $payStatus,
+        'is_active' => (bool)$uRow['is_active'],
+        'created_at' => (string)($uRow['created_at'] ?? ''),
+    ];
+}
+
+function post_to_sheet_webhook(PDO $pdo, array $payload): array {
+    $cfg = get_sync_settings($pdo);
+    $url = trim((string)($cfg['webhook_url'] ?? ''));
+    if ($url === '' || !preg_match('#^https://#i', $url)) {
+        return ['skipped' => true, 'reason' => 'No Google Sheet webhook URL configured yet'];
+    }
+    $payload['secret'] = (string)$cfg['sync_secret'];
+    $payload['source'] = 'lms';
+    $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    $respBody = '';
+    $httpCode = 0;
+    $errMsg = '';
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $json,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json; charset=utf-8'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS => 5,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 10,
+            CURLOPT_SSL_VERIFYPEER => true,
+        ]);
+        $out = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        if ($out === false) {
+            $errMsg = curl_error($ch);
+        } else {
+            $respBody = (string)$out;
+        }
+        curl_close($ch);
+    } else {
+        $ctx = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/json; charset=utf-8\r\n",
+                'content' => $json,
+                'timeout' => 10,
+                'ignore_errors' => true,
+            ],
+        ]);
+        $out = @file_get_contents($url, false, $ctx);
+        if ($out === false) {
+            $errMsg = 'HTTP request failed';
+        } else {
+            $respBody = (string)$out;
+            $httpCode = 200;
+        }
+    }
+
+    $ok = ($errMsg === '' && $httpCode >= 200 && $httpCode < 400);
+    $note = $ok ? 'Synced to Google Sheet' : ('Sheet push warning: ' . ($errMsg ?: "HTTP {$httpCode}"));
+    $pdo->prepare('UPDATE sync_settings SET last_sync_at = ?, last_sync_note = ? WHERE id = 1')
+        ->execute([utc_now(), mb_substr($note, 0, 180)]);
+
+    return ['ok' => $ok, 'http_code' => $httpCode, 'error' => $errMsg, 'response' => json_decode($respBody, true) ?: $respBody];
+}
+
+function push_student_to_sheet(PDO $pdo, array $uRow, string $action = 'upsert', ?string $plainPw = null): void {
+    try {
+        post_to_sheet_webhook($pdo, [
+            'action' => $action,
+            'student' => build_student_sync_payload($pdo, $uRow, $plainPw),
+        ]);
+    } catch (Throwable $e) {
+        // Never block LMS operation if Sheet webhook fails temporarily
+    }
+}
+
+function upsert_student_from_sheet_row(PDO $pdo, array $item, array &$seenEmails): array {
+    $rowIndex = isset($item['row_index']) ? (int)$item['row_index'] : null;
+    $studentCode = strtoupper(trim((string)($item['student_code'] ?? '')));
+    $fullName = trim((string)($item['full_name'] ?? ''));
+    $email = strtolower(trim((string)($item['email'] ?? '')));
+    $rawPassword = trim((string)($item['password'] ?? ''));
+    $grade = normalize_grade_input((string)($item['grade_group'] ?? ''));
+    $parentName = mb_substr(trim((string)($item['parent_name'] ?? '')), 0, 120);
+    $phone = mb_substr(trim((string)($item['phone'] ?? '')), 0, 40);
+    $district = mb_substr(trim((string)($item['district'] ?? '')), 0, 60);
+    $address = mb_substr(trim((string)($item['address'] ?? '')), 0, 240);
+    $batch = mb_substr(trim((string)($item['batch_label'] ?? '2026 Batch 01')), 0, 60) ?: '2026 Batch 01';
+    $payRaw = trim((string)($item['payment_status'] ?? ''));
+    $hasPayField = ($payRaw !== '');
+    $payStatus = normalize_payment_input($payRaw);
+    $activeRaw = strtolower(trim((string)($item['is_active'] ?? 'active')));
+    $isActive = !in_array($activeRaw, ['0', 'false', 'paused', 'inactive', 'no'], true) ? 1 : 0;
+
+    if ($email === '' || !str_contains($email, '@')) {
+        return ['row_index' => $rowIndex, 'status' => 'error', 'message' => 'Valid email is required'];
+    }
+    if (mb_strlen($fullName) < 2) {
+        return ['row_index' => $rowIndex, 'status' => 'error', 'message' => 'Student Full Name is required'];
+    }
+
+    // Strict in-sheet duplicate prevention (case-insensitive email)
+    if (isset($seenEmails[$email])) {
+        return [
+            'row_index' => $rowIndex,
+            'status' => 'duplicate_skipped',
+            'email' => $email,
+            'message' => 'Duplicate email in sheet (already synced on row ' . $seenEmails[$email] . ') — skipped',
+        ];
+    }
+    $seenEmails[$email] = $rowIndex ?: 1;
+
+    // Look up existing user by LOWER(email) first, then UPPER(student_code)
+    $stmt = $pdo->prepare('SELECT * FROM users WHERE LOWER(email) = ? LIMIT 1');
+    $stmt->execute([$email]);
+    $existing = $stmt->fetch();
+
+    if (!$existing && $studentCode !== '') {
+        $stmt2 = $pdo->prepare('SELECT * FROM users WHERE UPPER(student_code) = ? LIMIT 1');
+        $stmt2->execute([$studentCode]);
+        $byCode = $stmt2->fetch();
+        if ($byCode && $byCode['role'] === 'student') {
+            $existing = $byCode;
+        }
+    }
+
+    $now = utc_now();
+
+    if ($existing) {
+        if ($existing['role'] === 'admin') {
+            return ['row_index' => $rowIndex, 'status' => 'duplicate_skipped', 'email' => $email, 'message' => 'Reserved admin email — skipped'];
+        }
+        $sid = (int)$existing['id'];
+        // Prevent hijacking another student's email if matched by student_code
+        if (strtolower((string)$existing['email']) !== $email) {
+            $dupChk = $pdo->prepare('SELECT id FROM users WHERE LOWER(email) = ? AND id != ?');
+            $dupChk->execute([$email, $sid]);
+            if ($dupChk->fetch()) {
+                return ['row_index' => $rowIndex, 'status' => 'duplicate_skipped', 'email' => $email, 'message' => 'Duplicate email belongs to another student — skipped'];
+            }
+        }
+
+        $effectivePw = (string)($existing['portal_password'] ?? '');
+        $updatePw = ($rawPassword !== '' && !str_starts_with($rawPassword, '••') && strlen($rawPassword) >= 6);
+        if ($updatePw) {
+            $effectivePw = $rawPassword;
+            $pdo->prepare('UPDATE users SET full_name=?, parent_name=?, email=?, phone=?, address=?, district=?, grade_group=?, batch_label=?, is_active=?, password_hash=?, portal_password=? WHERE id=?')
+                ->execute([$fullName, $parentName, $email, $phone, $address, $district, $grade, $batch, $isActive, hash_pw($rawPassword), $rawPassword, $sid]);
+        } else {
+            $pdo->prepare('UPDATE users SET full_name=?, parent_name=?, email=?, phone=?, address=?, district=?, grade_group=?, batch_label=?, is_active=? WHERE id=?')
+                ->execute([$fullName, $parentName, $email, $phone, $address, $district, $grade, $batch, $isActive, $sid]);
+        }
+
+        if ($hasPayField) {
+            $paidAt = $payStatus === 'paid' ? $now : '';
+            $deliv = $payStatus === 'paid' ? 'preparing' : 'not_sent';
+            $pdo->prepare("
+                INSERT INTO payments (student_id, month_key, status, amount_note, paid_at, delivery_status, updated_at)
+                VALUES (?, 'month-01', ?, 'Synced from Google Sheet', ?, ?, ?)
+                ON CONFLICT(student_id, month_key) DO UPDATE SET
+                    status = excluded.status,
+                    paid_at = CASE WHEN excluded.status = 'paid' THEN COALESCE(NULLIF(payments.paid_at, ''), excluded.paid_at) ELSE '' END,
+                    delivery_status = CASE WHEN excluded.status = 'paid' AND payments.delivery_status = 'not_sent' THEN 'preparing' WHEN excluded.status != 'paid' THEN 'not_sent' ELSE payments.delivery_status END,
+                    updated_at = excluded.updated_at
+            ")->execute([$sid, $payStatus, $paidAt, $deliv, $now]);
+        }
+
+        return [
+            'row_index' => $rowIndex,
+            'status' => 'updated',
+            'id' => $sid,
+            'student_code' => (string)$existing['student_code'],
+            'email' => $email,
+            'password' => $effectivePw,
+            'grade_group' => $grade,
+            'payment_status' => $hasPayField ? $payStatus : 'unpaid',
+            'message' => 'Updated existing student (no duplicate)',
+        ];
+    }
+
+    // Create brand-new student from Sheet
+    if ($rawPassword !== '' && strlen($rawPassword) < 6) {
+        return ['row_index' => $rowIndex, 'status' => 'error', 'email' => $email, 'message' => 'Password must be at least 6 characters'];
+    }
+    $finalPw = $rawPassword !== '' ? $rawPassword : ('AFK' . random_int(10000, 99999));
+    $code = ($studentCode !== '' && preg_match('/^[A-Z0-9-]{4,24}$/', $studentCode)) ? $studentCode : generate_student_code($pdo);
+    $codeChk = $pdo->prepare('SELECT 1 FROM users WHERE UPPER(student_code) = ?');
+    $codeChk->execute([$code]);
+    if ($codeChk->fetch()) {
+        $code = generate_student_code($pdo);
+    }
+
+    $pdo->prepare("
+        INSERT INTO users (student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, portal_password, is_active, created_at)
+        VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ")->execute([$code, $fullName, $parentName, $email, $phone, $address, $district, $grade, $batch, hash_pw($finalPw), $finalPw, $isActive, $now]);
+    $sid = (int)$pdo->lastInsertId();
+
+    $paidAt = $payStatus === 'paid' ? $now : '';
+    $deliv = $payStatus === 'paid' ? 'preparing' : 'not_sent';
+    $pdo->prepare("
+        INSERT OR IGNORE INTO payments (student_id, month_key, status, amount_note, paid_at, delivery_status, updated_at)
+        VALUES (?, 'month-01', ?, 'Synced from Google Sheet', ?, ?, ?)
+    ")->execute([$sid, $payStatus, $paidAt, $deliv, $now]);
+
+    return [
+        'row_index' => $rowIndex,
+        'status' => 'created',
+        'id' => $sid,
+        'student_code' => $code,
+        'email' => $email,
+        'password' => $finalPw,
+        'grade_group' => $grade,
+        'payment_status' => $payStatus,
+        'message' => 'Created in LMS',
+    ];
+}
+
+// ============================================================================
 // ROUTER
 // ============================================================================
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -659,6 +958,46 @@ try {
             $fp = resolve_safe_path(SUBMISSIONS_DIR, $att['stored_path'] ?? '');
             if (!$fp) send_json(404, ['error' => 'Attachment file missing.']);
             stream_private_file($fp, $att['name'] ?? basename($fp), false);
+        }
+
+        if ($path === '/api/admin/students-csv') {
+            require_auth($pdo, 'admin');
+            $rows = $pdo->query("SELECT * FROM users WHERE role = 'student' ORDER BY id ASC")->fetchAll();
+            http_response_code(200);
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="AI_for_Kids_Students.csv"');
+            header('Cache-Control: no-store');
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Student ID', 'Full Name', 'Email (Unique)', 'Password', 'Grade', 'Parent Name', 'Phone / WhatsApp', 'District', 'Address', 'Batch', 'Payment Status (Month 01)', 'Account Status']);
+            foreach ($rows as $r) {
+                $p = build_student_sync_payload($pdo, $r);
+                fputcsv($out, [
+                    $p['student_code'], $p['full_name'], $p['email'], $p['password'],
+                    $p['grade_group'], $p['parent_name'], $p['phone'], $p['district'],
+                    $p['address'], $p['batch_label'], $p['payment_status'],
+                    $p['is_active'] ? 'Active' : 'Paused',
+                ]);
+            }
+            fclose($out);
+            exit;
+        }
+
+        if ($path === '/api/admin/sheet-sync') {
+            require_auth($pdo, 'admin');
+            send_json(200, ['sync' => get_sync_settings($pdo)]);
+        }
+
+        if ($path === '/api/sync/export-students') {
+            require_sync_auth($pdo);
+            $rows = $pdo->query("SELECT * FROM users WHERE role = 'student' ORDER BY id ASC")->fetchAll();
+            $out = [];
+            foreach ($rows as $r) {
+                $out[] = build_student_sync_payload($pdo, $r);
+            }
+            $pdo->prepare('UPDATE sync_settings SET last_sync_at = ?, last_sync_note = ? WHERE id = 1')
+                ->execute([utc_now(), 'Pulled ' . count($out) . ' students to Google Sheet']);
+            send_json(200, ['ok' => true, 'count' => count($out), 'students' => $out]);
         }
 
         if ($path === '/api/admin/courier-csv') {
@@ -990,6 +1329,7 @@ try {
             }
 
             $liveLinks = $pdo->query('SELECT * FROM live_links ORDER BY grade_group ASC')->fetchAll();
+            $syncCfg = get_sync_settings($pdo);
 
             send_json(200, [
                 'admin' => serialize_user($admin),
@@ -1001,6 +1341,7 @@ try {
                 'recordings' => $recs,
                 'submissions' => $subsOut,
                 'live_links' => $liveLinks,
+                'sheet_sync' => $syncCfg,
             ]);
         }
 
@@ -1039,15 +1380,16 @@ try {
             $code = generate_student_code($pdo);
             $now = utc_now();
             $pdo->prepare("
-                INSERT INTO users (student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, created_at)
-                VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, '2026 Batch 01', ?, 1, ?)
-            ")->execute([$code, $fullName, $parentName, $email, $phone, $address, $district, $grade, hash_pw($password), $now]);
+                INSERT INTO users (student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, portal_password, is_active, created_at)
+                VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, '2026 Batch 01', ?, ?, 1, ?)
+            ")->execute([$code, $fullName, $parentName, $email, $phone, $address, $district, $grade, hash_pw($password), $password, $now]);
             $uid = (int)$pdo->lastInsertId();
             $pdo->prepare("INSERT OR IGNORE INTO payments (student_id, month_key, status, amount_note, paid_at, updated_at) VALUES (?, 'month-01', 'unpaid', '', '', ?)")
                 ->execute([$uid, $now]);
 
             create_session($pdo, $uid);
             $u = $pdo->query("SELECT * FROM users WHERE id = {$uid}")->fetch();
+            push_student_to_sheet($pdo, $u, 'upsert', $password);
             send_json(201, ['user' => serialize_user($u)]);
         }
 
@@ -1083,7 +1425,13 @@ try {
             $newPw = (string)($body['new_password'] ?? '');
             if (!verify_pw($curPw, $u['password_hash'])) send_json(400, ['error' => 'Current password is incorrect.']);
             if (strlen($newPw) < 6) send_json(400, ['error' => 'New password must be at least 6 characters.']);
-            $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([hash_pw($newPw), $u['id']]);
+            if ($u['role'] === 'student') {
+                $pdo->prepare('UPDATE users SET password_hash = ?, portal_password = ? WHERE id = ?')->execute([hash_pw($newPw), $newPw, $u['id']]);
+                $upd = $pdo->query("SELECT * FROM users WHERE id = " . (int)$u['id'])->fetch();
+                if ($upd) push_student_to_sheet($pdo, $upd, 'upsert', $newPw);
+            } else {
+                $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([hash_pw($newPw), $u['id']]);
+            }
             send_json(200, ['ok' => true]);
         }
 
@@ -1234,9 +1582,9 @@ try {
             $code = generate_student_code($pdo);
             $now = utc_now();
             $pdo->prepare("
-                INSERT INTO users (student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, created_at)
-                VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
-            ")->execute([$code, $fullName, $parentName, $email, $phone, $address, $district, $grade, $batch, hash_pw($password), $now]);
+                INSERT INTO users (student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, portal_password, is_active, created_at)
+                VALUES (?, 'student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+            ")->execute([$code, $fullName, $parentName, $email, $phone, $address, $district, $grade, $batch, hash_pw($password), $password, $now]);
             $sid = (int)$pdo->lastInsertId();
 
             $mChk = $pdo->prepare('SELECT 1 FROM months WHERE month_key = ?');
@@ -1249,6 +1597,7 @@ try {
             }
 
             $row = $pdo->query("SELECT * FROM users WHERE id = {$sid}")->fetch();
+            push_student_to_sheet($pdo, $row, 'upsert', $password);
             send_json(201, ['student' => serialize_user($row)]);
         }
 
@@ -1292,6 +1641,11 @@ try {
                     updated_by = excluded.updated_by,
                     updated_at = excluded.updated_at
             ")->execute([$sid, $monthKey, $status, $note, $paidAt, $deliv, $admin['id'], $now]);
+
+            if ($monthKey === 'month-01') {
+                $sRow = $pdo->query("SELECT * FROM users WHERE id = {$sid}")->fetch();
+                if ($sRow) push_student_to_sheet($pdo, $sRow, 'upsert');
+            }
 
             send_json(200, [
                 'ok' => true,
@@ -1385,6 +1739,83 @@ try {
             send_json(200, ['ok' => true, 'student' => serialize_user($upd)]);
         }
 
+        if ($path === '/api/admin/sheet-sync') {
+            require_auth($pdo, 'admin');
+            $action = strtolower(trim((string)($body['action'] ?? 'save')));
+            if ($action === 'push_all') {
+                $rows = $pdo->query("SELECT * FROM users WHERE role = 'student' ORDER BY id ASC")->fetchAll();
+                $list = [];
+                foreach ($rows as $r) {
+                    $list[] = build_student_sync_payload($pdo, $r);
+                }
+                $res = post_to_sheet_webhook($pdo, [
+                    'action' => 'sync_all',
+                    'students' => $list,
+                ]);
+                send_json(200, [
+                    'ok' => !empty($res['ok']),
+                    'pushed' => count($list),
+                    'result' => $res,
+                    'sync' => get_sync_settings($pdo),
+                ]);
+            }
+
+            $cur = get_sync_settings($pdo);
+            $sheetUrl = array_key_exists('sheet_url', $body) ? mb_substr(trim((string)$body['sheet_url']), 0, 400) : (string)$cur['sheet_url'];
+            $webhookUrl = array_key_exists('webhook_url', $body) ? mb_substr(trim((string)$body['webhook_url']), 0, 400) : (string)$cur['webhook_url'];
+            $secret = array_key_exists('sync_secret', $body) && trim((string)$body['sync_secret']) !== ''
+                ? mb_substr(trim((string)$body['sync_secret']), 0, 120)
+                : (string)$cur['sync_secret'];
+            if ($webhookUrl !== '' && !preg_match('#^https://#i', $webhookUrl)) {
+                send_json(400, ['error' => 'Google Apps Script Webhook URL must start with https://']);
+            }
+            $pdo->prepare('UPDATE sync_settings SET sheet_url = ?, webhook_url = ?, sync_secret = ? WHERE id = 1')
+                ->execute([$sheetUrl, $webhookUrl, $secret]);
+            send_json(200, ['ok' => true, 'sync' => get_sync_settings($pdo)]);
+        }
+
+        if ($path === '/api/sync/sheet-upsert') {
+            require_sync_auth($pdo, $body);
+            $items = [];
+            if (isset($body['students']) && is_array($body['students'])) {
+                $items = $body['students'];
+            } elseif (isset($body['student']) && is_array($body['student'])) {
+                $items = [$body['student']];
+            } elseif (!empty($body['email']) || !empty($body['full_name'])) {
+                $items = [$body];
+            }
+            if (count($items) > 500) {
+                send_json(400, ['error' => 'Maximum 500 rows per sync batch.']);
+            }
+
+            $seenEmails = [];
+            $results = [];
+            $created = 0;
+            $updated = 0;
+            $dups = 0;
+            $errors = 0;
+
+            foreach ($items as $item) {
+                if (!is_array($item)) continue;
+                $r = upsert_student_from_sheet_row($pdo, $item, $seenEmails);
+                $results[] = $r;
+                if ($r['status'] === 'created') $created++;
+                elseif ($r['status'] === 'updated') $updated++;
+                elseif ($r['status'] === 'duplicate_skipped') $dups++;
+                else $errors++;
+            }
+
+            $note = "Sheet → LMS: {$created} created, {$updated} updated, {$dups} duplicates skipped";
+            $pdo->prepare('UPDATE sync_settings SET last_sync_at = ?, last_sync_note = ? WHERE id = 1')
+                ->execute([utc_now(), $note]);
+
+            send_json(200, [
+                'ok' => true,
+                'summary' => ['created' => $created, 'updated' => $updated, 'duplicates_skipped' => $dups, 'errors' => $errors],
+                'results' => $results,
+            ]);
+        }
+
         send_json(404, ['error' => 'API route not found']);
     }
 
@@ -1414,13 +1845,14 @@ try {
             $newPw = (string)($body['new_password'] ?? '');
             if ($newPw !== '') {
                 if (strlen($newPw) < 6) send_json(400, ['error' => 'New password must be at least 6 characters.']);
-                $pdo->prepare('UPDATE users SET full_name=?, parent_name=?, phone=?, address=?, district=?, grade_group=?, batch_label=?, is_active=?, password_hash=? WHERE id=?')
-                    ->execute([$fullName ?: $row['full_name'], $parentName, $phone, $address, $district, $grade, $batch ?: '2026 Batch 01', $isActive, hash_pw($newPw), $sid]);
+                $pdo->prepare('UPDATE users SET full_name=?, parent_name=?, phone=?, address=?, district=?, grade_group=?, batch_label=?, is_active=?, password_hash=?, portal_password=? WHERE id=?')
+                    ->execute([$fullName ?: $row['full_name'], $parentName, $phone, $address, $district, $grade, $batch ?: '2026 Batch 01', $isActive, hash_pw($newPw), $newPw, $sid]);
             } else {
                 $pdo->prepare('UPDATE users SET full_name=?, parent_name=?, phone=?, address=?, district=?, grade_group=?, batch_label=?, is_active=? WHERE id=?')
                     ->execute([$fullName ?: $row['full_name'], $parentName, $phone, $address, $district, $grade, $batch ?: '2026 Batch 01', $isActive, $sid]);
             }
             $upd = $pdo->query("SELECT * FROM users WHERE id = {$sid}")->fetch();
+            push_student_to_sheet($pdo, $upd, 'upsert', $newPw !== '' ? $newPw : null);
             send_json(200, ['student' => serialize_user($upd)]);
         }
 
@@ -1483,9 +1915,12 @@ try {
     if ($method === 'DELETE') {
         if (preg_match('#^/api/admin/students/(\d+)$#', $path, $m)) {
             require_auth($pdo, 'admin');
+            $sid = (int)$m[1];
+            $existingStu = $pdo->query("SELECT * FROM users WHERE id = {$sid} AND role = 'student'")->fetch();
+            if (!$existingStu) send_json(404, ['error' => 'Student not found.']);
             $stmt = $pdo->prepare("DELETE FROM users WHERE id = ? AND role = 'student'");
-            $stmt->execute([(int)$m[1]]);
-            if ($stmt->rowCount() === 0) send_json(404, ['error' => 'Student not found.']);
+            $stmt->execute([$sid]);
+            push_student_to_sheet($pdo, $existingStu, 'delete');
             send_json(200, ['ok' => true]);
         }
 

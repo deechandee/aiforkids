@@ -1487,6 +1487,31 @@
     renderAdminRecordingsGrid();
     renderAdminSubmissionsList();
     renderAdminLiveLinks();
+    renderAdminSheetSync();
+  }
+
+  function renderAdminSheetSync() {
+    var d = state.adminData;
+    var s = (d && d.sheet_sync) || {};
+    if ($('gs-sheet-url')) $('gs-sheet-url').value = s.sheet_url || '';
+    if ($('gs-webhook-url')) $('gs-webhook-url').value = s.webhook_url || '';
+    if ($('gs-sync-secret')) $('gs-sync-secret').value = s.sync_secret || '';
+    if ($('gs-last-sync-note')) {
+      $('gs-last-sync-note').textContent = s.last_sync_note
+        ? ('Last sync: ' + s.last_sync_note + (s.last_sync_at ? ' (' + s.last_sync_at.replace('T', ' ').slice(0, 16) + ' UTC)' : ''))
+        : 'Not synced yet';
+    }
+    var hasUrl = !!(s.sheet_url && /^https?:\/\//i.test(s.sheet_url));
+    ['btn-open-gsheet-top', 'btn-open-gsheet-settings'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      if (hasUrl) {
+        el.href = s.sheet_url;
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    });
   }
 
   function renderAdminLiveLinks() {
@@ -2602,6 +2627,61 @@
           closeModal('admin-cert-modal');
           await loadAdminDashboard();
           showToast('Certificate revoked');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    }
+
+    // Admin Google Sheet 2-Way Sync Settings & Manual Push
+    async function triggerPushAllToSheet() {
+      try {
+        showToast('Syncing all students to Google Sheet...');
+        var res = await api('/api/admin/sheet-sync', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'push_all' }),
+        });
+        await loadAdminDashboard();
+        if (res && res.result && res.result.skipped) {
+          showToast('Connect your Google Sheet Webhook URL in Settings first.', true);
+        } else if (res && res.ok) {
+          showToast('Synced ' + (res.pushed || 0) + ' student(s) to Google Sheet (0 duplicates)!');
+        } else {
+          showToast('Sheet sync warning: check Apps Script Web App URL in Settings.', true);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    if ($('btn-push-gsheet-top')) {
+      $('btn-push-gsheet-top').addEventListener('click', triggerPushAllToSheet);
+    }
+    if ($('btn-push-gsheet-settings')) {
+      $('btn-push-gsheet-settings').addEventListener('click', triggerPushAllToSheet);
+    }
+    if ($('btn-export-students-csv')) {
+      $('btn-export-students-csv').addEventListener('click', function () {
+        if (!useStaticMode) {
+          window.location.href = '/api/admin/students-csv';
+          showToast('Downloading Students Excel CSV...');
+        }
+      });
+    }
+    if ($('admin-sheet-sync-form')) {
+      $('admin-sheet-sync-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        try {
+          await api('/api/admin/sheet-sync', {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'save',
+              sheet_url: $('gs-sheet-url').value.trim(),
+              webhook_url: $('gs-webhook-url').value.trim(),
+            }),
+          });
+          await loadAdminDashboard();
+          showToast('Google Sheet 2-way sync settings saved!');
         } catch (err) {
           showToast(err.message, true);
         }

@@ -443,7 +443,12 @@
                   <h2 data-p-i18n="stuMgmtTitle">Students &amp; Class Assignment</h2>
                   <p data-p-i18n="stuMgmtSub">Change a student's class or mark their active month Paid in one click.</p>
                 </div>
-                <button type="button" class="btn btn-navy btn-sm" id="btn-add-student-inline" data-p-i18n="btnAddStudent">+ Add Student</button>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <a id="btn-open-gsheet-top" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm hidden">📊 Open Google Sheet ↗</a>
+                  <button type="button" class="btn btn-soft btn-sm" id="btn-push-gsheet-top">🔄 Sync → Sheet</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="btn-export-students-csv">Export Excel CSV ↓</button>
+                  <button type="button" class="btn btn-navy btn-sm" id="btn-add-student-inline" data-p-i18n="btnAddStudent">+ Add Student</button>
+                </div>
               </div>
 
               <div class="toolbar">
@@ -654,6 +659,38 @@
                   <button type="submit" class="btn btn-navy btn-sm">Save G.C.E. O/L Link</button>
                 </form>
               </div>
+
+              <hr class="settings-divider" />
+
+              <div class="portal-card-head">
+                <div>
+                  <h2>Google Sheet 2-Way Auto Sync (Ai for Kids · Zero Duplicates)</h2>
+                  <p>Students added in the LMS automatically appear in your <strong>Ai for Kids</strong> Google Sheet, and students added in the Google Sheet are automatically created in the LMS (including Password column, with duplicate prevention by Email).</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a id="btn-open-gsheet-settings" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm hidden">Open Google Sheet ↗</a>
+                  <button type="button" class="btn btn-navy btn-sm" id="btn-push-gsheet-settings">🔄 Push All Students → Sheet</button>
+                </div>
+              </div>
+
+              <form id="admin-sheet-sync-form" style="max-width:680px;display:grid;gap:12px;" novalidate>
+                <div class="form-field">
+                  <label for="gs-sheet-url">Google Sheet URL (Ai for Kids)</label>
+                  <input id="gs-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." />
+                </div>
+                <div class="form-field">
+                  <label for="gs-webhook-url">Google Apps Script Web App URL (for LMS → Sheet Auto-Sync)</label>
+                  <input id="gs-webhook-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+                </div>
+                <div class="form-field">
+                  <label for="gs-sync-secret">Shared Sync Secret Key (matches Apps Script SYNC_SECRET)</label>
+                  <input id="gs-sync-secret" type="text" readonly style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#F6F4FC;" />
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+                  <button type="submit" class="btn btn-navy btn-sm">Save Sheet Sync Settings</button>
+                  <span id="gs-last-sync-note" style="font-size:0.82rem;color:var(--ink-soft);"></span>
+                </div>
+              </form>
 
               <hr class="settings-divider" />
 
@@ -1084,6 +1121,6 @@
   <script src="js/config.js?v=20261225" defer></script>
   <script src="js/i18n.js?v=20261225" defer></script>
   <script src="js/main.js?v=20261225" defer></script>
-  <script src="js/portal.js?v=20261225" defer></script>
+  <script src="js/portal.js?v=20261228" defer></script>
 </body>
 </html>
