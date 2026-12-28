@@ -851,7 +851,24 @@ function upsert_student_from_sheet_row(PDO $pdo, array $item, array &$seenEmails
     if ($rawPassword !== '' && strlen($rawPassword) < 6) {
         return ['row_index' => $rowIndex, 'status' => 'error', 'email' => $email, 'message' => 'Password must be at least 6 characters'];
     }
-    $finalPw = $rawPassword !== '' ? $rawPassword : ('AFK' . random_int(10000, 99999));
+    if ($rawPassword !== '') {
+        $finalPw = $rawPassword;
+    } else {
+        $firstToken = preg_replace('/[^a-z0-9]/i', '', explode(' ', trim($fullName))[0] ?? 'student');
+        $firstLower = strtolower($firstToken ?: 'student');
+        $rawGradeStr = (string)($item['grade_group'] ?? '');
+        if (preg_match('/\b(11|10|9|8|7|6)\b/', $rawGradeStr, $gm)) {
+            $gradeNum = $gm[1];
+        } else {
+            $gradeNum = match ($grade) {
+                'grade-6-7' => '6',
+                'grade-8-9' => '8',
+                'grade-10-11' => '10',
+                default => '6',
+            };
+        }
+        $finalPw = 'ICTAI' . $firstLower . '@' . $gradeNum;
+    }
     $code = ($studentCode !== '' && preg_match('/^[A-Z0-9-]{4,24}$/', $studentCode)) ? $studentCode : generate_student_code($pdo);
     $codeChk = $pdo->prepare('SELECT 1 FROM users WHERE UPPER(student_code) = ?');
     $codeChk->execute([$code]);
