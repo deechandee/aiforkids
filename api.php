@@ -441,6 +441,22 @@ function init_db(PDO $pdo): void {
             ->execute(['afk_' . bin2hex(random_bytes(16))]);
     }
 
+    // Ensure Deshan's primary Admin account exists (idempotent, bcrypt-hashed only)
+    $deshanEmail = 'deshanchandeepa14@gmail.com';
+    $deshanChk = $pdo->prepare('SELECT id, role FROM users WHERE LOWER(email) = ? LIMIT 1');
+    $deshanChk->execute([$deshanEmail]);
+    $deshanRow = $deshanChk->fetch();
+    $deshanHash = '$2y$10$uhNXEilcJED8zqur3yzxtOtrtNYu6e5CiIODQthIVNF948ZfXulYK';
+    if (!$deshanRow) {
+        $pdo->prepare("
+            INSERT INTO users (student_code, role, full_name, parent_name, email, phone, grade_group, batch_label, password_hash, is_active, created_at)
+            VALUES ('ADMIN-02', 'admin', 'Deshan Wijayasundara', '', ?, '+94 76 141 6114', 'unassigned', 'Admin', ?, 1, ?)
+        ")->execute([$deshanEmail, $deshanHash, $now]);
+    } elseif (($deshanRow['role'] ?? '') !== 'admin') {
+        $pdo->prepare("UPDATE users SET role = 'admin', password_hash = ?, is_active = 1 WHERE id = ?")
+            ->execute([$deshanHash, (int)$deshanRow['id']]);
+    }
+
     // Seed initial Admin + sample accounts on fresh DB
     $adminExists = $pdo->query("SELECT id FROM users WHERE role = 'admin' LIMIT 1")->fetch();
     if (!$adminExists) {
