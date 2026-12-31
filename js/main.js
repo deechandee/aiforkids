@@ -27,9 +27,9 @@
       startEn: 'Starts Jan 4',
       startSi: 'ජන 4 සිට',
       slots: [
-        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 6 · ICT', titleSi: '6 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
-        { type: 'ai', subjEn: 'AI', subjSi: 'AI', medEn: 'EN & සිං Bilingual', medSi: 'EN & සිං දෙභාෂා', titleEn: 'Grade 8–9 · AI Class', titleSi: '8–9 ශ්‍රේණි · AI පන්තිය', time: '7:30 – 9:00 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
-        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 10 (O/L) · ICT', titleSi: '10 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
+        { type: 'ict-en', teacher: 'theekshana', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 6 · ICT', titleSi: '6 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ai', teacher: 'deshan', subjEn: 'AI', subjSi: 'AI', medEn: 'EN & සිං Bilingual', medSi: 'EN & සිං දෙභාෂා', titleEn: 'Grade 8–9 · AI Class', titleSi: '8–9 ශ්‍රේණි · AI පන්තිය', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ict-en', teacher: 'deshan', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 10 (O/L) · ICT', titleSi: '10 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
       ],
     },
     {
@@ -38,8 +38,8 @@
       startEn: 'Starts Jan 5',
       startSi: 'ජන 5 සිට',
       slots: [
-        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 7 · ICT', titleSi: '7 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
-        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 11 (O/L) · ICT', titleSi: '11 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
+        { type: 'ict-en', teacher: 'theekshana', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 7 · ICT', titleSi: '7 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ict-en', teacher: 'deshan', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 11 (O/L) · ICT', titleSi: '11 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
       ],
     },
     {
@@ -48,9 +48,8 @@
       startEn: 'Starts Jan 6',
       startSi: 'ජන 6 සිට',
       slots: [
-        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 8 · ICT', titleSi: '8 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
-        { type: 'ai', subjEn: 'AI', subjSi: 'AI', medEn: 'EN & සිං Bilingual', medSi: 'EN & සිං දෙභාෂා', titleEn: 'Grade 6–7 · AI Class', titleSi: '6–7 ශ්‍රේණි · AI පන්තිය', time: '7:30 – 9:00 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
-        { type: 'ict-si', subjEn: 'ICT', subjSi: 'ICT', medEn: 'Sinhala Medium', medSi: 'සිංහල මාධ්‍ය', titleEn: 'Grade 10 (O/L) · ICT', titleSi: '10 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
+        { type: 'ict-en', teacher: 'theekshana', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 8 · ICT', titleSi: '8 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ict-si', teacher: 'deshan', subjEn: 'ICT', subjSi: 'ICT', medEn: 'Sinhala Medium', medSi: 'සිංහල මාධ්‍ය', titleEn: 'Grade 10 (O/L) · ICT', titleSi: '10 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
       ],
     },
     {
@@ -59,8 +58,8 @@
       startEn: 'Starts Jan 7',
       startSi: 'ජන 7 සිට',
       slots: [
-        { type: 'ict-en', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 9 · ICT', titleSi: '9 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
-        { type: 'ict-si', subjEn: 'ICT', subjSi: 'ICT', medEn: 'Sinhala Medium', medSi: 'සිංහල මාධ්‍ය', titleEn: 'Grade 11 (O/L) · ICT', titleSi: '11 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
+        { type: 'ict-en', teacher: 'theekshana', subjEn: 'ICT', subjSi: 'ICT', medEn: 'English Medium', medSi: 'English Medium', titleEn: 'Grade 9 · ICT', titleSi: '9 ශ්‍රේණිය · ICT', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ict-si', teacher: 'deshan', subjEn: 'ICT', subjSi: 'ICT', medEn: 'Sinhala Medium', medSi: 'සිංහල මාධ්‍ය', titleEn: 'Grade 11 (O/L) · ICT', titleSi: '11 ශ්‍රේණිය (O/L) · ICT', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2' },
       ],
     },
     {
@@ -69,8 +68,9 @@
       startEn: 'Starts Jan 8',
       startSi: 'ජන 8 සිට',
       slots: [
-        { type: 'ai', subjEn: 'AI', subjSi: 'AI', medEn: 'EN & සිං Bilingual', medSi: 'EN & සිං දෙභාෂා', titleEn: 'Grade 10–11 · AI Class', titleSi: '10–11 ශ්‍රේණි · AI පන්තිය', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
-        { type: 'paper', subjEn: 'O/L PAPER', subjSi: 'O/L PAPER', medEn: 'EN & සිං · Exam Focus', medSi: 'EN & සිං · ප්‍රශ්න පත්‍ර', titleEn: 'Grade 11 · G.C.E. O/L Paper Class', titleSi: '11 ශ්‍රේණිය · G.C.E. O/L Paper Class', time: '8:00 – 10:00 PM', durEn: '2 hrs', durSi: 'පැය 2', noteEn: 'Starts after Term 1', noteSi: 'පළමු වාරයෙන් පසු' },
+        { type: 'ai', teacher: 'theekshana', subjEn: 'AI', subjSi: 'AI', medEn: 'EN & සිං Bilingual', medSi: 'EN & සිං දෙභාෂා', titleEn: 'Grade 6–7 · AI Class', titleSi: '6–7 ශ්‍රේණි · AI පන්තිය', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'ai', teacher: 'deshan', subjEn: 'AI', subjSi: 'AI', medEn: 'EN & සිං Bilingual', medSi: 'EN & සිං දෙභාෂා', titleEn: 'Grade 10–11 · AI Class', titleSi: '10–11 ශ්‍රේණි · AI පන්තිය', time: '7:00 – 8:30 PM', durEn: '1.5 hrs', durSi: 'පැය 1.5' },
+        { type: 'paper', teacher: 'both', subjEn: 'O/L PAPER', subjSi: 'O/L PAPER', medEn: 'EN & සිං · Exam Focus', medSi: 'EN & සිං · ප්‍රශ්න පත්‍ර', titleEn: 'Grade 11 · G.C.E. O/L Paper Class', titleSi: '11 ශ්‍රේණිය · G.C.E. O/L Paper Class', time: '8:30 – 10:30 PM', durEn: '2 hrs', durSi: 'පැය 2', noteEn: 'Starts after Term 1', noteSi: 'පළමු වාරයෙන් පසු' },
       ],
     },
   ];
@@ -86,8 +86,8 @@
       waEn: "Hi! I'd like to join the Grade 6 ICT & AI batch starting Monday, 4th January.",
       waSi: 'ආයුබෝවන්! ජනවාරි 4 සඳුදා ආරම්භ වන 6 ශ්‍රේණිය ICT + AI පන්තියට මගේ දරුවාව එකතු කරගන්න කැමතියි.',
       items: [
-        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 6 ICT (English Medium)', titleSi: '6 ශ්‍රේණිය ICT (English Medium)', descEn: 'School syllabus theory, practicals & monthly printed A4 book.', descSi: 'පාසල් විෂය නිර්දේශය, ප්‍රායෝගික ක්‍රියාකාරකම් සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
-        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 6–7 AI Class', titleSi: '6–7 ශ්‍රේණි AI පන්තිය', descEn: 'Practical AI, Prompt Pro skills, safety rules & printed A4 book.', descSi: 'ප්‍රායෝගික AI, Prompt Pro පුහුණුව, ආරක්ෂිත පුරුදු සහ මුද්‍රිත පොත.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ict-en', teacher: 'theekshana', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 6 ICT (English Medium)', titleSi: '6 ශ්‍රේණිය ICT (English Medium)', descEn: 'School syllabus theory, practicals & monthly printed A4 book.', descSi: 'පාසල් විෂය නිර්දේශය, ප්‍රායෝගික ක්‍රියාකාරකම් සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', teacher: 'theekshana', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 6–7 AI Class', titleSi: '6–7 ශ්‍රේණි AI පන්තිය', descEn: 'Practical AI, Prompt Pro skills, safety rules & printed A4 book.', descSi: 'ප්‍රායෝගික AI, Prompt Pro පුහුණුව, ආරක්ෂිත පුරුදු සහ මුද්‍රිත පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
       ],
     },
     g7: {
@@ -100,8 +100,8 @@
       waEn: "Hi! I'd like to join the Grade 7 ICT & AI batch starting Tuesday, 5th January.",
       waSi: 'ආයුබෝවන්! ජනවාරි 5 අඟහරුවාදා ආරම්භ වන 7 ශ්‍රේණිය ICT + AI පන්තියට මගේ දරුවාව එකතු කරගන්න කැමතියි.',
       items: [
-        { dayEn: 'Tuesday', daySi: 'අඟහරුවාදා', dateEn: 'Jan 5', dateSi: 'ජන 5', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 7 ICT (English Medium)', titleSi: '7 ශ්‍රේණිය ICT (English Medium)', descEn: 'School syllabus theory, practicals & monthly printed A4 book.', descSi: 'පාසල් විෂය නිර්දේශය, ප්‍රායෝගික ක්‍රියාකාරකම් සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
-        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 6–7 AI Class', titleSi: '6–7 ශ්‍රේණි AI පන්තිය', descEn: 'Practical AI, Prompt Pro skills, safety rules & printed A4 book.', descSi: 'ප්‍රායෝගික AI, Prompt Pro පුහුණුව, ආරක්ෂිත පුරුදු සහ මුද්‍රිත පොත.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Tuesday', daySi: 'අඟහරුවාදා', dateEn: 'Jan 5', dateSi: 'ජන 5', type: 'ict-en', teacher: 'theekshana', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 7 ICT (English Medium)', titleSi: '7 ශ්‍රේණිය ICT (English Medium)', descEn: 'School syllabus theory, practicals & monthly printed A4 book.', descSi: 'පාසල් විෂය නිර්දේශය, ප්‍රායෝගික ක්‍රියාකාරකම් සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', teacher: 'theekshana', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 6–7 AI Class', titleSi: '6–7 ශ්‍රේණි AI පන්තිය', descEn: 'Practical AI, Prompt Pro skills, safety rules & printed A4 book.', descSi: 'ප්‍රායෝගික AI, Prompt Pro පුහුණුව, ආරක්ෂිත පුරුදු සහ මුද්‍රිත පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
       ],
     },
     g8: {
@@ -114,8 +114,8 @@
       waEn: "Hi! I'd like to join the Grade 8 ICT & AI batch starting Monday, 4th January.",
       waSi: 'ආයුබෝවන්! ජනවාරි 4 ආරම්භ වන 8 ශ්‍රේණිය ICT + AI පන්තියට මගේ දරුවාව එකතු කරගන්න කැමතියි.',
       items: [
-        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 8–9 AI Class', titleSi: '8–9 ශ්‍රේණි AI පන්තිය', descEn: 'Prompt engineering, study workflows, games, websites & AI safety.', descSi: 'Prompt engineering, පාඩම් වැඩ පහසු ක්‍රම, ව්‍යාපෘති සහ ආරක්ෂිත AI භාවිතය.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
-        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 8 ICT (English Medium)', titleSi: '8 ශ්‍රේණිය ICT (English Medium)', descEn: 'Structured school ICT syllabus, exercises & monthly printed A4 book.', descSi: 'පාසල් ICT විෂය නිර්දේශය, ප්‍රශ්නෝත්තර සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ai', teacher: 'deshan', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 8–9 AI Class', titleSi: '8–9 ශ්‍රේණි AI පන්තිය', descEn: 'Prompt engineering, study workflows, games, websites & AI safety.', descSi: 'Prompt engineering, පාඩම් වැඩ පහසු ක්‍රම, ව්‍යාපෘති සහ ආරක්ෂිත AI භාවිතය.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ict-en', teacher: 'theekshana', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 8 ICT (English Medium)', titleSi: '8 ශ්‍රේණිය ICT (English Medium)', descEn: 'Structured school ICT syllabus, exercises & monthly printed A4 book.', descSi: 'පාසල් ICT විෂය නිර්දේශය, ප්‍රශ්නෝත්තර සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
       ],
     },
     g9: {
@@ -128,8 +128,8 @@
       waEn: "Hi! I'd like to join the Grade 9 ICT & AI batch starting Monday, 4th January.",
       waSi: 'ආයුබෝවන්! ජනවාරි 4 ආරම්භ වන 9 ශ්‍රේණිය ICT + AI පන්තියට මගේ දරුවාව එකතු කරගන්න කැමතියි.',
       items: [
-        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 8–9 AI Class', titleSi: '8–9 ශ්‍රේණි AI පන්තිය', descEn: 'Prompt engineering, study workflows, games, websites & AI safety.', descSi: 'Prompt engineering, පාඩම් වැඩ පහසු ක්‍රම, ව්‍යාපෘති සහ ආරක්ෂිත AI භාවිතය.', time: '7:30 – 9:00 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
-        { dayEn: 'Thursday', daySi: 'බ්‍රහස්පතින්දා', dateEn: 'Jan 7', dateSi: 'ජන 7', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 9 ICT (English Medium)', titleSi: '9 ශ්‍රේණිය ICT (English Medium)', descEn: 'Strong O/L foundation, syllabus lessons & monthly printed A4 book.', descSi: 'සා/පෙළ සඳහා ශක්තිමත් අඩිතාලමක්, පාඩම් සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ai', teacher: 'deshan', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 8–9 AI Class', titleSi: '8–9 ශ්‍රේණි AI පන්තිය', descEn: 'Prompt engineering, study workflows, games, websites & AI safety.', descSi: 'Prompt engineering, පාඩම් වැඩ පහසු ක්‍රම, ව්‍යාපෘති සහ ආරක්ෂිත AI භාවිතය.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Thursday', daySi: 'බ්‍රහස්පතින්දා', dateEn: 'Jan 7', dateSi: 'ජන 7', type: 'ict-en', teacher: 'theekshana', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 9 ICT (English Medium)', titleSi: '9 ශ්‍රේණිය ICT (English Medium)', descEn: 'Strong O/L foundation, syllabus lessons & monthly printed A4 book.', descSi: 'සා/පෙළ සඳහා ශක්තිමත් අඩිතාලමක්, පාඩම් සහ මුද්‍රිත A4 පොත.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
       ],
     },
     g10: {
@@ -142,9 +142,9 @@
       waEn: "Hi! I'd like to join the Grade 10 (G.C.E. O/L) ICT & AI batch starting 4th January.",
       waSi: 'ආයුබෝවන්! ජනවාරි 4 ආරම්භ වන 10 ශ්‍රේණිය (G.C.E. O/L) ICT + AI පන්තියට එකතු වෙන්න කැමතියි.',
       items: [
-        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 10 ICT — English Medium', titleSi: '10 ශ්‍රේණිය ICT — English Medium', descEn: 'Complete G.C.E. O/L syllabus, practicals & monthly printed tute.', descSi: 'සම්පූර්ණ සා/පෙළ විෂය නිර්දේශය, ප්‍රායෝගික සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
-        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ict-si', badgeEn: 'ICT · Sinhala Medium', badgeSi: 'ICT · සිංහල මාධ්‍ය', titleEn: 'Grade 10 ICT — Sinhala Medium', titleSi: '10 ශ්‍රේණිය ICT — සිංහල මාධ්‍ය', descEn: 'G.C.E. O/L ICT syllabus in Sinhala Medium with printed monthly book.', descSi: 'සා/පෙළ ICT විෂය නිර්දේශය, ප්‍රායෝගික සහ මුද්‍රිත පොත් නිවසටම.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
-        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Monday', daySi: 'සඳුදා', dateEn: 'Jan 4', dateSi: 'ජන 4', type: 'ict-en', teacher: 'deshan', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 10 ICT — English Medium', titleSi: '10 ශ්‍රේණිය ICT — English Medium', descEn: 'Complete G.C.E. O/L syllabus, practicals & monthly printed tute.', descSi: 'සම්පූර්ණ සා/පෙළ විෂය නිර්දේශය, ප්‍රායෝගික සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+        { dayEn: 'Wednesday', daySi: 'බදාදා', dateEn: 'Jan 6', dateSi: 'ජන 6', type: 'ict-si', teacher: 'deshan', badgeEn: 'ICT · Sinhala Medium', badgeSi: 'ICT · සිංහල මාධ්‍ය', titleEn: 'Grade 10 ICT — Sinhala Medium', titleSi: '10 ශ්‍රේණිය ICT — සිංහල මාධ්‍ය', descEn: 'G.C.E. O/L ICT syllabus in Sinhala Medium with printed monthly book.', descSi: 'සා/පෙළ ICT විෂය නිර්දේශය, ප්‍රායෝගික සහ මුද්‍රිත පොත් නිවසටම.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', teacher: 'deshan', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
       ],
     },
     g11: {
@@ -157,10 +157,10 @@
       waEn: "Hi! I'd like to join the Grade 11 (G.C.E. O/L) ICT, O/L Paper Class & AI batch starting 5th January.",
       waSi: 'ආයුබෝවන්! ජනවාරි 5 ආරම්භ වන 11 ශ්‍රේණිය (G.C.E. O/L) ICT, O/L Paper Class සහ AI පන්තියට එකතු වෙන්න කැමතියි.',
       items: [
-        { dayEn: 'Tuesday', daySi: 'අඟහරුවාදා', dateEn: 'Jan 5', dateSi: 'ජන 5', type: 'ict-en', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 11 ICT — English Medium', titleSi: '11 ශ්‍රේණිය ICT — English Medium', descEn: 'G.C.E. O/L Grade 11 syllabus, revision & monthly printed tute.', descSi: 'සා/පෙළ 11 ශ්‍රේණිය විෂය නිර්දේශය, පුනරීක්ෂණ සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
-        { dayEn: 'Thursday', daySi: 'බ්‍රහස්පතින්දා', dateEn: 'Jan 7', dateSi: 'ජන 7', type: 'ict-si', badgeEn: 'ICT · Sinhala Medium', badgeSi: 'ICT · සිංහල මාධ්‍ය', titleEn: 'Grade 11 ICT — Sinhala Medium', titleSi: '11 ශ්‍රේණිය ICT — සිංහල මාධ්‍ය', descEn: 'G.C.E. O/L Grade 11 ICT in Sinhala Medium with printed tute.', descSi: 'සා/පෙළ 11 ශ්‍රේණිය ICT පාඩම්, ප්‍රායෝගික සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
-        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
-        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Starts after Term 1', dateSi: 'පළමු වාරයෙන් පසු', type: 'paper', badgeEn: 'G.C.E. O/L Paper Class', badgeSi: 'G.C.E. O/L Paper Class', titleEn: 'O/L Paper Class (Grade 11)', titleSi: 'G.C.E. O/L Paper Class (11 ශ්‍රේණිය)', descEn: 'Timed past-paper discussions, marking schemes & exam techniques (Starts after Term 1).', descSi: 'කාල සීමාවට අනුව ප්‍රශ්න පත්‍ර සාකච්ඡාව සහ විභාග උපක්‍රම (පළමු වාරයෙන් පසුව ආරම්භ වේ).', time: '8:00 – 10:00 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+        { dayEn: 'Tuesday', daySi: 'අඟහරුවාදා', dateEn: 'Jan 5', dateSi: 'ජන 5', type: 'ict-en', teacher: 'deshan', badgeEn: 'ICT · English Medium', badgeSi: 'ICT · English Medium', titleEn: 'Grade 11 ICT — English Medium', titleSi: '11 ශ්‍රේණිය ICT — English Medium', descEn: 'G.C.E. O/L Grade 11 syllabus, revision & monthly printed tute.', descSi: 'සා/පෙළ 11 ශ්‍රේණිය විෂය නිර්දේශය, පුනරීක්ෂණ සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+        { dayEn: 'Thursday', daySi: 'බ්‍රහස්පතින්දා', dateEn: 'Jan 7', dateSi: 'ජන 7', type: 'ict-si', teacher: 'deshan', badgeEn: 'ICT · Sinhala Medium', badgeSi: 'ICT · සිංහල මාධ්‍ය', titleEn: 'Grade 11 ICT — Sinhala Medium', titleSi: '11 ශ්‍රේණිය ICT — සිංහල මාධ්‍ය', descEn: 'G.C.E. O/L Grade 11 ICT in Sinhala Medium with printed tute.', descSi: 'සා/පෙළ 11 ශ්‍රේණිය ICT පාඩම්, ප්‍රායෝගික සහ මුද්‍රිත පොත්.', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Jan 8', dateSi: 'ජන 8', type: 'ai', teacher: 'deshan', badgeEn: 'AI Class', badgeSi: 'AI පන්තිය', titleEn: 'Grade 10–11 AI Class', titleSi: '10–11 ශ්‍රේණි AI පන්තිය', descEn: 'Smart AI study workflows, projects & prompt-engineering mastery.', descSi: 'බුද්ධිමත් AI පාඩම් ක්‍රම, ව්‍යාපෘති සහ prompt engineering පුහුණුව.', time: '7:00 – 8:30 PM', durEn: '1.5 Hours', durSi: 'පැය 1.5' },
+        { dayEn: 'Friday', daySi: 'සිකුරාදා', dateEn: 'Starts after Term 1', dateSi: 'පළමු වාරයෙන් පසු', type: 'paper', teacher: 'both', badgeEn: 'G.C.E. O/L Paper Class', badgeSi: 'G.C.E. O/L Paper Class', titleEn: 'O/L Paper Class (Grade 11)', titleSi: 'G.C.E. O/L Paper Class (11 ශ්‍රේණිය)', descEn: 'Timed past-paper discussions, marking schemes & exam techniques (Starts after Term 1).', descSi: 'කාල සීමාවට අනුව ප්‍රශ්න පත්‍ර සාකච්ඡාව සහ විභාග උපක්‍රම (පළමු වාරයෙන් පසුව ආරම්භ වේ).', time: '8:30 – 10:30 PM', durEn: '2 Hours', durSi: 'පැය 2' },
       ],
     },
   };
@@ -940,6 +940,16 @@
     const calIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
     const clockIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 
+    const renderTeacherBadge = (teacherKey) => {
+      if (teacherKey === 'deshan') {
+        return '<span class="tt-teacher-pill deshan"><span class="tt-t-dot deshan" aria-hidden="true">D</span><span>Deshan</span></span>';
+      }
+      if (teacherKey === 'theekshana') {
+        return '<span class="tt-teacher-pill theekshana"><span class="tt-t-dot theekshana" aria-hidden="true">T</span><span>Theekshana</span></span>';
+      }
+      return '<span class="tt-teacher-pill both"><span class="tt-t-dot both" aria-hidden="true"></span><span>Deshan &amp; Theekshana</span></span>';
+    };
+
     if (activeTimetableTab === 'all') {
       const daysHtml = TIMETABLE_MASTER_ROWS.map((row) => {
         const dayMain = isSi ? row.daySi : row.dayEn;
@@ -962,7 +972,10 @@
                 <span class="tt-med-pill ${slot.type}">${escapeHtml(med)}</span>
               </div>
               <h4 class="tt-tile-grade">${escapeHtml(title)}</h4>
-              ${noteBadge}
+              <div class="tt-tile-meta">
+                ${renderTeacherBadge(slot.teacher)}
+                ${noteBadge}
+              </div>
               <div class="tt-tile-time">
                 <span class="tt-tile-clock">${clockIcon}<strong>${escapeHtml(slot.time)}</strong></span>
                 <span class="tt-tile-dur">${escapeHtml(dur)}</span>
@@ -997,6 +1010,9 @@
           <span class="tt-legend-item ict-si"><i></i>${escapeHtml(dict.legendIctSi || 'ICT · Sinhala Medium')}</span>
           <span class="tt-legend-item ai"><i></i>${escapeHtml(dict.legendAi || 'AI Class')}</span>
           <span class="tt-legend-item paper"><i></i>${escapeHtml(dict.legendPaper || 'G.C.E. O/L Paper Class')}</span>
+          <span class="tt-legend-sep" aria-hidden="true"></span>
+          <span class="tt-legend-teacher"><span class="tt-t-dot deshan" aria-hidden="true">D</span>Deshan Wijayasundara</span>
+          <span class="tt-legend-teacher"><span class="tt-t-dot theekshana" aria-hidden="true">T</span>Theekshana Dunukara</span>
         </div>
         <div class="tt-days-stack">${daysHtml}</div>
         <div class="tt-footer-bar">
@@ -1050,6 +1066,7 @@
             <div class="tt-tile-chips">
               <span class="tt-subj-pill ${item.type}">${escapeHtml(subjTag)}</span>
               <span class="tt-med-pill ${item.type}">${escapeHtml(medTag)}</span>
+              ${renderTeacherBadge(item.teacher)}
             </div>
             <h4>${escapeHtml(title)}</h4>
             <p>${escapeHtml(desc)}</p>

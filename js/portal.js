@@ -324,8 +324,8 @@
         { id: 4, student_code: 'AFK-2026-003', role: 'student', full_name: 'Dineth Silva (Test)', parent_name: 'Chaminda Silva', email: 'pending@aiforkids.lk', phone: '0717778899', address: 'No. 7, Wakwella Road, Galle', district: 'Galle', grade_group: 'grade-6-7', batch_label: '2026 Batch 01', password: 'Student@123', is_active: true, certificate_term: '', certificate_code: '', certificate_issued_at: '', created_at: now },
       ],
       live_links: [
-        { grade_group: 'grade-6-7', meeting_url: '', session_label: 'Weekly Live Class — Grade 6–7', schedule_note: 'Wed 6:30 – 8:00 PM (AI) · Mon/Tue (ICT)', updated_at: now },
-        { grade_group: 'grade-8-9', meeting_url: '', session_label: 'Weekly Live Class — Grade 8–9', schedule_note: 'Wed 8:00 – 9:30 PM (AI) · Thu/Fri (ICT)', updated_at: now },
+        { grade_group: 'grade-6-7', meeting_url: '', session_label: 'Weekly Live Class — Grade 6–7', schedule_note: 'Fri 7:00 – 8:30 PM (AI) · Mon/Tue 7:00 – 8:30 PM (ICT)', updated_at: now },
+        { grade_group: 'grade-8-9', meeting_url: '', session_label: 'Weekly Live Class — Grade 8–9', schedule_note: 'Mon 7:00 – 8:30 PM (AI) · Wed/Thu 7:00 – 8:30 PM (ICT)', updated_at: now },
       ],
       payments: {
         '2:month-01': { status: 'paid', amount_note: 'Verified test receipt', paid_at: now, delivery_status: 'preparing', updated_at: now },

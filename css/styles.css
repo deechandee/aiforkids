@@ -4487,6 +4487,72 @@ body.site-mirrored > .floating-wa {
 .tt-legend-item.ai i     { background: #7C3AED; }
 .tt-legend-item.paper i  { background: #0F766E; }
 
+.tt-legend-sep {
+  width: 1px;
+  height: 22px;
+  background: rgba(23, 0, 68, 0.14);
+  align-self: center;
+}
+
+.tt-legend-teacher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 0, 68, 0.1);
+  color: var(--brand-navy);
+  font-weight: 700;
+}
+
+.tt-tile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.tt-teacher-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 0, 68, 0.12);
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--brand-navy);
+  box-shadow: 0 2px 6px rgba(23, 0, 68, 0.04);
+}
+
+.tt-t-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.tt-t-dot.deshan {
+  background: #DC2626;
+}
+
+.tt-t-dot.theekshana {
+  background: #0655CB;
+}
+
+.tt-t-dot.both {
+  background: linear-gradient(135deg, #DC2626 0% 50%, #0655CB 50% 100%);
+}
+
 /* Master 5-Day Bento Stack */
 .tt-days-stack {
   display: flex;
