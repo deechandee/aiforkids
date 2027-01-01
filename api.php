@@ -37,9 +37,13 @@ const DEFAULT_MONTHS = [
 
 const ACTIVITY_BOOKS = [
     [
+        'id' => 'ai-m01-g6-7',
         'month_key' => 'month-01',
         'grade_group' => 'grade-6-7',
+        'grade_num' => null,
+        'medium' => 'both',
         'subject' => 'ai',
+        'short_label' => 'AI · Gr 6–7',
         'title_en' => 'Month 01 AI Activity Book · Prompt Pro (Grade 6–7)',
         'title_si' => 'මාසය 01 AI Activity Book · Prompt Pro (Grade 6–7)',
         'cover' => 'assets/optimized/book-grade-6-7.webp',
@@ -48,9 +52,13 @@ const ACTIVITY_BOOKS = [
         'pages' => 41,
     ],
     [
+        'id' => 'ai-m01-g8-9',
         'month_key' => 'month-01',
         'grade_group' => 'grade-8-9',
+        'grade_num' => null,
+        'medium' => 'both',
         'subject' => 'ai',
+        'short_label' => 'AI · Gr 8–9',
         'title_en' => 'Month 01 AI Activity Book · Prompt Pro (Grade 8–9)',
         'title_si' => 'මාසය 01 AI Activity Book · Prompt Pro (Grade 8–9)',
         'cover' => 'assets/optimized/book-grade-8-9.webp',
@@ -59,39 +67,206 @@ const ACTIVITY_BOOKS = [
         'pages' => 41,
     ],
     [
+        'id' => 'ict-m01-g6-en',
         'month_key' => 'month-01',
         'grade_group' => 'grade-6-7',
+        'grade_num' => 6,
+        'medium' => 'en',
         'subject' => 'ict',
-        'title_en' => 'Month 01 ICT Activity Book · Grade 6–7 (Demo Preview)',
-        'title_si' => 'මාසය 01 ICT Activity Book · Grade 6–7 (Demo Preview)',
-        'cover' => 'assets/optimized/book-ict-grade-6-7.webp',
-        'filename' => 'ict-month-01-grade-6-7.pdf',
-        'download_name' => 'ICT_and_AI_Month01_ICT_Activity_Book_Grade_6-7.pdf',
-        'pages' => 32,
+        'short_label' => 'ICT · Gr 6 (EN)',
+        'title_en' => 'Grade 06 ICT · Month 01 Activity Book (English Medium)',
+        'title_si' => '6 ශ්‍රේණිය ICT · මාසය 01 ක්‍රියාකාරකම් පොත (English Medium)',
+        'cover' => 'assets/optimized/book-ict-grade-6-en.webp',
+        'filename' => 'ict-month-01-grade-6-en.pdf',
+        'download_name' => 'Grade_6_ICT_Month_01_Activity_Book_English_Medium.pdf',
+        'pages' => 17,
     ],
     [
+        'id' => 'ict-m01-g6-si',
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-6-7',
+        'grade_num' => 6,
+        'medium' => 'si',
+        'subject' => 'ict',
+        'short_label' => 'ICT · Gr 6 (සිං)',
+        'title_en' => 'Grade 06 ICT · Month 01 Activity Book (Sinhala Medium)',
+        'title_si' => '6 ශ්‍රේණිය ICT · මාසය 01 ක්‍රියාකාරකම් පොත (සිංහල මාධ්‍ය)',
+        'cover' => 'assets/optimized/book-ict-grade-6-si.webp',
+        'filename' => 'ict-month-01-grade-6-si.pdf',
+        'download_name' => 'Grade_6_ICT_Month_01_Activity_Book_Sinhala_Medium.pdf',
+        'pages' => 17,
+    ],
+    [
+        'id' => 'ict-m01-g7-en',
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-6-7',
+        'grade_num' => 7,
+        'medium' => 'en',
+        'subject' => 'ict',
+        'short_label' => 'ICT · Gr 7 (EN)',
+        'title_en' => 'Grade 07 ICT · Month 01 Activity Book (English Medium)',
+        'title_si' => '7 ශ්‍රේණිය ICT · මාසය 01 ක්‍රියාකාරකම් පොත (English Medium)',
+        'cover' => 'assets/optimized/book-ict-grade-7-en.webp',
+        'filename' => 'ict-month-01-grade-7-en.pdf',
+        'download_name' => 'Grade_7_ICT_Month_01_Activity_Book_English_Medium.pdf',
+        'pages' => 10,
+    ],
+    [
+        'id' => 'ict-m01-g7-si',
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-6-7',
+        'grade_num' => 7,
+        'medium' => 'si',
+        'subject' => 'ict',
+        'short_label' => 'ICT · Gr 7 (සිං)',
+        'title_en' => 'Grade 07 ICT · Month 01 Activity Book (Sinhala Medium)',
+        'title_si' => '7 ශ්‍රේණිය ICT · මාසය 01 ක්‍රියාකාරකම් පොත (සිංහල මාධ්‍ය)',
+        'cover' => 'assets/optimized/book-ict-grade-7-si.webp',
+        'filename' => 'ict-month-01-grade-7-si.pdf',
+        'download_name' => 'Grade_7_ICT_Month_01_Activity_Book_Sinhala_Medium.pdf',
+        'pages' => 10,
+    ],
+    [
+        'id' => 'ict-m01-g8-en',
         'month_key' => 'month-01',
         'grade_group' => 'grade-8-9',
+        'grade_num' => 8,
+        'medium' => 'en',
         'subject' => 'ict',
-        'title_en' => 'Month 01 ICT Activity Book · Grade 8–9 (Demo Preview)',
-        'title_si' => 'මාසය 01 ICT Activity Book · Grade 8–9 (Demo Preview)',
-        'cover' => 'assets/optimized/book-ict-grade-8-9.webp',
-        'filename' => 'ict-month-01-grade-8-9.pdf',
-        'download_name' => 'ICT_and_AI_Month01_ICT_Activity_Book_Grade_8-9.pdf',
-        'pages' => 32,
+        'short_label' => 'ICT · Gr 8 (EN)',
+        'title_en' => 'Grade 08 ICT · Month 01 Activity Book (English Medium)',
+        'title_si' => '8 ශ්‍රේණිය ICT · මාසය 01 ක්‍රියාකාරකම් පොත (English Medium)',
+        'cover' => 'assets/optimized/book-ict-grade-8-en.webp',
+        'filename' => 'ict-month-01-grade-8-en.pdf',
+        'download_name' => 'Grade_8_ICT_Month_01_Activity_Book_English_Medium.pdf',
+        'pages' => 13,
     ],
     [
+        'id' => 'ict-m01-g8-si',
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-8-9',
+        'grade_num' => 8,
+        'medium' => 'si',
+        'subject' => 'ict',
+        'short_label' => 'ICT · Gr 8 (සිං)',
+        'title_en' => 'Grade 08 ICT · Month 01 Activity Book (Sinhala Medium)',
+        'title_si' => '8 ශ්‍රේණිය ICT · මාසය 01 ක්‍රියාකාරකම් පොත (සිංහල මාධ්‍ය)',
+        'cover' => 'assets/optimized/book-ict-grade-8-si.webp',
+        'filename' => 'ict-month-01-grade-8-si.pdf',
+        'download_name' => 'Grade_8_ICT_Month_01_Activity_Book_Sinhala_Medium.pdf',
+        'pages' => 13,
+    ],
+    [
+        'id' => 'ict-m01-g9-en',
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-8-9',
+        'grade_num' => 9,
+        'medium' => 'en',
+        'subject' => 'ict',
+        'short_label' => 'ICT · Gr 9 (EN)',
+        'title_en' => 'Grade 09 ICT · Month 01 Activity Book (English Medium)',
+        'title_si' => '9 ශ්‍රේණිය ICT · මාසය 01 ක්‍රියාකාරකම් පොත (English Medium)',
+        'cover' => 'assets/optimized/book-ict-grade-9-en.webp',
+        'filename' => 'ict-month-01-grade-9-en.pdf',
+        'download_name' => 'Grade_9_ICT_Month_01_Activity_Book_English_Medium.pdf',
+        'pages' => 14,
+    ],
+    [
+        'id' => 'ict-m01-g9-si',
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-8-9',
+        'grade_num' => 9,
+        'medium' => 'si',
+        'subject' => 'ict',
+        'short_label' => 'ICT · Gr 9 (සිං)',
+        'title_en' => 'Grade 09 ICT · Month 01 Activity Book (Sinhala Medium)',
+        'title_si' => '9 ශ්‍රේණිය ICT · මාසය 01 ක්‍රියාකාරකම් පොත (සිංහල මාධ්‍ය)',
+        'cover' => 'assets/optimized/book-ict-grade-9-si.webp',
+        'filename' => 'ict-month-01-grade-9-si.pdf',
+        'download_name' => 'Grade_9_ICT_Month_01_Activity_Book_Sinhala_Medium.pdf',
+        'pages' => 14,
+    ],
+    [
+        'id' => 'ict-m01-g10-en',
         'month_key' => 'month-01',
         'grade_group' => 'grade-10-11',
+        'grade_num' => 10,
+        'medium' => 'en',
         'subject' => 'ict',
-        'title_en' => 'Month 01 G.C.E. O/L ICT & AI Book · Grade 10–11 (Demo Preview)',
-        'title_si' => 'මාසය 01 G.C.E. O/L ICT & AI පොත · Grade 10–11 (Demo Preview)',
-        'cover' => 'assets/optimized/book-ict-grade-8-9.webp',
-        'filename' => 'ol-month-01-grade-10-11.pdf',
-        'download_name' => 'ICT_and_AI_Month01_OL_Activity_Book_Grade_10-11.pdf',
-        'pages' => 36,
+        'short_label' => 'ICT · Gr 10 (EN)',
+        'title_en' => 'Grade 10 G.C.E. O/L ICT · Month 01 Activity Book (English Medium)',
+        'title_si' => '10 ශ්‍රේණිය O/L ICT · මාසය 01 ක්‍රියාකාරකම් පොත (English Medium)',
+        'cover' => 'assets/optimized/book-ict-grade-10-en.webp',
+        'filename' => 'ict-month-01-grade-10-en.pdf',
+        'download_name' => 'Grade_10_ICT_Month_01_Activity_Book_English_Medium.pdf',
+        'pages' => 18,
+    ],
+    [
+        'id' => 'ict-m01-g10-si',
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-10-11',
+        'grade_num' => 10,
+        'medium' => 'si',
+        'subject' => 'ict',
+        'short_label' => 'ICT · Gr 10 (සිං)',
+        'title_en' => 'Grade 10 G.C.E. O/L ICT · Month 01 Activity Book (Sinhala Medium)',
+        'title_si' => '10 ශ්‍රේණිය O/L ICT · මාසය 01 ක්‍රියාකාරකම් පොත (සිංහල මාධ්‍ය)',
+        'cover' => 'assets/optimized/book-ict-grade-10-si.webp',
+        'filename' => 'ict-month-01-grade-10-si.pdf',
+        'download_name' => 'Grade_10_ICT_Month_01_Activity_Book_Sinhala_Medium.pdf',
+        'pages' => 19,
+    ],
+    [
+        'id' => 'ict-m01-g11-en',
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-10-11',
+        'grade_num' => 11,
+        'medium' => 'en',
+        'subject' => 'ict',
+        'short_label' => 'ICT · Gr 11 (EN)',
+        'title_en' => 'Grade 11 G.C.E. O/L ICT · Month 01 Activity Book (English Medium)',
+        'title_si' => '11 ශ්‍රේණිය O/L ICT · මාසය 01 ක්‍රියාකාරකම් පොත (English Medium)',
+        'cover' => 'assets/optimized/book-ict-grade-11-en.webp',
+        'filename' => 'ict-month-01-grade-11-en.pdf',
+        'download_name' => 'Grade_11_ICT_Month_01_Activity_Book_English_Medium.pdf',
+        'pages' => 12,
+    ],
+    [
+        'id' => 'ict-m01-g11-si',
+        'month_key' => 'month-01',
+        'grade_group' => 'grade-10-11',
+        'grade_num' => 11,
+        'medium' => 'si',
+        'subject' => 'ict',
+        'short_label' => 'ICT · Gr 11 (සිං)',
+        'title_en' => 'Grade 11 G.C.E. O/L ICT · Month 01 Activity Book (Sinhala Medium)',
+        'title_si' => '11 ශ්‍රේණිය O/L ICT · මාසය 01 ක්‍රියාකාරකම් පොත (සිංහල මාධ්‍ය)',
+        'cover' => 'assets/optimized/book-ict-grade-11-si.webp',
+        'filename' => 'ict-month-01-grade-11-si.pdf',
+        'download_name' => 'Grade_11_ICT_Month_01_Activity_Book_Sinhala_Medium.pdf',
+        'pages' => 12,
     ],
 ];
+
+function student_matches_book(array $u, array $b): bool {
+    if (($u['role'] ?? '') === 'admin') return true;
+    $grade = $u['grade_group'] ?? 'unassigned';
+    if ($grade !== 'unassigned' && $b['grade_group'] !== $grade) return false;
+    $batch = (string)($u['batch_label'] ?? '');
+    $bGrade = $b['grade_num'] ?? null;
+    if ($bGrade !== null && preg_match('/\bgrade\s*(6|7|8|9|10|11)\b/i', $batch, $gm)) {
+        if ((int)$gm[1] !== (int)$bGrade) return false;
+    }
+    $bMed = $b['medium'] ?? 'both';
+    if ($bMed !== 'both') {
+        if (preg_match('/\(\s*(en|english)\s*\)|\benglish\s*medium\b/i', $batch)) {
+            if ($bMed !== 'en') return false;
+        } elseif (preg_match('/\(\s*(si|sin|sinhala)\s*\)|\bsinhala\s*medium\b/i', $batch)) {
+            if ($bMed !== 'si') return false;
+        }
+    }
+    return true;
+}
 
 function utc_now(): string {
     return gmdate('Y-m-d\TH:i:s\Z');
@@ -925,6 +1100,7 @@ try {
 
         if ($path === '/api/books/download') {
             $u = require_auth($pdo);
+            $bookId = trim((string)($_GET['id'] ?? ''));
             $monthKey = trim((string)($_GET['month'] ?? 'month-01'));
             $reqGrade = trim((string)($_GET['grade'] ?? ''));
             $subject = strtolower(trim((string)($_GET['subject'] ?? 'ai')));
@@ -932,17 +1108,29 @@ try {
             $grade = $u['role'] === 'admin' ? ($reqGrade ?: 'grade-6-7') : $u['grade_group'];
 
             $book = null;
-            foreach (ACTIVITY_BOOKS as $b) {
-                if ($b['month_key'] === $monthKey && $b['grade_group'] === $grade && ($b['subject'] ?? 'ai') === $subject) {
-                    $book = $b;
-                    break;
+            if ($bookId !== '') {
+                foreach (ACTIVITY_BOOKS as $b) {
+                    if (($b['id'] ?? '') === $bookId) {
+                        $book = $b;
+                        break;
+                    }
+                }
+            } else {
+                foreach (ACTIVITY_BOOKS as $b) {
+                    if ($b['month_key'] === $monthKey && $b['grade_group'] === $grade && ($b['subject'] ?? 'ai') === $subject) {
+                        $book = $b;
+                        break;
+                    }
                 }
             }
             if (!$book) send_json(404, ['error' => 'Activity book not found for this grade, subject, and month.']);
+            if ($u['role'] !== 'admin' && $grade !== 'unassigned' && $book['grade_group'] !== $grade) {
+                send_json(403, ['error' => 'This activity book belongs to another grade group.']);
+            }
 
-            if ($u['role'] !== 'admin') {
+            if ($u['role'] !== 'admin' && $book['month_key'] !== 'month-01') {
                 $stmt = $pdo->prepare('SELECT status FROM payments WHERE student_id = ? AND month_key = ?');
-                $stmt->execute([$u['id'], $monthKey]);
+                $stmt->execute([$u['id'], $book['month_key']]);
                 $st = $stmt->fetchColumn() ?: 'unpaid';
                 if ($st !== 'paid') {
                     send_json(403, ['error' => 'Please complete your monthly fee payment to unlock the Activity Book PDF.']);
@@ -1144,17 +1332,21 @@ try {
 
             $booksOut = [];
             foreach (ACTIVITY_BOOKS as $b) {
-                if ($grade !== 'unassigned' && $b['grade_group'] !== $grade && $u['role'] !== 'admin') continue;
+                if (!student_matches_book($u, $b)) continue;
                 $pi = $payMap[$b['month_key']] ?? null;
                 $pSt = $pi['status'] ?? 'unpaid';
-                $unlocked = ($pSt === 'paid') || ($u['role'] === 'admin');
+                $unlocked = ($b['month_key'] === 'month-01') || ($pSt === 'paid') || ($u['role'] === 'admin');
                 $fp = BOOKS_DIR . '/' . $b['filename'];
                 $available = is_file($fp);
                 $sizeMb = $available ? round(filesize($fp) / (1024 * 1024), 1) : 0;
                 $subj = $b['subject'] ?? 'ai';
                 $booksOut[] = [
+                    'id' => $b['id'],
                     'month_key' => $b['month_key'],
                     'grade_group' => $b['grade_group'],
+                    'grade_num' => $b['grade_num'],
+                    'medium' => $b['medium'],
+                    'short_label' => $b['short_label'],
                     'subject' => $subj,
                     'title_en' => $b['title_en'],
                     'title_si' => $b['title_si'],
@@ -1165,7 +1357,7 @@ try {
                     'payment_status' => $pSt,
                     'delivery_status' => $pi['delivery_status'] ?? ($pSt === 'paid' ? 'preparing' : 'not_sent'),
                     'locked' => !$unlocked,
-                    'download_url' => ($unlocked && $available) ? "/api/books/download?month={$b['month_key']}&grade={$b['grade_group']}&subject={$subj}" : null,
+                    'download_url' => ($unlocked && $available) ? "/api/books/download?id={$b['id']}" : null,
                 ];
             }
 
@@ -1350,14 +1542,18 @@ try {
                 $avail = is_file($fp);
                 $subj = $b['subject'] ?? 'ai';
                 $booksAdmin[] = [
+                    'id' => $b['id'],
                     'month_key' => $b['month_key'],
                     'grade_group' => $b['grade_group'],
+                    'grade_num' => $b['grade_num'],
+                    'medium' => $b['medium'],
+                    'short_label' => $b['short_label'],
                     'subject' => $subj,
                     'title_en' => $b['title_en'],
                     'pages' => $b['pages'],
                     'available' => $avail,
                     'size_mb' => $avail ? round(filesize($fp) / (1024 * 1024), 1) : 0,
-                    'download_url' => $avail ? "/api/books/download?month={$b['month_key']}&grade={$b['grade_group']}&subject={$subj}" : null,
+                    'download_url' => $avail ? "/api/books/download?id={$b['id']}" : null,
                 ];
             }
 

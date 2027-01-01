@@ -1147,8 +1147,9 @@
           var title = state.lang === 'si' ? (b.title_si || b.title_en) : b.title_en;
           var subj = String(b.subject || 'ai').toLowerCase();
           var isAvail = b.available !== false;
+          var medTag = b.medium === 'en' ? 'English Medium' : (b.medium === 'si' ? (state.lang === 'si' ? 'සිංහල මාධ්‍ය' : 'Sinhala Medium') : (state.lang === 'si' ? 'දෙභාෂා' : 'Bilingual'));
           var metaTxt = isAvail
-            ? (b.pages + (state.lang === 'si' ? ' පිටු · A4 දෙභාෂා PDF' : ' pages · A4 Bilingual PDF') + (b.size_mb ? ' · ' + b.size_mb + ' MB' : ''))
+            ? (b.pages + (state.lang === 'si' ? ' පිටු · A4 PDF · ' : ' pages · A4 PDF · ') + medTag + (b.size_mb ? ' · ' + b.size_mb + ' MB' : ''))
             : (state.lang === 'si' ? 'Demo Cover · PDF එක ඉක්මනින් upload කෙරේ' : 'Demo Cover · ICT PDF uploading soon');
           if (b.locked) {
             return (
@@ -1186,6 +1187,10 @@
             dlAction = '<a class="btn btn-navy btn-sm" href="' + esc(b.download_url) + '">' + (state.lang === 'si' ? 'PDF බාගන්න ↓' : 'Download PDF ↓') + '</a>';
           }
 
+          var delivText = (b.payment_status === 'paid')
+            ? deliveryLabel(b.delivery_status)
+            : (state.lang === 'si' ? 'මාසය 01 නොමිලේ PDF බාගත කරගන්න · මුද්‍රිත පොත් ගෙවූ පසු නිවසටම' : 'Month 01 Free PDF Download · Printed copy delivered after monthly payment');
+
           return (
             '<article class="book-portal-card">' +
               '<div class="book-portal-cover">' +
@@ -1198,7 +1203,7 @@
                 '</div>' +
                 '<h3>' + esc(title) + '</h3>' +
                 '<div class="book-portal-meta">' + esc(metaTxt) + '</div>' +
-                '<div class="book-delivery-pill">' + esc(deliveryLabel(b.delivery_status)) + '</div>' +
+                '<div class="book-delivery-pill">' + esc(delivText) + '</div>' +
                 '<div class="book-portal-actions">' + dlAction + '</div>' +
               '</div>' +
             '</article>'
@@ -1751,12 +1756,13 @@
           '<div class="admin-books-links">' +
           monthBooks.map(function (b) {
             var sTag = subjectLabel(b.subject);
+            var bLbl = b.short_label || (sTag + ' · ' + gradeLabel(b.grade_group));
             if (!b.available || !b.download_url) {
-              return '<span class="meta-pill ' + subjectTone(b.subject) + '">' + esc(sTag) + ' · ' + esc(gradeLabel(b.grade_group)) + ' (Demo Cover · Upload PDF)</span>';
+              return '<span class="meta-pill ' + subjectTone(b.subject) + '">' + esc(bLbl) + ' (Upload PDF)</span>';
             }
             return useStaticMode
-              ? '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(sTag) + ' · ' + esc(gradeLabel(b.grade_group)) + ' · ' + b.pages + 'p PDF</span>'
-              : '<a class="btn-mini" href="' + esc(b.download_url) + '">↓ ' + esc(sTag) + ' · ' + esc(gradeLabel(b.grade_group)) + ' PDF (' + b.size_mb + ' MB)</a>';
+              ? '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(bLbl) + ' · ' + b.pages + 'p PDF</span>'
+              : '<a class="btn-mini" href="' + esc(b.download_url) + '">↓ ' + esc(bLbl) + ' (' + b.size_mb + ' MB)</a>';
           }).join('') +
           '</div>';
       } else {
