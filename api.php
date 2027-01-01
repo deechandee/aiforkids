@@ -1332,18 +1332,23 @@ try {
                 $payMap[$p['month_key']] = $p;
             }
 
+            $grade = $u['grade_group'];
+            $isOlGrade = in_array($grade, ['grade-10', 'grade-11', 'grade-10-11'], true);
+
             $paymentsList = [];
             foreach ($months as $m) {
                 $mk = $m['month_key'];
                 $pi = $payMap[$mk] ?? null;
                 $st = $pi['status'] ?? 'unpaid';
+                $isFreeCard = ($isOlGrade && $mk === 'month-01' && $st !== 'paid');
                 $hasSlip = !empty($pi['slip_path']);
                 $paymentsList[] = [
                     'month_key' => $mk,
                     'label_en' => $m['label_en'],
                     'label_si' => $m['label_si'],
-                    'status' => $st,
-                    'amount_note' => $pi['amount_note'] ?? '',
+                    'status' => $isFreeCard ? 'free_card' : $st,
+                    'is_free_card' => $isFreeCard,
+                    'amount_note' => $isFreeCard ? 'Free Card for January (G.C.E. O/L Offer)' : ($pi['amount_note'] ?? ''),
                     'paid_at' => $pi['paid_at'] ?? '',
                     'delivery_status' => $pi['delivery_status'] ?? ($st === 'paid' ? 'preparing' : 'not_sent'),
                     'has_slip' => $hasSlip,
@@ -1353,7 +1358,6 @@ try {
                 ];
             }
 
-            $grade = $u['grade_group'];
             $aiGroup = ai_group_for_grade($grade);
             $recStmt = $pdo->prepare("
                 SELECT r.*, m.label_en AS month_label_en, m.label_si AS month_label_si, m.sort_order
@@ -1367,7 +1371,8 @@ try {
             $recordingsOut = [];
             foreach ($recStmt->fetchAll() as $r) {
                 $pSt = $payMap[$r['month_key']]['status'] ?? 'unpaid';
-                $unlocked = ($pSt === 'paid') || ($u['role'] === 'admin');
+                $isJanFreeOl = ($isOlGrade && $r['month_key'] === 'month-01');
+                $unlocked = ($pSt === 'paid') || $isJanFreeOl || ($u['role'] === 'admin');
                 $recordingsOut[] = [
                     'id' => (int)$r['id'],
                     'title' => $r['title'],
@@ -1379,8 +1384,8 @@ try {
                     'month_label_si' => $r['month_label_si'],
                     'week_label' => $r['week_label'],
                     'recorded_date' => $r['recorded_date'],
-                    'is_free' => false,
-                    'payment_status' => $pSt,
+                    'is_free' => $isJanFreeOl,
+                    'payment_status' => $isJanFreeOl && $pSt !== 'paid' ? 'free_card' : $pSt,
                     'locked' => !$unlocked,
                     'youtube_id' => $unlocked ? $r['youtube_id'] : null,
                     'youtube_url' => null,
@@ -1411,7 +1416,7 @@ try {
                     'pages' => $b['pages'],
                     'available' => $available,
                     'size_mb' => $sizeMb,
-                    'payment_status' => $pSt,
+                    'payment_status' => ($isOlGrade && $b['month_key'] === 'month-01' && $pSt !== 'paid') ? 'free_card' : $pSt,
                     'delivery_status' => $pi['delivery_status'] ?? ($pSt === 'paid' ? 'preparing' : 'not_sent'),
                     'locked' => !$unlocked,
                     'download_url' => ($unlocked && $available) ? "/api/books/download?id={$b['id']}" : null,
@@ -1460,7 +1465,8 @@ try {
                 foreach ($payMap as $pv) {
                     if (($pv['status'] ?? '') === 'paid') { $hasPaidAny = true; break; }
                 }
-                $isUnlocked = $hasPaidAny || ($u['role'] === 'admin');
+                $isUnlocked = $hasPaidAny || $isOlGrade || ($u['role'] === 'admin');
+                $isFreeCardLive = ($isOlGrade && !$hasPaidAny);
                 $targetGrades = array_values(array_unique(array_filter([$grade, $aiGroup], fn($g) => $g !== 'unassigned')));
                 foreach ($targetGrades as $tg) {
                     $llStmt = $pdo->prepare('SELECT * FROM live_links WHERE grade_group = ?');
@@ -1475,6 +1481,7 @@ try {
                             'has_link' => !empty($lrow['meeting_url']),
                             'unlocked' => $isUnlocked,
                             'locked' => !$isUnlocked,
+                            'is_free_card' => $isFreeCardLive,
                             'meeting_url' => $isUnlocked ? ($lrow['meeting_url'] ?: null) : null,
                             'updated_at' => $lrow['updated_at'],
                         ];

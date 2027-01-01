@@ -1062,7 +1062,11 @@
                   '<p>' + (state.lang === 'si' ? 'පන්තිය ආරම්භ වීමට පෙර Zoom / Meet link එක මෙහි දිස්වේ · ' : 'Your Zoom / Meet link will appear here before class starts · ') + esc(lc.schedule_note || '') + '</p>' +
                 '</div>' +
               '</div>' +
-              '<span class="meta-pill teal">' + (state.lang === 'si' ? 'විවෘතයි' : 'Paid Access Ready') + '</span>' +
+              '<span class="meta-pill ' + (lc.is_free_card ? 'paid' : 'teal') + '">' +
+                (lc.is_free_card
+                  ? (state.lang === 'si' ? '✓ ජනවාරි නොමිලේ Card' : '✓ Free Card · January')
+                  : (state.lang === 'si' ? 'විවෘතයි' : 'Paid Access Ready')) +
+              '</span>' +
             '</div>'
           );
         }).join('');
@@ -1096,8 +1100,12 @@
 
     $('stu-payments-grid').innerHTML = d.payments.map(function (p) {
       var st = p.status || 'unpaid';
+      var isFreeCard = (st === 'free_card' || p.is_free_card);
+      var cardStatusClass = isFreeCard ? 'paid' : st;
       var actionBtn = '';
-      if (st === 'unpaid') {
+      if (isFreeCard) {
+        actionBtn = '';
+      } else if (st === 'unpaid') {
         actionBtn = '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="' + esc(p.month_key) + '">' +
           (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න' : 'Confirm Payment') + '</button>';
       } else if (st === 'pending') {
@@ -1105,21 +1113,26 @@
           (state.lang === 'si' ? 'WhatsApp Slip යවන්න' : 'Send Slip') + '</button>';
       }
 
+      var badgeText = isFreeCard
+        ? (state.lang === 'si' ? '✓ ජනවාරි නොමිලේ Card' : '✓ Free Card · January')
+        : statusLabel(st);
       var noteHtml = '';
-      if (st === 'paid' && p.paid_at) {
+      if (isFreeCard) {
+        noteHtml = '<div class="pay-month-note">' + (state.lang === 'si' ? 'G.C.E. O/L ජනවාරි නොමිලේ ප්‍රවේශය — සජීවී පන්ති සහ PDF විවෘතයි' : 'Free Card for January — Live Classes & Activity Book PDF Active') + '</div>';
+      } else if (st === 'paid' && p.paid_at) {
         noteHtml = '<div class="pay-month-note">' + (state.lang === 'si' ? 'තහවුරු කළා: ' : 'Paid: ') + esc(p.paid_at.slice(0, 10)) + '</div>';
       } else if (p.amount_note) {
         noteHtml = '<div class="pay-month-note">' + esc(p.amount_note) + '</div>';
       }
-      var slipBadge = (p.has_slip && p.slip_url)
+      var slipBadge = (!isFreeCard && p.has_slip && p.slip_url)
         ? '<div><a class="slip-link-pill" href="' + esc(p.slip_url) + '" target="_blank" rel="noopener noreferrer">📎 ' + (state.lang === 'si' ? 'Slip බලන්න' : 'View Uploaded Slip') + '</a></div>'
         : '';
 
       return (
-        '<div class="pay-month-card status-' + esc(st) + '">' +
+        '<div class="pay-month-card status-' + esc(cardStatusClass) + '">' +
           '<div>' +
             '<div class="pay-month-title">' + esc(monthLabel(p)) + '</div>' +
-            '<div style="margin-top:6px;"><span class="meta-pill ' + esc(st) + '">' + esc(statusLabel(st)) + '</span></div>' +
+            '<div style="margin-top:6px;"><span class="meta-pill ' + esc(cardStatusClass) + '">' + esc(badgeText) + '</span></div>' +
             noteHtml +
             slipBadge +
           '</div>' +
@@ -1208,7 +1221,9 @@
 
           var delivText = (b.payment_status === 'paid')
             ? deliveryLabel(b.delivery_status)
-            : (state.lang === 'si' ? 'මාසය 01 නොමිලේ PDF බාගත කරගන්න · මුද්‍රිත පොත් ගෙවූ පසු නිවසටම' : 'Month 01 Free PDF Download · Printed copy delivered after monthly payment');
+            : (b.payment_status === 'free_card'
+                ? (state.lang === 'si' ? '✓ ජනවාරි නොමිලේ Card · Activity Book PDF දැන්ම බාගන්න' : '✓ Free Card for January · Download your Activity Book PDF')
+                : (state.lang === 'si' ? 'මාසය 01 නොමිලේ PDF බාගත කරගන්න · මුද්‍රිත පොත් ගෙවූ පසු නිවසටම' : 'Month 01 Free PDF Download · Printed copy delivered after monthly payment'));
 
           return (
             '<article class="book-portal-card">' +
