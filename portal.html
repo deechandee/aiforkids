@@ -19,7 +19,7 @@
   />
 
   <link rel="stylesheet" href="css/styles.css?v=20261225" />
-  <link rel="stylesheet" href="css/portal.css?v=20261222" />
+  <link rel="stylesheet" href="css/portal.css?v=20270101d" />
 </head>
 <body data-page="portal">
   <!-- Subtle Ambient Background -->
@@ -300,6 +300,27 @@
         <!-- Term Certificate Card (shown once Admin issues certificate) -->
         <div id="stu-certificate-card" class="cert-banner hidden"></div>
 
+        <!-- Featured ICT & AI Activity Books Download Showcase -->
+        <div class="portal-card books-showcase-card" style="margin-bottom:18px;">
+          <div class="portal-card-head books-showcase-head">
+            <div class="books-head-lead">
+              <span class="books-head-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  <path d="M9 10h6"/>
+                  <path d="M9 6h6"/>
+                </svg>
+              </span>
+              <div>
+                <h2 data-p-i18n="stuBooksTitle">ICT &amp; AI Activity Books</h2>
+                <p data-p-i18n="stuBooksSub">Download your print-ready A4 Activity Book PDFs directly below. Printed A4 copies are delivered FREE to paid students.</p>
+              </div>
+            </div>
+            <div id="stu-books-count-pill" class="books-ready-pill hidden"></div>
+          </div>
+          <div id="stu-books-grid" class="books-portal-grid"></div>
+        </div>
+
         <div class="portal-card" style="margin-bottom:18px;">
           <div class="portal-card-head">
             <div>
@@ -308,16 +329,6 @@
             </div>
           </div>
           <div id="stu-payments-grid" class="pay-months-grid"></div>
-        </div>
-
-        <div class="portal-card" style="margin-bottom:18px;">
-          <div class="portal-card-head">
-            <div>
-              <h2 data-p-i18n="stuBooksTitle">ICT &amp; AI Activity Books (PDF + Free Home Delivery)</h2>
-              <p data-p-i18n="stuBooksSub">Both ICT and AI monthly printed A4 books are included FREE in your Rs. 2,500/- fee. Once Paid, download PDFs here and receive printed books free at home.</p>
-            </div>
-          </div>
-          <div id="stu-books-grid" class="books-portal-grid"></div>
         </div>
 
         <div class="portal-card" style="margin-bottom:18px;">
@@ -1165,6 +1176,6 @@
   <script src="js/config.js?v=20261225" defer></script>
   <script src="js/i18n.js?v=20261225" defer></script>
   <script src="js/main.js?v=20261225" defer></script>
-  <script src="js/portal.js?v=20270101c" defer></script>
+  <script src="js/portal.js?v=20270101d" defer></script>
 </body>
 </html>

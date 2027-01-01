@@ -43,8 +43,8 @@
       waHelp: 'WhatsApp Teachers',
       stuPayTitle: 'Monthly Class Payments (ICT + AI · Rs. 2,500/-)',
       stuPaySub: 'One Rs. 2,500/- monthly fee covers BOTH ICT & AI. Once marked Paid, all ICT & AI recordings and Activity Books unlock automatically.',
-      stuBooksTitle: 'ICT & AI Activity Books (PDF + Free Home Delivery)',
-      stuBooksSub: 'Both ICT and AI monthly printed A4 books are included FREE in your Rs. 2,500/- fee. Once Paid, download PDFs here and receive printed books free at home.',
+      stuBooksTitle: 'ICT & AI Activity Books',
+      stuBooksSub: 'Download your print-ready A4 Activity Book PDFs directly below. Printed A4 copies are delivered FREE to paid students.',
       stuSubTitle: 'My Activity Uploads',
       stuSubSub: 'Upload photos or files of your completed ICT & AI activities & homework for Deshan & Theekshana to review.',
       btnUploadAct: '+ Upload Activity',
@@ -128,8 +128,8 @@
       waHelp: 'WhatsApp උදව්',
       stuPayTitle: 'මාසික පන්ති ගෙවීම් (ICT + AI · රු. 2,500/-)',
       stuPaySub: 'එක් සිසුවෙකුට ICT + AI දෙකටම මාසිකව රු. 2,500/- පමණයි. ගෙවීම Paid ලෙස තහවුරු වූ විගස ICT සහ AI recordings සහ Activity Books විවෘත වේ.',
-      stuBooksTitle: 'ICT සහ AI Activity Books (PDF + නොමිලේ නිවසටම)',
-      stuBooksSub: 'රු. 2,500/- මාසික ගාස්තුව තුළම ICT සහ AI මුද්‍රිත A4 පොත් දෙකම නොමිලේ ඇතුළත් වේ. ගෙවීම තහවුරු වූ පසු PDF බාගත හැකි අතර මුද්‍රිත පොත්ද නොමිලේ නිවසටම එවයි.',
+      stuBooksTitle: 'ICT සහ AI Activity Books',
+      stuBooksSub: 'ඔබේ A4 Activity Book PDF පොත් පහතින් සෘජුවම බාගන්න. ගෙවීම තහවුරු කළ සිසුන්ට මුද්‍රිත A4 පොත් නොමිලේ නිවසටම එවයි.',
       stuSubTitle: 'මගේ Activity Uploads',
       stuSubSub: 'ඔබ සම්පූර්ණ කළ ICT සහ AI activities සහ homework වල ඡායාරූප හෝ ගොනු ගුරුවරුන් වෙත upload කරන්න.',
       btnUploadAct: '+ Activity Upload කරන්න',
@@ -1166,13 +1166,30 @@
     });
 
     var bGrid = $('stu-books-grid');
+    var bCountPill = $('stu-books-count-pill');
     if (bGrid) {
       var books = d.books || [];
+      var readyCount = books.filter(function (b) { return !b.locked && b.available !== false && !!b.download_url; }).length;
+      if (bCountPill) {
+        if (readyCount > 0) {
+          bCountPill.classList.remove('hidden');
+          bCountPill.innerHTML =
+            '<span class="books-ready-dot" aria-hidden="true"></span>' +
+            '<span>' + (state.lang === 'si'
+              ? (readyCount + ' පොත් බාගැනීමට සූදානම්')
+              : (readyCount + (readyCount === 1 ? ' Book Ready to Download' : ' Books Ready to Download'))) + '</span>';
+        } else {
+          bCountPill.classList.add('hidden');
+        }
+      }
+      bGrid.classList.toggle('is-single', books.length === 1);
+      bGrid.classList.toggle('is-multi', books.length > 1);
+
       if (books.length === 0) {
         bGrid.innerHTML =
           '<div class="empty-box" style="grid-column:1/-1;">' +
             '<strong>' + (state.lang === 'si' ? 'Activity Books ඉක්මනින් ලැබේ' : 'ICT & AI Activity Books available once class is assigned') + '</strong>' +
-            '<p>' + (state.lang === 'si' ? 'ඔබව Grade 6–7 හෝ Grade 8–9 පන්තියට වෙන් කළ පසු මෙහි දිස්වේ.' : 'Your Grade 6–7 or Grade 8–9 ICT & AI A4 Activity Books will appear here.') + '</p>' +
+            '<p>' + (state.lang === 'si' ? 'ඔබව පන්තියට වෙන් කළ පසු ඔබේ A4 Activity Books මෙහි දිස්වේ.' : 'Your grade ICT & AI A4 Activity Books will appear here once assigned.') + '</p>' +
           '</div>';
       } else {
         bGrid.innerHTML = books.map(function (b) {
@@ -1180,28 +1197,42 @@
           var subj = String(b.subject || 'ai').toLowerCase();
           var isAvail = b.available !== false;
           var medTag = b.medium === 'en' ? 'English Medium' : (b.medium === 'si' ? (state.lang === 'si' ? 'සිංහල මාධ්‍ය' : 'Sinhala Medium') : (state.lang === 'si' ? 'දෙභාෂා' : 'Bilingual'));
-          var metaTxt = isAvail
-            ? (b.pages + (state.lang === 'si' ? ' පිටු · A4 PDF · ' : ' pages · A4 PDF · ') + medTag + (b.size_mb ? ' · ' + b.size_mb + ' MB' : ''))
-            : (state.lang === 'si' ? 'Demo Cover · PDF එක ඉක්මනින් upload කෙරේ' : 'Demo Cover · ICT PDF uploading soon');
+          var dlIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+          var pagesIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+          var sizeIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>';
+          var langIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+
+          var specsHtml = isAvail
+            ? (
+                '<div class="book-spec-row">' +
+                  '<span class="book-spec-chip">' + pagesIcon + '<span>' + esc(b.pages + (state.lang === 'si' ? ' පිටු · A4 PDF' : ' Pages · A4 PDF')) + '</span></span>' +
+                  '<span class="book-spec-chip">' + langIcon + '<span>' + esc(medTag) + '</span></span>' +
+                  (b.size_mb ? '<span class="book-spec-chip">' + sizeIcon + '<span>' + esc(b.size_mb + ' MB') + '</span></span>' : '') +
+                '</div>'
+              )
+            : '<div class="book-spec-row"><span class="book-spec-chip">' + (state.lang === 'si' ? 'Demo Cover · PDF එක ඉක්මනින් upload කෙරේ' : 'Demo Cover · PDF uploading soon') + '</span></div>';
+
           if (b.locked) {
             return (
-              '<article class="book-portal-card locked">' +
-                '<div class="book-portal-cover">' +
-                  '<img src="' + esc(b.cover) + '" alt="' + esc(title) + '" loading="lazy" />' +
-                  '<div class="book-lock-badge" aria-hidden="true">' +
-                    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+              '<article class="book-portal-card locked subject-' + esc(subj) + '">' +
+                '<div class="book-portal-cover-wrap">' +
+                  '<div class="book-portal-cover">' +
+                    '<img src="' + esc(b.cover) + '" alt="' + esc(title) + '" loading="lazy" />' +
+                    '<div class="book-lock-badge" aria-hidden="true">' +
+                      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
                 '<div class="book-portal-info">' +
-                  '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                  '<div class="book-badge-row">' +
                     '<span class="meta-pill ' + subjectTone(subj) + '">' + esc(subjectLabel(subj)) + '</span>' +
                     '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(gradeLabel(b.grade_group)) + '</span>' +
                   '</div>' +
                   '<h3>' + esc(title) + '</h3>' +
-                  '<div class="book-portal-meta">' + esc(metaTxt) + '</div>' +
+                  specsHtml +
                   '<div class="book-delivery-pill locked">' + (state.lang === 'si' ? 'රු. 2,500/- ICT + AI ගෙවීමෙන් පසු විවෘත වේ + නොමිලේ නිවසට එවයි' : 'Included FREE in Rs. 2,500/- ICT + AI fee · Unlocks after payment') + '</div>' +
                   '<div class="book-portal-actions">' +
-                    '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="' + esc(b.month_key) + '">' +
+                    '<button type="button" class="btn-book-unlock" data-open-pay-claim="' + esc(b.month_key) + '">' +
                       (state.lang === 'si' ? 'ගෙවීම තහවුරු කර විවෘත කරන්න' : 'Confirm Payment to Unlock') +
                     '</button>' +
                   '</div>' +
@@ -1210,34 +1241,62 @@
             );
           }
 
+          var sizeBadge = b.size_mb ? '<span class="btn-dl-size">' + esc(b.size_mb + ' MB') + '</span>' : '';
           var dlAction;
+          var canDirectDownload = isAvail && !!b.download_url && !useStaticMode;
           if (!isAvail || !b.download_url) {
             dlAction = '<span class="meta-pill ict">' + (state.lang === 'si' ? 'ICT PDF ඉක්මනින් · මුද්‍රිත පොත නොමිලේ නිවසටම' : 'ICT PDF Uploading Soon · Printed Copy Free') + '</span>';
           } else if (useStaticMode) {
-            dlAction = '<button type="button" class="btn btn-navy btn-sm" data-static-book-dl="1">' + (state.lang === 'si' ? 'PDF බාගන්න ↓' : 'Download PDF ↓') + '</button>';
+            dlAction =
+              '<button type="button" class="btn-book-download" data-static-book-dl="1">' +
+                dlIcon +
+                '<span>' + (state.lang === 'si' ? 'Activity Book PDF බාගන්න' : 'Download Activity Book PDF') + '</span>' +
+                sizeBadge +
+              '</button>';
           } else {
-            dlAction = '<a class="btn btn-navy btn-sm" href="' + esc(b.download_url) + '">' + (state.lang === 'si' ? 'PDF බාගන්න ↓' : 'Download PDF ↓') + '</a>';
+            dlAction =
+              '<a class="btn-book-download" href="' + esc(b.download_url) + '">' +
+                dlIcon +
+                '<span>' + (state.lang === 'si' ? 'Activity Book PDF බාගන්න' : 'Download Activity Book PDF') + '</span>' +
+                sizeBadge +
+              '</a>';
           }
+
+          var statusPillText = (b.payment_status === 'free_card')
+            ? (state.lang === 'si' ? '✓ ජනවාරි නොමිලේ Card' : '✓ Free Card · January')
+            : (state.lang === 'si' ? '✓ නොමිලේ බාගන්න' : '✓ Unlocked · Ready');
 
           var delivText = (b.payment_status === 'paid')
             ? deliveryLabel(b.delivery_status)
             : (b.payment_status === 'free_card'
-                ? (state.lang === 'si' ? '✓ ජනවාරි නොමිලේ Card · Activity Book PDF දැන්ම බාගන්න' : '✓ Free Card for January · Download your Activity Book PDF')
+                ? (state.lang === 'si' ? 'ජනවාරි නොමිලේ පිරිනැමීම · Activity Book PDF පොත දැන්ම බාගන්න' : 'Free Card for January · Download your print-ready Activity Book PDF')
                 : (state.lang === 'si' ? 'මාසය 01 නොමිලේ PDF බාගත කරගන්න · මුද්‍රිත පොත් ගෙවූ පසු නිවසටම' : 'Month 01 Free PDF Download · Printed copy delivered after monthly payment'));
 
+          var coverInner =
+            '<div class="book-portal-cover">' +
+              '<img src="' + esc(b.cover) + '" alt="' + esc(title) + '" loading="lazy" />' +
+              '<span class="book-cover-format-tag">A4 PDF</span>' +
+            '</div>';
+
+          var coverBlock = canDirectDownload
+            ? '<a class="book-portal-cover-wrap" href="' + esc(b.download_url) + '" title="' + esc(state.lang === 'si' ? 'PDF බාගන්න' : 'Download PDF') + '">' + coverInner + '</a>'
+            : '<div class="book-portal-cover-wrap">' + coverInner + '</div>';
+
           return (
-            '<article class="book-portal-card">' +
-              '<div class="book-portal-cover">' +
-                '<img src="' + esc(b.cover) + '" alt="' + esc(title) + '" loading="lazy" />' +
-              '</div>' +
+            '<article class="book-portal-card subject-' + esc(subj) + '">' +
+              coverBlock +
               '<div class="book-portal-info">' +
-                '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                '<div class="book-badge-row">' +
                   '<span class="meta-pill ' + subjectTone(subj) + '">' + esc(subjectLabel(subj)) + '</span>' +
-                  '<span class="meta-pill paid">' + (state.lang === 'si' ? '✓ විවෘතයි · නොමිලේ' : '✓ Unlocked · Free') + '</span>' +
+                  '<span class="meta-pill ' + gradeTone(b.grade_group) + '">' + esc(gradeLabel(b.grade_group)) + '</span>' +
+                  '<span class="meta-pill paid">' + esc(statusPillText) + '</span>' +
                 '</div>' +
                 '<h3>' + esc(title) + '</h3>' +
-                '<div class="book-portal-meta">' + esc(metaTxt) + '</div>' +
-                '<div class="book-delivery-pill">' + esc(delivText) + '</div>' +
+                specsHtml +
+                '<div class="book-delivery-pill">' +
+                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' +
+                  '<span>' + esc(delivText) + '</span>' +
+                '</div>' +
                 '<div class="book-portal-actions">' + dlAction + '</div>' +
               '</div>' +
             '</article>'
