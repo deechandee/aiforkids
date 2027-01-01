@@ -1250,14 +1250,14 @@
             dlAction =
               '<button type="button" class="btn-book-download" data-static-book-dl="1">' +
                 dlIcon +
-                '<span>' + (state.lang === 'si' ? 'Activity Book PDF බාගන්න' : 'Download Activity Book PDF') + '</span>' +
+                '<span>' + (state.lang === 'si' ? 'PDF පොත බාගන්න' : 'Download Book PDF') + '</span>' +
                 sizeBadge +
               '</button>';
           } else {
             dlAction =
               '<a class="btn-book-download" href="' + esc(b.download_url) + '">' +
                 dlIcon +
-                '<span>' + (state.lang === 'si' ? 'Activity Book PDF බාගන්න' : 'Download Activity Book PDF') + '</span>' +
+                '<span>' + (state.lang === 'si' ? 'PDF පොත බාගන්න' : 'Download Book PDF') + '</span>' +
                 sizeBadge +
               '</a>';
           }
@@ -1275,7 +1275,6 @@
           var coverInner =
             '<div class="book-portal-cover">' +
               '<img src="' + esc(b.cover) + '" alt="' + esc(title) + '" loading="lazy" />' +
-              '<span class="book-cover-format-tag">A4 PDF</span>' +
             '</div>';
 
           var coverBlock = canDirectDownload

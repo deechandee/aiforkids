@@ -1222,16 +1222,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 10px 20px;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 18px;
   border-radius: 13px;
   border: none;
   background: linear-gradient(135deg, #170044 0%, #3f188c 55%, #6e37c4 100%);
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 700;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   box-shadow: 0 10px 22px -6px rgba(59, 20, 135, 0.42);
@@ -1256,6 +1257,8 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .btn-book-unlock {
