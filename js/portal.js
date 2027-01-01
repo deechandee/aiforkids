@@ -217,17 +217,23 @@
   }
 
   function gradeLabel(g) {
-    if (g === 'grade-6-7') return 'Grade 6–7';
-    if (g === 'grade-8-9') return 'Grade 8–9';
-    if (g === 'grade-10-11') return 'Grade 10–11 (O/L)';
+    if (g === 'grade-6') return 'Grade 6';
+    if (g === 'grade-7') return 'Grade 7';
+    if (g === 'grade-8') return 'Grade 8';
+    if (g === 'grade-9') return 'Grade 9';
+    if (g === 'grade-10') return 'Grade 10 (O/L)';
+    if (g === 'grade-11') return 'Grade 11 (O/L)';
+    if (g === 'grade-6-7') return 'Grade 6–7 (AI)';
+    if (g === 'grade-8-9') return 'Grade 8–9 (AI)';
+    if (g === 'grade-10-11') return 'Grade 10–11 (AI)';
     if (g === 'all') return state.lang === 'si' ? 'සියලු ශ්‍රේණි (6–11 O/L)' : 'All Grades (6–11 O/L)';
     return state.lang === 'si' ? 'වෙන් කර නැත' : 'Unassigned';
   }
 
   function gradeTone(g) {
-    if (g === 'grade-6-7') return 'teal';
-    if (g === 'grade-8-9' || g === 'all') return 'purple';
-    if (g === 'grade-10-11') return 'ict';
+    if (g === 'grade-6' || g === 'grade-7' || g === 'grade-6-7') return 'teal';
+    if (g === 'grade-8' || g === 'grade-9' || g === 'grade-8-9' || g === 'all') return 'purple';
+    if (g === 'grade-10' || g === 'grade-11' || g === 'grade-10-11') return 'ict';
     return 'amber';
   }
 
@@ -1003,50 +1009,63 @@
     var waHelpText = 'Hi! I am ' + u.full_name + ' (' + u.student_code + ', ' + gradeLabel(u.grade_group) + '). I need help with the AI for Kids portal.';
     $('stu-wa-support').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(waHelpText);
 
-    // 1) Weekly Live Class Banner
+    // 1) Weekly Live Class Banners (ICT Class for individual grade + AI Class for combined grade pair)
     var liveBox = $('stu-live-class-card');
     if (liveBox) {
-      var lc = d.live_class;
-      if (lc) {
+      var liveList = (d.live_classes && d.live_classes.length) ? d.live_classes : (d.live_class ? [d.live_class] : []);
+      if (liveList.length > 0) {
         liveBox.classList.remove('hidden');
-        if (lc.locked) {
-          liveBox.className = 'live-class-banner locked';
-          liveBox.innerHTML =
-            '<div class="live-class-left">' +
-              '<div class="live-class-dot-wrap" aria-hidden="true">' +
-                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+        liveBox.className = 'live-classes-stack';
+        liveBox.style.display = 'flex';
+        liveBox.style.flexDirection = 'column';
+        liveBox.style.gap = '10px';
+        liveBox.innerHTML = liveList.map(function (lc) {
+          var isAi = lc.subject === 'ai' || lc.grade_group === 'grade-6-7' || lc.grade_group === 'grade-8-9' || lc.grade_group === 'grade-10-11';
+          var subjPill = '<span class="meta-pill ' + (isAi ? 'purple' : 'ict') + '" style="margin-right:8px;">' + (isAi ? 'AI Class' : 'ICT Class') + '</span>';
+          if (lc.locked) {
+            return (
+              '<div class="live-class-banner locked">' +
+                '<div class="live-class-left">' +
+                  '<div class="live-class-dot-wrap" aria-hidden="true">' +
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+                  '</div>' +
+                  '<div class="live-class-text">' +
+                    '<h3>' + subjPill + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
+                    '<p>' + (state.lang === 'si' ? 'මාසික ගෙවීම තහවුරු වූ පසු සජීවී පන්ති link එක මෙහි විවෘත වේ · ' : 'Live class link unlocks once monthly payment is verified · ') + esc(lc.schedule_note || '') + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="month-01">' + (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න' : 'Confirm Payment') + '</button>' +
+              '</div>'
+            );
+          } else if (lc.meeting_url) {
+            return (
+              '<div class="live-class-banner">' +
+                '<div class="live-class-left">' +
+                  '<div class="live-class-dot-wrap" aria-hidden="true"><span class="live-dot"></span></div>' +
+                  '<div class="live-class-text">' +
+                    '<h3>' + subjPill + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
+                    '<p>' + esc(lc.schedule_note || '') + ' · ' + esc(gradeLabel(lc.grade_group)) + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<a class="btn btn-navy btn-sm" href="' + esc(lc.meeting_url) + '" target="_blank" rel="noopener noreferrer">' +
+                  (state.lang === 'si' ? 'Live පන්තියට එක්වන්න →' : 'Join Live Class Now →') +
+                '</a>' +
+              '</div>'
+            );
+          }
+          return (
+            '<div class="live-class-banner">' +
+              '<div class="live-class-left">' +
+                '<div class="live-class-dot-wrap" aria-hidden="true"><span class="live-dot"></span></div>' +
+                '<div class="live-class-text">' +
+                  '<h3>' + subjPill + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
+                  '<p>' + (state.lang === 'si' ? 'පන්තිය ආරම්භ වීමට පෙර Zoom / Meet link එක මෙහි දිස්වේ · ' : 'Your Zoom / Meet link will appear here before class starts · ') + esc(lc.schedule_note || '') + '</p>' +
+                '</div>' +
               '</div>' +
-              '<div class="live-class-text">' +
-                '<h3>' + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
-                '<p>' + (state.lang === 'si' ? 'මාසික ගෙවීම තහවුරු වූ පසු සජීවී පන්ති link එක මෙහි විවෘත වේ · ' : 'Live class link unlocks once monthly payment is verified · ') + esc(lc.schedule_note || '6:30 – 8:00 PM / 8:00 – 9:30 PM') + '</p>' +
-              '</div>' +
-            '</div>' +
-            '<button type="button" class="btn-mini paid-btn" data-open-pay-claim="month-01">' + (state.lang === 'si' ? 'ගෙවීම තහවුරු කරන්න' : 'Confirm Payment') + '</button>';
-        } else if (lc.meeting_url) {
-          liveBox.className = 'live-class-banner';
-          liveBox.innerHTML =
-            '<div class="live-class-left">' +
-              '<div class="live-class-dot-wrap" aria-hidden="true"><span class="live-dot"></span></div>' +
-              '<div class="live-class-text">' +
-                '<h3>' + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
-                '<p>' + esc(lc.schedule_note || '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)') + ' · ' + esc(gradeLabel(u.grade_group)) + '</p>' +
-              '</div>' +
-            '</div>' +
-            '<a class="btn btn-navy btn-sm" href="' + esc(lc.meeting_url) + '" target="_blank" rel="noopener noreferrer">' +
-              (state.lang === 'si' ? 'Live පන්තියට එක්වන්න →' : 'Join Live Class Now →') +
-            '</a>';
-        } else {
-          liveBox.className = 'live-class-banner';
-          liveBox.innerHTML =
-            '<div class="live-class-left">' +
-              '<div class="live-class-dot-wrap" aria-hidden="true"><span class="live-dot"></span></div>' +
-              '<div class="live-class-text">' +
-                '<h3>' + esc(lc.session_label || 'Weekly Live Online Class') + '</h3>' +
-                '<p>' + (state.lang === 'si' ? 'පන්තිය ආරම්භ වීමට පෙර Zoom / Meet link එක මෙහි දිස්වේ · ' : 'Your Zoom / Meet link will appear here before class starts · ') + esc(lc.schedule_note || '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)') + '</p>' +
-              '</div>' +
-            '</div>' +
-            '<span class="meta-pill teal">' + (state.lang === 'si' ? 'විවෘතයි' : 'Paid Access Ready') + '</span>';
-        }
+              '<span class="meta-pill teal">' + (state.lang === 'si' ? 'විවෘතයි' : 'Paid Access Ready') + '</span>' +
+            '</div>'
+          );
+        }).join('');
       } else {
         liveBox.classList.add('hidden');
       }
@@ -1524,23 +1543,18 @@
     if (!d || !d.live_links) return;
     var map = {};
     d.live_links.forEach(function (l) { map[l.grade_group] = l; });
-    var l67 = map['grade-6-7'] || {};
-    var l89 = map['grade-8-9'] || {};
-    var l1011 = map['grade-10-11'] || {};
-    if ($('ll-url-67')) $('ll-url-67').value = l67.meeting_url || '';
-    if ($('ll-label-67')) $('ll-label-67').value = l67.session_label || '';
-    if ($('ll-note-67')) $('ll-note-67').value = l67.schedule_note || '';
-    if ($('ll-upd-67')) $('ll-upd-67').textContent = l67.meeting_url ? 'Active ✓' : 'Not set yet';
-
-    if ($('ll-url-89')) $('ll-url-89').value = l89.meeting_url || '';
-    if ($('ll-label-89')) $('ll-label-89').value = l89.session_label || '';
-    if ($('ll-note-89')) $('ll-note-89').value = l89.schedule_note || '';
-    if ($('ll-upd-89')) $('ll-upd-89').textContent = l89.meeting_url ? 'Active ✓' : 'Not set yet';
-
-    if ($('ll-url-1011')) $('ll-url-1011').value = l1011.meeting_url || '';
-    if ($('ll-label-1011')) $('ll-label-1011').value = l1011.session_label || '';
-    if ($('ll-note-1011')) $('ll-note-1011').value = l1011.schedule_note || '';
-    if ($('ll-upd-1011')) $('ll-upd-1011').textContent = l1011.meeting_url ? 'Active ✓' : 'Not set yet';
+    var keys = [
+      ['grade-6', '6'], ['grade-7', '7'], ['grade-8', '8'], ['grade-9', '9'], ['grade-10', '10'], ['grade-11', '11'],
+      ['grade-6-7', '67'], ['grade-8-9', '89'], ['grade-10-11', '1011']
+    ];
+    keys.forEach(function (pair) {
+      var l = map[pair[0]] || {};
+      var suf = pair[1];
+      if ($('ll-url-' + suf)) $('ll-url-' + suf).value = l.meeting_url || '';
+      if ($('ll-label-' + suf)) $('ll-label-' + suf).value = l.session_label || '';
+      if ($('ll-note-' + suf)) $('ll-note-' + suf).value = l.schedule_note || '';
+      if ($('ll-upd-' + suf)) $('ll-upd-' + suf).textContent = l.meeting_url ? 'Active ✓' : 'Not set yet';
+    });
   }
 
   function renderAdminSubmissionsList() {
@@ -1651,9 +1665,12 @@
           '</td>' +
           '<td>' +
             '<select class="select-inline ' + esc(s.grade_group) + '" data-assign-grade="' + s.id + '" aria-label="Assign class for ' + esc(s.full_name) + '">' +
-              '<option value="grade-6-7"' + (s.grade_group === 'grade-6-7' ? ' selected' : '') + '>Grade 6–7</option>' +
-              '<option value="grade-8-9"' + (s.grade_group === 'grade-8-9' ? ' selected' : '') + '>Grade 8–9</option>' +
-              '<option value="grade-10-11"' + (s.grade_group === 'grade-10-11' ? ' selected' : '') + '>Grade 10–11 (O/L)</option>' +
+              '<option value="grade-6"' + (s.grade_group === 'grade-6' ? ' selected' : '') + '>Grade 6</option>' +
+              '<option value="grade-7"' + (s.grade_group === 'grade-7' ? ' selected' : '') + '>Grade 7</option>' +
+              '<option value="grade-8"' + (s.grade_group === 'grade-8' ? ' selected' : '') + '>Grade 8</option>' +
+              '<option value="grade-9"' + (s.grade_group === 'grade-9' ? ' selected' : '') + '>Grade 9</option>' +
+              '<option value="grade-10"' + (s.grade_group === 'grade-10' ? ' selected' : '') + '>Grade 10 (O/L)</option>' +
+              '<option value="grade-11"' + (s.grade_group === 'grade-11' ? ' selected' : '') + '>Grade 11 (O/L)</option>' +
               '<option value="unassigned"' + (s.grade_group === 'unassigned' ? ' selected' : '') + '>Unassigned</option>' +
             '</select>' +
           '</td>' +
@@ -2578,7 +2595,8 @@
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         var grade = form.getAttribute('data-live-form');
-        var suf = grade === 'grade-6-7' ? '67' : (grade === 'grade-10-11' ? '1011' : '89');
+        var sufMap = { 'grade-6':'6', 'grade-7':'7', 'grade-8':'8', 'grade-9':'9', 'grade-10':'10', 'grade-11':'11', 'grade-6-7':'67', 'grade-8-9':'89', 'grade-10-11':'1011' };
+        var suf = sufMap[grade] || '6';
         try {
           await api('/api/admin/live-links', {
             method: 'POST',

@@ -81,7 +81,7 @@ function setupSheetLayout() {
 
   // Dropdown data validations for Grade (E), Payment Status (K), Account Status (L)
   const gradeRule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['grade-6-7', 'grade-8-9', 'grade-10-11', 'unassigned'], true)
+    .requireValueInList(['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'unassigned'], true)
     .setAllowInvalid(true)
     .build();
   const payRule = SpreadsheetApp.newDataValidation()

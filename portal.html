@@ -197,9 +197,12 @@
               <div class="form-field">
                 <label for="reg-grade" data-p-i18n="lblGrade">Class / Grade</label>
                 <select id="reg-grade" name="grade_group" required>
-                  <option value="grade-6-7">Grade 6–7</option>
-                  <option value="grade-8-9">Grade 8–9</option>
-                  <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
+                  <option value="grade-6">Grade 6</option>
+                  <option value="grade-7">Grade 7</option>
+                  <option value="grade-8">Grade 8</option>
+                  <option value="grade-9">Grade 9</option>
+                  <option value="grade-10">Grade 10 (G.C.E. O/L)</option>
+                  <option value="grade-11">Grade 11 (G.C.E. O/L)</option>
                 </select>
               </div>
 
@@ -455,10 +458,13 @@
                 <div class="toolbar-left">
                   <input type="search" id="stu-search" class="search-input" placeholder="Search name, ID, email or phone..." />
                   <select id="stu-grade-filter" class="select-inline" aria-label="Filter by class">
-                    <option value="all">All Classes</option>
-                    <option value="grade-6-7">Grade 6–7</option>
-                    <option value="grade-8-9">Grade 8–9</option>
-                    <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
+                    <option value="all">All Grades</option>
+                    <option value="grade-6">Grade 6</option>
+                    <option value="grade-7">Grade 7</option>
+                    <option value="grade-8">Grade 8</option>
+                    <option value="grade-9">Grade 9</option>
+                    <option value="grade-10">Grade 10 (O/L)</option>
+                    <option value="grade-11">Grade 11 (O/L)</option>
                     <option value="unassigned">Unassigned</option>
                   </select>
                 </div>
@@ -548,9 +554,19 @@
                   </select>
                   <select id="admin-rec-grade-filter" class="select-inline" aria-label="Filter recordings by class">
                     <option value="all-filter">All Classes</option>
-                    <option value="grade-6-7">Grade 6–7</option>
-                    <option value="grade-8-9">Grade 8–9</option>
-                    <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
+                    <optgroup label="ICT Classes (By Grade)">
+                      <option value="grade-6">Grade 6 (ICT)</option>
+                      <option value="grade-7">Grade 7 (ICT)</option>
+                      <option value="grade-8">Grade 8 (ICT)</option>
+                      <option value="grade-9">Grade 9 (ICT)</option>
+                      <option value="grade-10">Grade 10 O/L (ICT)</option>
+                      <option value="grade-11">Grade 11 O/L (ICT)</option>
+                    </optgroup>
+                    <optgroup label="AI Classes (Combined)">
+                      <option value="grade-6-7">Grade 6–7 (AI)</option>
+                      <option value="grade-8-9">Grade 8–9 (AI)</option>
+                      <option value="grade-10-11">Grade 10–11 O/L (AI)</option>
+                    </optgroup>
                     <option value="all">All Grades (6–11 O/L)</option>
                   </select>
                   <select id="admin-rec-month-filter" class="select-inline" aria-label="Filter recordings by month"></select>
@@ -573,10 +589,13 @@
                 <div class="toolbar-left">
                   <input type="search" id="sub-search" class="search-input" placeholder="Search student, activity no. or title..." />
                   <select id="sub-grade-filter" class="select-inline" aria-label="Filter activities by class">
-                    <option value="all">All Classes</option>
-                    <option value="grade-6-7">Grade 6–7</option>
-                    <option value="grade-8-9">Grade 8–9</option>
-                    <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
+                    <option value="all">All Grades</option>
+                    <option value="grade-6">Grade 6</option>
+                    <option value="grade-7">Grade 7</option>
+                    <option value="grade-8">Grade 8</option>
+                    <option value="grade-9">Grade 9</option>
+                    <option value="grade-10">Grade 10 (O/L)</option>
+                    <option value="grade-11">Grade 11 (O/L)</option>
                   </select>
                   <select id="sub-status-filter" class="select-inline" aria-label="Filter activities by status">
                     <option value="all">All Statuses</option>
@@ -599,64 +618,76 @@
               </div>
 
               <div class="live-links-grid">
+                <form class="live-link-box" data-live-form="grade-6" novalidate>
+                  <div class="live-link-head"><span class="meta-pill teal">Grade 6 · ICT</span><span class="live-link-updated" id="ll-upd-6"></span></div>
+                  <div class="form-field"><label for="ll-url-6">Zoom / Meet Link</label><input id="ll-url-6" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." /></div>
+                  <div class="form-field"><label for="ll-label-6">Session Title</label><input id="ll-label-6" type="text" placeholder="Grade 6 ICT Live Class" /></div>
+                  <div class="form-field"><label for="ll-note-6">Schedule Note</label><input id="ll-note-6" type="text" placeholder="Monday 7:00 – 8:30 PM (ICT)" /></div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 6 ICT Link</button>
+                </form>
+
+                <form class="live-link-box" data-live-form="grade-7" novalidate>
+                  <div class="live-link-head"><span class="meta-pill teal">Grade 7 · ICT</span><span class="live-link-updated" id="ll-upd-7"></span></div>
+                  <div class="form-field"><label for="ll-url-7">Zoom / Meet Link</label><input id="ll-url-7" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." /></div>
+                  <div class="form-field"><label for="ll-label-7">Session Title</label><input id="ll-label-7" type="text" placeholder="Grade 7 ICT Live Class" /></div>
+                  <div class="form-field"><label for="ll-note-7">Schedule Note</label><input id="ll-note-7" type="text" placeholder="Tuesday 7:00 – 8:30 PM (ICT)" /></div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 7 ICT Link</button>
+                </form>
+
+                <form class="live-link-box" data-live-form="grade-8" novalidate>
+                  <div class="live-link-head"><span class="meta-pill purple">Grade 8 · ICT</span><span class="live-link-updated" id="ll-upd-8"></span></div>
+                  <div class="form-field"><label for="ll-url-8">Zoom / Meet Link</label><input id="ll-url-8" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." /></div>
+                  <div class="form-field"><label for="ll-label-8">Session Title</label><input id="ll-label-8" type="text" placeholder="Grade 8 ICT Live Class" /></div>
+                  <div class="form-field"><label for="ll-note-8">Schedule Note</label><input id="ll-note-8" type="text" placeholder="Wednesday 7:00 – 8:30 PM (ICT)" /></div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 8 ICT Link</button>
+                </form>
+
+                <form class="live-link-box" data-live-form="grade-9" novalidate>
+                  <div class="live-link-head"><span class="meta-pill purple">Grade 9 · ICT</span><span class="live-link-updated" id="ll-upd-9"></span></div>
+                  <div class="form-field"><label for="ll-url-9">Zoom / Meet Link</label><input id="ll-url-9" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." /></div>
+                  <div class="form-field"><label for="ll-label-9">Session Title</label><input id="ll-label-9" type="text" placeholder="Grade 9 ICT Live Class" /></div>
+                  <div class="form-field"><label for="ll-note-9">Schedule Note</label><input id="ll-note-9" type="text" placeholder="Thursday 7:00 – 8:30 PM (ICT)" /></div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 9 ICT Link</button>
+                </form>
+
+                <form class="live-link-box" data-live-form="grade-10" novalidate>
+                  <div class="live-link-head"><span class="meta-pill ict">Grade 10 O/L · ICT</span><span class="live-link-updated" id="ll-upd-10"></span></div>
+                  <div class="form-field"><label for="ll-url-10">Zoom / Meet Link</label><input id="ll-url-10" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." /></div>
+                  <div class="form-field"><label for="ll-label-10">Session Title</label><input id="ll-label-10" type="text" placeholder="Grade 10 ICT Live Class (O/L)" /></div>
+                  <div class="form-field"><label for="ll-note-10">Schedule Note</label><input id="ll-note-10" type="text" placeholder="Mon (EN) / Wed (SI) 8:30 – 10:30 PM" /></div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 10 ICT Link</button>
+                </form>
+
+                <form class="live-link-box" data-live-form="grade-11" novalidate>
+                  <div class="live-link-head"><span class="meta-pill ict">Grade 11 O/L · ICT</span><span class="live-link-updated" id="ll-upd-11"></span></div>
+                  <div class="form-field"><label for="ll-url-11">Zoom / Meet Link</label><input id="ll-url-11" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." /></div>
+                  <div class="form-field"><label for="ll-label-11">Session Title</label><input id="ll-label-11" type="text" placeholder="Grade 11 ICT Live Class (O/L)" /></div>
+                  <div class="form-field"><label for="ll-note-11">Schedule Note</label><input id="ll-note-11" type="text" placeholder="Tue (EN) / Thu (SI) 8:30 – 10:30 PM" /></div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 11 ICT Link</button>
+                </form>
+
                 <form class="live-link-box teal" data-live-form="grade-6-7" novalidate>
-                  <div class="live-link-head">
-                    <span class="meta-pill teal">Grade 6–7</span>
-                    <span class="live-link-updated" id="ll-upd-67"></span>
-                  </div>
-                  <div class="form-field">
-                    <label for="ll-url-67">Zoom / Meet Link</label>
-                    <input id="ll-url-67" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." />
-                  </div>
-                  <div class="form-field">
-                    <label for="ll-label-67">Session Title</label>
-                    <input id="ll-label-67" type="text" placeholder="Week 01 Live Class — Grade 6–7" />
-                  </div>
-                  <div class="form-field">
-                    <label for="ll-note-67">Schedule Note</label>
-                    <input id="ll-note-67" type="text" placeholder="Wed 6:30 – 8:00 PM (AI) · Mon/Tue (ICT)" />
-                  </div>
-                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 6–7 Link</button>
+                  <div class="live-link-head"><span class="meta-pill teal">Grade 6–7 · AI Class</span><span class="live-link-updated" id="ll-upd-67"></span></div>
+                  <div class="form-field"><label for="ll-url-67">Zoom / Meet Link</label><input id="ll-url-67" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." /></div>
+                  <div class="form-field"><label for="ll-label-67">Session Title</label><input id="ll-label-67" type="text" placeholder="Grade 6–7 AI Live Class" /></div>
+                  <div class="form-field"><label for="ll-note-67">Schedule Note</label><input id="ll-note-67" type="text" placeholder="Friday 7:00 – 8:30 PM (AI)" /></div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 6–7 AI Link</button>
                 </form>
 
                 <form class="live-link-box purple" data-live-form="grade-8-9" novalidate>
-                  <div class="live-link-head">
-                    <span class="meta-pill purple">Grade 8–9</span>
-                    <span class="live-link-updated" id="ll-upd-89"></span>
-                  </div>
-                  <div class="form-field">
-                    <label for="ll-url-89">Zoom / Meet Link</label>
-                    <input id="ll-url-89" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." />
-                  </div>
-                  <div class="form-field">
-                    <label for="ll-label-89">Session Title</label>
-                    <input id="ll-label-89" type="text" placeholder="Week 01 Live Class — Grade 8–9" />
-                  </div>
-                  <div class="form-field">
-                    <label for="ll-note-89">Schedule Note</label>
-                    <input id="ll-note-89" type="text" placeholder="Wed 8:00 – 9:30 PM (AI) · Thu/Fri (ICT)" />
-                  </div>
-                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 8–9 Link</button>
+                  <div class="live-link-head"><span class="meta-pill purple">Grade 8–9 · AI Class</span><span class="live-link-updated" id="ll-upd-89"></span></div>
+                  <div class="form-field"><label for="ll-url-89">Zoom / Meet Link</label><input id="ll-url-89" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." /></div>
+                  <div class="form-field"><label for="ll-label-89">Session Title</label><input id="ll-label-89" type="text" placeholder="Grade 8–9 AI Live Class" /></div>
+                  <div class="form-field"><label for="ll-note-89">Schedule Note</label><input id="ll-note-89" type="text" placeholder="Monday 7:00 – 8:30 PM (AI)" /></div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 8–9 AI Link</button>
                 </form>
 
                 <form class="live-link-box" data-live-form="grade-10-11" novalidate>
-                  <div class="live-link-head">
-                    <span class="meta-pill ict">Grade 10–11 (G.C.E. O/L)</span>
-                    <span class="live-link-updated" id="ll-upd-1011"></span>
-                  </div>
-                  <div class="form-field">
-                    <label for="ll-url-1011">Zoom / Meet Link</label>
-                    <input id="ll-url-1011" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." />
-                  </div>
-                  <div class="form-field">
-                    <label for="ll-label-1011">Session Title</label>
-                    <input id="ll-label-1011" type="text" placeholder="Weekly Live Class — Grade 10–11 (G.C.E. O/L)" />
-                  </div>
-                  <div class="form-field">
-                    <label for="ll-note-1011">Schedule Note</label>
-                    <input id="ll-note-1011" type="text" placeholder="English & Sinhala Medium · Live Online" />
-                  </div>
-                  <button type="submit" class="btn btn-navy btn-sm">Save G.C.E. O/L Link</button>
+                  <div class="live-link-head"><span class="meta-pill ict">Grade 10–11 O/L · AI Class</span><span class="live-link-updated" id="ll-upd-1011"></span></div>
+                  <div class="form-field"><label for="ll-url-1011">Zoom / Meet Link</label><input id="ll-url-1011" type="url" placeholder="https://zoom.us/j/... or https://meet.google.com/..." /></div>
+                  <div class="form-field"><label for="ll-label-1011">Session Title</label><input id="ll-label-1011" type="text" placeholder="Grade 10–11 AI Live Class (O/L)" /></div>
+                  <div class="form-field"><label for="ll-note-1011">Schedule Note</label><input id="ll-note-1011" type="text" placeholder="Friday 7:00 – 8:30 PM (AI)" /></div>
+                  <button type="submit" class="btn btn-navy btn-sm">Save Grade 10–11 AI Link</button>
                 </form>
               </div>
 
@@ -854,9 +885,19 @@
           <div class="form-field">
             <label for="rec-grade">Target Class</label>
             <select id="rec-grade" required>
-              <option value="grade-6-7">Grade 6–7</option>
-              <option value="grade-8-9">Grade 8–9</option>
-              <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
+              <optgroup label="ICT Classes (By Individual Grade)">
+                <option value="grade-6">Grade 6 (ICT)</option>
+                <option value="grade-7">Grade 7 (ICT)</option>
+                <option value="grade-8">Grade 8 (ICT)</option>
+                <option value="grade-9">Grade 9 (ICT)</option>
+                <option value="grade-10">Grade 10 O/L (ICT)</option>
+                <option value="grade-11">Grade 11 O/L (ICT)</option>
+              </optgroup>
+              <optgroup label="AI Classes (Combined Groups)">
+                <option value="grade-6-7">Grade 6–7 (AI)</option>
+                <option value="grade-8-9">Grade 8–9 (AI)</option>
+                <option value="grade-10-11">Grade 10–11 O/L (AI)</option>
+              </optgroup>
               <option value="all">All Grades (6–11 O/L)</option>
             </select>
           </div>
@@ -923,9 +964,12 @@
           <div class="form-field">
             <label for="ms-grade">Assigned Class</label>
             <select id="ms-grade">
-              <option value="grade-6-7">Grade 6–7</option>
-              <option value="grade-8-9">Grade 8–9</option>
-              <option value="grade-10-11">Grade 10–11 (G.C.E. O/L)</option>
+              <option value="grade-6">Grade 6</option>
+              <option value="grade-7">Grade 7</option>
+              <option value="grade-8">Grade 8</option>
+              <option value="grade-9">Grade 9</option>
+              <option value="grade-10">Grade 10 (G.C.E. O/L)</option>
+              <option value="grade-11">Grade 11 (G.C.E. O/L)</option>
               <option value="unassigned">Unassigned</option>
             </select>
           </div>
@@ -1121,6 +1165,6 @@
   <script src="js/config.js?v=20261225" defer></script>
   <script src="js/i18n.js?v=20261225" defer></script>
   <script src="js/main.js?v=20261225" defer></script>
-  <script src="js/portal.js?v=20270101" defer></script>
+  <script src="js/portal.js?v=20270101b" defer></script>
 </body>
 </html>

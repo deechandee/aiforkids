@@ -18,8 +18,10 @@ const SLIPS_DIR = __DIR__ . '/data/slips';
 const SESSION_COOKIE = 'afk_session';
 const SESSION_DAYS = 14;
 
-const VALID_GRADES = ['grade-6-7', 'grade-8-9', 'grade-10-11', 'unassigned'];
-const VALID_RECORDING_GRADES = ['grade-6-7', 'grade-8-9', 'grade-10-11', 'all'];
+const VALID_GRADES = ['grade-6', 'grade-7', 'grade-8', 'grade-9', 'grade-10', 'grade-11', 'grade-6-7', 'grade-8-9', 'grade-10-11', 'unassigned'];
+const VALID_STUDENT_GRADES = ['grade-6', 'grade-7', 'grade-8', 'grade-9', 'grade-10', 'grade-11', 'unassigned'];
+const VALID_RECORDING_GRADES = ['grade-6', 'grade-7', 'grade-8', 'grade-9', 'grade-10', 'grade-11', 'grade-6-7', 'grade-8-9', 'grade-10-11', 'all'];
+const VALID_LIVE_LINK_GRADES = ['grade-6', 'grade-7', 'grade-8', 'grade-9', 'grade-10', 'grade-11', 'grade-6-7', 'grade-8-9', 'grade-10-11'];
 const VALID_SUBJECTS = ['ai', 'ict'];
 const VALID_PAYMENT_STATUSES = ['unpaid', 'pending', 'paid'];
 const VALID_DELIVERY_STATUSES = ['not_sent', 'preparing', 'dispatched', 'delivered'];
@@ -69,7 +71,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g6-en',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-6-7',
+        'grade_group' => 'grade-6',
         'grade_num' => 6,
         'medium' => 'en',
         'subject' => 'ict',
@@ -84,7 +86,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g6-si',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-6-7',
+        'grade_group' => 'grade-6',
         'grade_num' => 6,
         'medium' => 'si',
         'subject' => 'ict',
@@ -99,7 +101,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g7-en',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-6-7',
+        'grade_group' => 'grade-7',
         'grade_num' => 7,
         'medium' => 'en',
         'subject' => 'ict',
@@ -114,7 +116,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g7-si',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-6-7',
+        'grade_group' => 'grade-7',
         'grade_num' => 7,
         'medium' => 'si',
         'subject' => 'ict',
@@ -129,7 +131,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g8-en',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-8-9',
+        'grade_group' => 'grade-8',
         'grade_num' => 8,
         'medium' => 'en',
         'subject' => 'ict',
@@ -144,7 +146,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g8-si',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-8-9',
+        'grade_group' => 'grade-8',
         'grade_num' => 8,
         'medium' => 'si',
         'subject' => 'ict',
@@ -159,7 +161,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g9-en',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-8-9',
+        'grade_group' => 'grade-9',
         'grade_num' => 9,
         'medium' => 'en',
         'subject' => 'ict',
@@ -174,7 +176,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g9-si',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-8-9',
+        'grade_group' => 'grade-9',
         'grade_num' => 9,
         'medium' => 'si',
         'subject' => 'ict',
@@ -189,7 +191,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g10-en',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-10-11',
+        'grade_group' => 'grade-10',
         'grade_num' => 10,
         'medium' => 'en',
         'subject' => 'ict',
@@ -204,7 +206,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g10-si',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-10-11',
+        'grade_group' => 'grade-10',
         'grade_num' => 10,
         'medium' => 'si',
         'subject' => 'ict',
@@ -219,7 +221,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g11-en',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-10-11',
+        'grade_group' => 'grade-11',
         'grade_num' => 11,
         'medium' => 'en',
         'subject' => 'ict',
@@ -234,7 +236,7 @@ const ACTIVITY_BOOKS = [
     [
         'id' => 'ict-m01-g11-si',
         'month_key' => 'month-01',
-        'grade_group' => 'grade-10-11',
+        'grade_group' => 'grade-11',
         'grade_num' => 11,
         'medium' => 'si',
         'subject' => 'ict',
@@ -248,10 +250,47 @@ const ACTIVITY_BOOKS = [
     ],
 ];
 
+function ai_group_for_grade(string $g): string {
+    return match ($g) {
+        'grade-6', 'grade-7', 'grade-6-7' => 'grade-6-7',
+        'grade-8', 'grade-9', 'grade-8-9' => 'grade-8-9',
+        'grade-10', 'grade-11', 'grade-10-11' => 'grade-10-11',
+        default => 'unassigned',
+    };
+}
+
+function student_matches_target_grade(string $studentGrade, string $targetGrade): bool {
+    if ($targetGrade === 'all') return true;
+    if ($studentGrade === 'unassigned') return false;
+    if ($studentGrade === $targetGrade) return true;
+    $aiGrp = ai_group_for_grade($studentGrade);
+    if ($aiGrp !== 'unassigned' && $targetGrade === $aiGrp) return true;
+    // Legacy compatibility: if student still holds grade-6-7, match grade-6 or grade-7 targets
+    if ($studentGrade === 'grade-6-7' && in_array($targetGrade, ['grade-6', 'grade-7'], true)) return true;
+    if ($studentGrade === 'grade-8-9' && in_array($targetGrade, ['grade-8', 'grade-9'], true)) return true;
+    if ($studentGrade === 'grade-10-11' && in_array($targetGrade, ['grade-10', 'grade-11'], true)) return true;
+    return false;
+}
+
+function format_grade_for_sheet(string $g): string {
+    return match ($g) {
+        'grade-6' => 'Grade 6',
+        'grade-7' => 'Grade 7',
+        'grade-8' => 'Grade 8',
+        'grade-9' => 'Grade 9',
+        'grade-10' => 'Grade 10',
+        'grade-11' => 'Grade 11',
+        'grade-6-7' => 'Grade 6-7',
+        'grade-8-9' => 'Grade 8-9',
+        'grade-10-11' => 'Grade 10-11',
+        default => 'unassigned',
+    };
+}
+
 function student_matches_book(array $u, array $b): bool {
     if (($u['role'] ?? '') === 'admin') return true;
     $grade = $u['grade_group'] ?? 'unassigned';
-    if ($grade !== 'unassigned' && $b['grade_group'] !== $grade) return false;
+    if ($grade !== 'unassigned' && !student_matches_target_grade($grade, $b['grade_group'])) return false;
     $batch = (string)($u['batch_label'] ?? '');
     $bGrade = $b['grade_num'] ?? null;
     if ($bGrade !== null && preg_match('/\bgrade\s*(6|7|8|9|10|11)\b/i', $batch, $gm)) {
@@ -504,21 +543,21 @@ function init_db(PDO $pdo): void {
         $pdo->exec("ALTER TABLE recordings ADD COLUMN subject TEXT NOT NULL DEFAULT 'ai'");
     }
 
-    // Safe migration to allow grade-10-11 (G.C.E. O/L) in older DB CHECK constraints
+    // Safe migration to allow individual Grades 6–11 (ICT) + paired AI groups (grade-6-7, grade-8-9, grade-10-11)
     $tblSqls = [];
     foreach ($pdo->query("SELECT name, sql FROM sqlite_master WHERE type='table' AND name IN ('users','recordings','live_links')")->fetchAll() as $tr) {
         $tblSqls[$tr['name']] = (string)($tr['sql'] ?? '');
     }
     $needCheckUpgrade = (
-        (!empty($tblSqls['users']) && !str_contains($tblSqls['users'], 'grade-10-11')) ||
-        (!empty($tblSqls['recordings']) && !str_contains($tblSqls['recordings'], 'grade-10-11')) ||
-        (!empty($tblSqls['live_links']) && !str_contains($tblSqls['live_links'], 'grade-10-11'))
+        (!empty($tblSqls['users']) && !str_contains($tblSqls['users'], "'grade-6'")) ||
+        (!empty($tblSqls['recordings']) && !str_contains($tblSqls['recordings'], "'grade-6'")) ||
+        (!empty($tblSqls['live_links']) && !str_contains($tblSqls['live_links'], "'grade-6'"))
     );
     if ($needCheckUpgrade) {
         $pdo->exec('PRAGMA foreign_keys = OFF;');
         $pdo->beginTransaction();
         try {
-            if (!empty($tblSqls['users']) && !str_contains($tblSqls['users'], 'grade-10-11')) {
+            if (!empty($tblSqls['users']) && !str_contains($tblSqls['users'], "'grade-6'")) {
                 $pdo->exec("
                     CREATE TABLE users_new (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -531,22 +570,23 @@ function init_db(PDO $pdo): void {
                         address TEXT DEFAULT '',
                         district TEXT DEFAULT '',
                         grade_group TEXT NOT NULL DEFAULT 'unassigned'
-                            CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11', 'unassigned')),
-                        batch_label TEXT DEFAULT '2026 Batch 01',
+                            CHECK(grade_group IN ('grade-6', 'grade-7', 'grade-8', 'grade-9', 'grade-10', 'grade-11', 'grade-6-7', 'grade-8-9', 'grade-10-11', 'unassigned')),
+                        batch_label TEXT DEFAULT '2027 Batch 01',
                         password_hash TEXT NOT NULL,
+                        portal_password TEXT DEFAULT '',
                         is_active INTEGER NOT NULL DEFAULT 1,
                         certificate_term TEXT DEFAULT '',
                         certificate_code TEXT DEFAULT '',
                         certificate_issued_at TEXT DEFAULT '',
                         created_at TEXT NOT NULL
                     );
-                    INSERT INTO users_new (id, student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, certificate_term, certificate_code, certificate_issued_at, created_at)
-                    SELECT id, student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, is_active, certificate_term, certificate_code, certificate_issued_at, created_at FROM users;
+                    INSERT INTO users_new (id, student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, portal_password, is_active, certificate_term, certificate_code, certificate_issued_at, created_at)
+                    SELECT id, student_code, role, full_name, parent_name, email, phone, address, district, grade_group, batch_label, password_hash, COALESCE(portal_password, ''), is_active, certificate_term, certificate_code, certificate_issued_at, created_at FROM users;
                     DROP TABLE users;
                     ALTER TABLE users_new RENAME TO users;
                 ");
             }
-            if (!empty($tblSqls['recordings']) && !str_contains($tblSqls['recordings'], 'grade-10-11')) {
+            if (!empty($tblSqls['recordings']) && !str_contains($tblSqls['recordings'], "'grade-6'")) {
                 $pdo->exec("
                     CREATE TABLE recordings_new (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -555,7 +595,7 @@ function init_db(PDO $pdo): void {
                         youtube_url TEXT NOT NULL,
                         youtube_id TEXT NOT NULL,
                         grade_group TEXT NOT NULL
-                            CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11', 'all')),
+                            CHECK(grade_group IN ('grade-6', 'grade-7', 'grade-8', 'grade-9', 'grade-10', 'grade-11', 'grade-6-7', 'grade-8-9', 'grade-10-11', 'all')),
                         subject TEXT NOT NULL DEFAULT 'ai',
                         month_key TEXT NOT NULL,
                         week_label TEXT DEFAULT 'Week 01',
@@ -571,10 +611,10 @@ function init_db(PDO $pdo): void {
                     ALTER TABLE recordings_new RENAME TO recordings;
                 ");
             }
-            if (!empty($tblSqls['live_links']) && !str_contains($tblSqls['live_links'], 'grade-10-11')) {
+            if (!empty($tblSqls['live_links']) && !str_contains($tblSqls['live_links'], "'grade-6'")) {
                 $pdo->exec("
                     CREATE TABLE live_links_new (
-                        grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6-7', 'grade-8-9', 'grade-10-11')),
+                        grade_group TEXT PRIMARY KEY CHECK(grade_group IN ('grade-6', 'grade-7', 'grade-8', 'grade-9', 'grade-10', 'grade-11', 'grade-6-7', 'grade-8-9', 'grade-10-11')),
                         meeting_url TEXT DEFAULT '',
                         session_label TEXT DEFAULT 'Weekly Live Online Class',
                         schedule_note TEXT DEFAULT 'English & Sinhala Medium · Live Online',
@@ -602,9 +642,15 @@ function init_db(PDO $pdo): void {
     }
 
     $llStmt = $pdo->prepare('INSERT OR IGNORE INTO live_links (grade_group, meeting_url, session_label, schedule_note, updated_at) VALUES (?, ?, ?, ?, ?)');
-    $llStmt->execute(['grade-6-7', '', 'Weekly Live Class — Grade 6–7', 'English & Sinhala Medium · Live Online', $now]);
-    $llStmt->execute(['grade-8-9', '', 'Weekly Live Class — Grade 8–9', 'English & Sinhala Medium · Live Online', $now]);
-    $llStmt->execute(['grade-10-11', '', 'Weekly Live Class — Grade 10–11 (G.C.E. O/L)', 'English & Sinhala Medium · Live Online', $now]);
+    $llStmt->execute(['grade-6', '', 'Grade 6 ICT Live Class', 'Monday 7:00 – 8:30 PM (ICT)', $now]);
+    $llStmt->execute(['grade-7', '', 'Grade 7 ICT Live Class', 'Tuesday 7:00 – 8:30 PM (ICT)', $now]);
+    $llStmt->execute(['grade-8', '', 'Grade 8 ICT Live Class', 'Wednesday 7:00 – 8:30 PM (ICT)', $now]);
+    $llStmt->execute(['grade-9', '', 'Grade 9 ICT Live Class', 'Thursday 7:00 – 8:30 PM (ICT)', $now]);
+    $llStmt->execute(['grade-10', '', 'Grade 10 ICT Live Class (O/L)', 'Mon (EN) / Wed (SI) 8:30 – 10:30 PM', $now]);
+    $llStmt->execute(['grade-11', '', 'Grade 11 ICT Live Class (O/L)', 'Tue (EN) / Thu (SI) 8:30 – 10:30 PM', $now]);
+    $llStmt->execute(['grade-6-7', '', 'Grade 6–7 AI Live Class', 'Friday 7:00 – 8:30 PM (AI)', $now]);
+    $llStmt->execute(['grade-8-9', '', 'Grade 8–9 AI Live Class', 'Monday 7:00 – 8:30 PM (AI)', $now]);
+    $llStmt->execute(['grade-10-11', '', 'Grade 10–11 AI Live Class (O/L)', 'Friday 7:00 – 8:30 PM (AI)', $now]);
 
     // Ensure sync_settings singleton row exists with strong random sync secret
     $syncRow = $pdo->query('SELECT id, sync_secret FROM sync_settings WHERE id = 1')->fetch();
@@ -807,9 +853,15 @@ function require_sync_auth(PDO $pdo, array $body = []): void {
 function normalize_grade_input(string $raw): string {
     $s = strtolower(trim($raw));
     if (in_array($s, VALID_GRADES, true)) return $s;
-    if (preg_match('/(10|11|o\/l|ol)/', $s)) return 'grade-10-11';
-    if (preg_match('/(8|9)/', $s)) return 'grade-8-9';
-    if (preg_match('/(6|7)/', $s)) return 'grade-6-7';
+    if (preg_match('/\b11\b|grade[\s\-_]*11/', $s)) return 'grade-11';
+    if (preg_match('/\b10\b|grade[\s\-_]*10/', $s)) return 'grade-10';
+    if (preg_match('/\b9\b|grade[\s\-_]*9/', $s)) return 'grade-9';
+    if (preg_match('/\b8\b|grade[\s\-_]*8/', $s)) return 'grade-8';
+    if (preg_match('/\b7\b|grade[\s\-_]*7/', $s)) return 'grade-7';
+    if (preg_match('/\b6\b|grade[\s\-_]*6/', $s)) return 'grade-6';
+    if (preg_match('/10[\s\-–]+11|o\/l|ol/', $s)) return 'grade-10-11';
+    if (preg_match('/8[\s\-–]+9/', $s)) return 'grade-8-9';
+    if (preg_match('/6[\s\-–]+7/', $s)) return 'grade-6-7';
     return 'unassigned';
 }
 
@@ -833,7 +885,7 @@ function build_student_sync_payload(PDO $pdo, array $uRow, ?string $overridePlai
         'full_name' => (string)$uRow['full_name'],
         'email' => strtolower((string)$uRow['email']),
         'password' => $pw,
-        'grade_group' => (string)$uRow['grade_group'],
+        'grade_group' => format_grade_for_sheet((string)$uRow['grade_group']),
         'parent_name' => (string)($uRow['parent_name'] ?? ''),
         'phone' => (string)($uRow['phone'] ?? ''),
         'district' => (string)($uRow['district'] ?? ''),
@@ -1016,7 +1068,7 @@ function upsert_student_from_sheet_row(PDO $pdo, array $item, array &$seenEmails
             'student_code' => (string)$existing['student_code'],
             'email' => $email,
             'password' => $effectivePw,
-            'grade_group' => $grade,
+            'grade_group' => format_grade_for_sheet($grade),
             'payment_status' => $hasPayField ? $payStatus : 'unpaid',
             'message' => 'Updated existing student (no duplicate)',
         ];
@@ -1036,9 +1088,12 @@ function upsert_student_from_sheet_row(PDO $pdo, array $item, array &$seenEmails
             $gradeNum = $gm[1];
         } else {
             $gradeNum = match ($grade) {
-                'grade-6-7' => '6',
-                'grade-8-9' => '8',
-                'grade-10-11' => '10',
+                'grade-6', 'grade-6-7' => '6',
+                'grade-7' => '7',
+                'grade-8', 'grade-8-9' => '8',
+                'grade-9' => '9',
+                'grade-10', 'grade-10-11' => '10',
+                'grade-11' => '11',
                 default => '6',
             };
         }
@@ -1124,8 +1179,8 @@ try {
                 }
             }
             if (!$book) send_json(404, ['error' => 'Activity book not found for this grade, subject, and month.']);
-            if ($u['role'] !== 'admin' && $grade !== 'unassigned' && $book['grade_group'] !== $grade) {
-                send_json(403, ['error' => 'This activity book belongs to another grade group.']);
+            if ($u['role'] !== 'admin' && $grade !== 'unassigned' && !student_matches_target_grade($grade, $book['grade_group'])) {
+                send_json(403, ['error' => 'This activity book belongs to another grade.']);
             }
 
             if ($u['role'] !== 'admin' && $book['month_key'] !== 'month-01') {
@@ -1299,14 +1354,16 @@ try {
             }
 
             $grade = $u['grade_group'];
+            $aiGroup = ai_group_for_grade($grade);
             $recStmt = $pdo->prepare("
                 SELECT r.*, m.label_en AS month_label_en, m.label_si AS month_label_si, m.sort_order
                 FROM recordings r
                 JOIN months m ON m.month_key = r.month_key
-                WHERE r.grade_group = 'all' OR (? != 'unassigned' AND r.grade_group = ?)
+                WHERE r.grade_group = 'all'
+                   OR (? != 'unassigned' AND (r.grade_group = ? OR r.grade_group = ?))
                 ORDER BY m.sort_order ASC, r.recorded_date DESC, r.id DESC
             ");
-            $recStmt->execute([$grade, $grade]);
+            $recStmt->execute([$grade, $grade, $aiGroup]);
             $recordingsOut = [];
             foreach ($recStmt->fetchAll() as $r) {
                 $pSt = $payMap[$r['month_key']]['status'] ?? 'unpaid';
@@ -1397,26 +1454,34 @@ try {
             }
 
             $liveClass = null;
-            if (in_array($grade, ['grade-6-7', 'grade-8-9', 'grade-10-11'], true)) {
-                $llStmt = $pdo->prepare('SELECT * FROM live_links WHERE grade_group = ?');
-                $llStmt->execute([$grade]);
-                $lrow = $llStmt->fetch();
-                if ($lrow) {
-                    $hasPaidAny = false;
-                    foreach ($payMap as $pv) {
-                        if (($pv['status'] ?? '') === 'paid') { $hasPaidAny = true; break; }
+            $liveClasses = [];
+            if ($grade !== 'unassigned') {
+                $hasPaidAny = false;
+                foreach ($payMap as $pv) {
+                    if (($pv['status'] ?? '') === 'paid') { $hasPaidAny = true; break; }
+                }
+                $isUnlocked = $hasPaidAny || ($u['role'] === 'admin');
+                $targetGrades = array_values(array_unique(array_filter([$grade, $aiGroup], fn($g) => $g !== 'unassigned')));
+                foreach ($targetGrades as $tg) {
+                    $llStmt = $pdo->prepare('SELECT * FROM live_links WHERE grade_group = ?');
+                    $llStmt->execute([$tg]);
+                    $lrow = $llStmt->fetch();
+                    if ($lrow) {
+                        $liveClasses[] = [
+                            'grade_group' => $tg,
+                            'subject' => in_array($tg, ['grade-6-7', 'grade-8-9', 'grade-10-11'], true) ? 'ai' : 'ict',
+                            'session_label' => $lrow['session_label'],
+                            'schedule_note' => $lrow['schedule_note'],
+                            'has_link' => !empty($lrow['meeting_url']),
+                            'unlocked' => $isUnlocked,
+                            'locked' => !$isUnlocked,
+                            'meeting_url' => $isUnlocked ? ($lrow['meeting_url'] ?: null) : null,
+                            'updated_at' => $lrow['updated_at'],
+                        ];
                     }
-                    $isUnlocked = $hasPaidAny || ($u['role'] === 'admin');
-                    $liveClass = [
-                        'grade_group' => $grade,
-                        'session_label' => $lrow['session_label'],
-                        'schedule_note' => $lrow['schedule_note'],
-                        'has_link' => !empty($lrow['meeting_url']),
-                        'unlocked' => $isUnlocked,
-                        'locked' => !$isUnlocked,
-                        'meeting_url' => $isUnlocked ? ($lrow['meeting_url'] ?: null) : null,
-                        'updated_at' => $lrow['updated_at'],
-                    ];
+                }
+                if (!empty($liveClasses)) {
+                    $liveClass = $liveClasses[0];
                 }
             }
 
@@ -1427,6 +1492,7 @@ try {
                 'recordings' => $recordingsOut,
                 'submissions' => $submissionsOut,
                 'live_class' => $liveClass,
+                'live_classes' => $liveClasses,
             ]);
         }
 
@@ -1469,9 +1535,9 @@ try {
                 $sp = $payByStu[(int)$s['id']] ?? [];
                 $sd['payments'] = (object)$sp;
                 $studentsOut[] = $sd;
-                if ($s['grade_group'] === 'grade-6-7') $counts['grade_6_7']++;
-                elseif ($s['grade_group'] === 'grade-8-9') $counts['grade_8_9']++;
-                elseif ($s['grade_group'] === 'grade-10-11') $counts['grade_10_11']++;
+                if (in_array($s['grade_group'], ['grade-6', 'grade-7', 'grade-6-7'], true)) $counts['grade_6_7']++;
+                elseif (in_array($s['grade_group'], ['grade-8', 'grade-9', 'grade-8-9'], true)) $counts['grade_8_9']++;
+                elseif (in_array($s['grade_group'], ['grade-10', 'grade-11', 'grade-10-11'], true)) $counts['grade_10_11']++;
                 else $counts['unassigned']++;
                 $st = $sp[$selectedMonth]['status'] ?? 'unpaid';
                 if ($st === 'paid') $counts['paid_month']++;
@@ -1927,7 +1993,7 @@ try {
             $label = mb_substr(trim((string)($body['session_label'] ?? '')), 0, 120) ?: 'Weekly Live Online Class';
             $note = mb_substr(trim((string)($body['schedule_note'] ?? '')), 0, 120) ?: '6:30 – 8:00 PM / 8:00 – 9:30 PM (SLST)';
 
-            if (!in_array($grade, ['grade-6-7', 'grade-8-9', 'grade-10-11'], true)) send_json(400, ['error' => 'Grade group must be grade-6-7, grade-8-9, or grade-10-11.']);
+            if (!in_array($grade, VALID_LIVE_LINK_GRADES, true)) send_json(400, ['error' => 'Invalid live class grade group.']);
             if ($url !== '' && !preg_match('#^https?://#i', $url)) send_json(400, ['error' => 'Meeting URL must start with https:// or http://']);
 
             $now = utc_now();
