@@ -27,6 +27,7 @@
       stuPlanPill: 'ICT + AI · Rs. 2,500/mo',
       tabLogin: 'Sign In',
       tabRegister: 'Student Register',
+      lblLoginId: 'Email or Phone Number',
       lblEmail: 'Email Address',
       lblPassword: 'Password',
       btnSignIn: 'Sign In',
@@ -112,6 +113,7 @@
       stuPlanPill: 'ICT + AI · රු. 2,500/මස',
       tabLogin: 'Sign In',
       tabRegister: 'නව ලියාපදිංචිය',
+      lblLoginId: 'Email හෝ දුරකථන අංකය',
       lblEmail: 'Email ලිපිනය',
       lblPassword: 'මුරපදය (Password)',
       btnSignIn: 'පිවිසෙන්න',
@@ -404,9 +406,20 @@
       return { user: safeUser(curUser), months: db.months };
     }
     if (path === '/api/auth/login' && method === 'POST') {
-      var em = (body.email || '').trim().toLowerCase();
-      var u = db.users.find(function (x) { return x.email.toLowerCase() === em && x.password === (body.password || ''); });
-      if (!u) throw new Error('Invalid email or password.');
+      var rawId = (body.email || body.username || body.phone || '').trim();
+      var em = rawId.toLowerCase();
+      var digits = rawId.replace(/\D+/g, '');
+      var phoneKey = digits.length >= 9 ? digits.slice(-9) : '';
+      var u = db.users.find(function (x) {
+        if (x.password !== (body.password || '')) return false;
+        if (x.email.toLowerCase() === em) return true;
+        if (phoneKey && x.phone) {
+          var xd = String(x.phone).replace(/\D+/g, '');
+          if (xd.length >= 9 && xd.slice(-9) === phoneKey) return true;
+        }
+        return false;
+      });
+      if (!u) throw new Error('Invalid email / phone number or password.');
       db.sessionUserId = u.id;
       saveStaticDB(db);
       return { user: safeUser(u) };

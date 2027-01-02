@@ -1711,14 +1711,59 @@ try {
         }
 
         if ($path === '/api/auth/login') {
-            $email = strtolower(trim((string)($body['email'] ?? '')));
+            $identifier = trim((string)($body['email'] ?? $body['username'] ?? $body['phone'] ?? ''));
             $password = (string)($body['password'] ?? '');
-            if ($email === '' || $password === '') send_json(400, ['error' => 'Email and password are required.']);
-            $stmt = $pdo->prepare('SELECT * FROM users WHERE email = ?');
-            $stmt->execute([$email]);
-            $u = $stmt->fetch();
-            if (!$u || !verify_pw($password, $u['password_hash'])) {
-                send_json(401, ['error' => 'Invalid email or password.']);
+            if ($identifier === '' || $password === '') {
+                send_json(400, ['error' => 'Email / phone number and password are required.']);
+            }
+
+            $u = null;
+            $emailTry = strtolower($identifier);
+            if (strpos($emailTry, '@') !== false) {
+                $stmt = $pdo->prepare('SELECT * FROM users WHERE LOWER(email) = ?');
+                $stmt->execute([$emailTry]);
+                $cand = $stmt->fetch();
+                if ($cand && verify_pw($password, $cand['password_hash'])) {
+                    $u = $cand;
+                }
+            }
+
+            // Phone number login (supports 07X XXX XXXX, +94 7X XXX XXXX, 947XXXXXXXX, 7XXXXXXXX, and shared parent phones)
+            if (!$u) {
+                $digits = preg_replace('/\D+/', '', $identifier);
+                if (strlen($digits) >= 9) {
+                    $targetKey = substr($digits, -9);
+                    $rows = $pdo->query("SELECT * FROM users WHERE phone IS NOT NULL AND TRIM(phone) != ''")->fetchAll();
+                    foreach ($rows as $cand) {
+                        $parts = preg_split('/[\/,|]+/', (string)$cand['phone']);
+                        $matchedPhone = false;
+                        foreach ($parts as $p) {
+                            $pd = preg_replace('/\D+/', '', $p);
+                            if (strlen($pd) >= 9 && substr($pd, -9) === $targetKey) {
+                                $matchedPhone = true;
+                                break;
+                            }
+                        }
+                        if ($matchedPhone && verify_pw($password, $cand['password_hash'])) {
+                            $u = $cand;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Fallback: exact email match even if non-standard username without @
+            if (!$u && strpos($emailTry, '@') === false) {
+                $stmt = $pdo->prepare('SELECT * FROM users WHERE LOWER(email) = ?');
+                $stmt->execute([$emailTry]);
+                $cand = $stmt->fetch();
+                if ($cand && verify_pw($password, $cand['password_hash'])) {
+                    $u = $cand;
+                }
+            }
+
+            if (!$u) {
+                send_json(401, ['error' => 'Invalid email / phone number or password.']);
             }
             if (!$u['is_active']) {
                 send_json(403, ['error' => 'This account is currently paused. Please contact +94 76 141 6114.']);
